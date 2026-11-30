@@ -687,12 +687,19 @@ pub static GROUPS: &[Group] = &[
                 ),
                 section(
                     "Icons",
-                    &[item(
-                        "statusbar.clockposition",
-                        "Clock position",
-                        Kind::Choice(&["Right", "Center", "Left"], 2),
-                    )
-                    .from(Source::Numbers("statusBar.clockPosition", &[0, 1, 2]))],
+                    &[
+                        item("statusbar.tuner", "Status bar tuner", Kind::Opens)
+                            .detail("Choose which system icons can be shown"),
+                        item(
+                            "statusbar.clockposition",
+                            "Clock position",
+                            Kind::Choice(&["Right", "Center", "Left"], 2),
+                        )
+                        .from(Source::Numbers("statusBar.clockPosition", &[0, 1, 2])),
+                        item("statusbar.btbattery", "Bluetooth battery status", Kind::Toggle(true))
+                            .detail("Display battery status for the connected Bluetooth device, if available")
+                            .denial("statusBar.bluetoothBattery"),
+                    ],
                 ),
                 section(
                     "Clock & date",
@@ -1010,10 +1017,212 @@ pub fn listed() -> impl Iterator<Item = &'static Page> {
 
 /// The page with id `id`, if it opens.
 pub fn page(id: &str) -> Option<&'static Page> {
-    listed().find(|page| page.id == id && !matches!(page.content, Content::Unavailable))
+    every_page().find(|page| page.id == id && !matches!(page.content, Content::Unavailable))
 }
 
-/// The setting with key `key`.
+/// The listed pages and the pages opened from their rows.
+fn every_page() -> impl Iterator<Item = &'static Page> {
+    listed().chain(SUB_PAGES.iter().map(|(_, page)| page))
+}
+
+/// The page an Opens row with key `key` opens, if it is one of
+/// [`SUB_PAGES`].
+pub fn sub_page(key: &str) -> Option<&'static Page> {
+    SUB_PAGES
+        .iter()
+        .map(|(_, page)| page)
+        .find(|page| page.id == key)
+}
+
+/// The page a sub-page was opened from, for Back.
+pub fn parent(id: &str) -> Option<&'static Page> {
+    SUB_PAGES
+        .iter()
+        .find(|(_, page)| page.id == id)
+        .and_then(|(parent, _)| page(parent))
+}
+
+const fn tuner(key: &'static str, title: &'static str, on: bool, path: &'static str) -> Item {
+    item(key, title, Kind::Toggle(on)).denial(path)
+}
+
+/// Pages not listed on their own, each opened by the row in its parent
+/// whose key is its id: (the parent's id, the page).
+static SUB_PAGES: &[(&str, Page)] = &[(
+    "statusbar",
+    Page {
+        id: "statusbar.tuner",
+        title: "Status bar tuner",
+        icon: Icon::Settings,
+        summary: "Choose which system icons can be shown",
+        // SystemUI's status_bar_prefs.xml, in its order; the hidden ones
+        // are in icon_blacklist, rotate and headset hidden until set.
+        content: Content::Settings(&[lead(&[
+            tuner(
+                "statusbar.tuner.rotate",
+                "Auto-rotate screen",
+                false,
+                "statusBar.iconRotate",
+            ),
+            tuner(
+                "statusbar.tuner.headset",
+                "Headset",
+                false,
+                "statusBar.iconHeadset",
+            ),
+            tuner(
+                "statusbar.tuner.firewall",
+                "Firewall",
+                true,
+                "statusBar.iconFirewall",
+            ),
+            tuner(
+                "statusbar.tuner.work",
+                "Work profile",
+                true,
+                "statusBar.iconManagedProfile",
+            ),
+            tuner("statusbar.tuner.cast", "Cast", true, "statusBar.iconCast"),
+            tuner(
+                "statusbar.tuner.hotspot",
+                "Hotspot",
+                true,
+                "statusBar.iconHotspot",
+            ),
+            tuner(
+                "statusbar.tuner.bluetooth",
+                "Bluetooth",
+                true,
+                "statusBar.iconBluetooth",
+            ),
+            tuner("statusbar.tuner.nfc", "NFC", true, "statusBar.iconNfc"),
+            tuner(
+                "statusbar.tuner.zen",
+                "Do Not Disturb",
+                true,
+                "statusBar.iconZen",
+            ),
+            tuner("statusbar.tuner.mute", "Mute", true, "statusBar.iconMute"),
+            tuner(
+                "statusbar.tuner.vibrate",
+                "Vibrate",
+                true,
+                "statusBar.iconVolume",
+            ),
+            tuner("statusbar.tuner.wifi", "Wi-Fi", true, "statusBar.iconWifi"),
+            tuner(
+                "statusbar.tuner.ethernet",
+                "Ethernet",
+                true,
+                "statusBar.iconEthernet",
+            ),
+            tuner(
+                "statusbar.tuner.mobile",
+                "Mobile data",
+                true,
+                "statusBar.iconMobile",
+            ),
+            tuner(
+                "statusbar.tuner.datasaver",
+                "Data saver",
+                true,
+                "statusBar.iconDataSaver",
+            ),
+            tuner(
+                "statusbar.tuner.callstrength",
+                "Call strength",
+                true,
+                "statusBar.iconCallStrength",
+            ),
+            tuner(
+                "statusbar.tuner.airplane",
+                "Airplane mode",
+                true,
+                "statusBar.iconAirplane",
+            ),
+            tuner(
+                "statusbar.tuner.roaming",
+                "Roaming indicator",
+                true,
+                "statusBar.iconRoaming",
+            ),
+            tuner(
+                "statusbar.tuner.hdcalling",
+                "HD calling (VoLTE/VoNR)",
+                false,
+                "statusBar.iconHdCalling",
+            ),
+            tuner(
+                "statusbar.tuner.vowifi",
+                "Wi-Fi calling (VoWiFi)",
+                false,
+                "statusBar.iconVowifi",
+            ),
+            tuner("statusbar.tuner.vpn", "VPN", true, "statusBar.iconVpn"),
+            tuner(
+                "statusbar.tuner.battery",
+                "Battery",
+                true,
+                "statusBar.iconBattery",
+            ),
+            tuner(
+                "statusbar.tuner.alarm",
+                "Alarm",
+                true,
+                "statusBar.iconAlarmClock",
+            ),
+            tuner(
+                "statusbar.tuner.clock",
+                "Clock",
+                true,
+                "statusBar.iconClock",
+            ),
+            tuner(
+                "statusbar.tuner.lowpriority",
+                "Show low-priority notification icons",
+                false,
+                "statusBar.iconLowPriority",
+            ),
+            tuner(
+                "statusbar.tuner.fourg",
+                "4G icon",
+                false,
+                "statusBar.iconFourG",
+            ),
+            tuner(
+                "statusbar.tuner.datadisabled",
+                "Data disabled icon",
+                true,
+                "statusBar.iconDataDisabled",
+            ),
+            tuner(
+                "statusbar.tuner.wifistandard",
+                "WiFi standard",
+                false,
+                "statusBar.iconWifiStandard",
+            ),
+            tuner(
+                "statusbar.tuner.camera",
+                "Mic and camera privacy indicator",
+                true,
+                "statusBar.iconCameraPrivacy",
+            ),
+            tuner(
+                "statusbar.tuner.location",
+                "Location privacy indicator",
+                true,
+                "statusBar.iconLocationPrivacy",
+            ),
+            tuner(
+                "statusbar.tuner.projection",
+                "Media projection privacy indicator",
+                true,
+                "statusBar.iconProjectionPrivacy",
+            ),
+        ])]),
+    },
+)];
+
 /// EvolutionX's status bar padding: whole dp from -30 to 30, shown in dp
 /// (its SystemSettingSeekBarPreference, interval 1).
 pub fn whole_dp(key: &str) -> Option<(f32, f32)> {
@@ -1023,15 +1232,16 @@ pub fn whole_dp(key: &str) -> Option<(f32, f32)> {
     }
 }
 
+/// The setting with key `key`.
 pub fn find(key: &str) -> Option<&'static Item> {
     items()
         .map(|(_, _, item)| item)
         .find(|item| item.key == key)
 }
 
-/// Every setting on a listed page, with its page and section.
+/// Every setting on a listed page or a sub-page, with its page and section.
 pub fn items() -> impl Iterator<Item = (&'static Page, &'static Section, &'static Item)> {
-    listed().flat_map(|page| {
+    every_page().flat_map(|page| {
         let sections = match page.content {
             Content::Settings(sections)
             | Content::Privacy(sections)
@@ -1067,7 +1277,8 @@ mod tests {
         let mut keys = std::collections::HashSet::new();
         for (page, _, item) in items() {
             assert!(keys.insert(item.key), "{} twice", item.key);
-            assert_eq!(item.key.split('.').next(), Some(page.id), "{}", item.key);
+            let rest = item.key.strip_prefix(page.id);
+            assert!(rest.is_some_and(|rest| rest.starts_with('.')), "{}", item.key);
         }
     }
 

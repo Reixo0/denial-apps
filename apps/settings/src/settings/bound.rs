@@ -347,7 +347,10 @@ impl Settings {
             }
             Kind::Opens if item.key == "security.fingerprint" => self.open_fingers(window, cx),
             Kind::Opens if item.key == "security.pin" => self.ask_change_pin(None, window, cx),
-            Kind::Opens => self.own_open(item, window, cx),
+            Kind::Opens => match catalog::sub_page(item.key) {
+                Some(page) => self.open(Screen::Page(page), window, cx),
+                None => self.own_open(item, window, cx),
+            },
             _ => {}
         }
     }
