@@ -119,7 +119,13 @@ impl Settings {
         cx: &mut Context<Self>,
         slide: OnSlide,
     ) -> Stateful<Div> {
-        let shown = format!("{}%", (level * 100.0).round());
+        // Home's sizes run from half to one and a half times Lawnchair's:
+        // they show the size, not the slider's place.
+        let value = match key {
+            "homescreen.iconsize" | "homescreen.labelsize" => 0.5 + level,
+            _ => level,
+        };
+        let shown = format!("{}%", (value * 100.0).round());
         self.slider_row(
             key,
             glyph,

@@ -103,6 +103,9 @@ pub enum Source {
     /// A number in Denial's document, from the first to the second, on a
     /// slider.
     Range(&'static str, f32, f32),
+    /// A choice in Denial's document kept as a whole number: the numbers
+    /// its options are kept as.
+    Numbers(&'static str, &'static [i64]),
     /// The media volume, through Denial.
     Volume,
     /// Faint, showing the media volume: the phone has one volume for now.
@@ -514,19 +517,70 @@ pub static GROUPS: &[Group] = &[
                 title: "Home",
                 icon: Icon::Home,
                 summary: "Home screen",
-                content: Content::Settings(&[lead(&[
-                    item(
-                        "homescreen.rotate",
-                        "Rotate the home and lock screens",
-                        Kind::Toggle(true),
-                    )
-                    .detail("Turn with the phone when auto-rotate is on; apps always do")
-                    .denial("home.rotate"),
-                    item("homescreen.blur", "Blur strength", Kind::Slider(1.0))
-                        .detail("Everything that blurs")
-                        .from(Source::Range("home.blurStrength", 0.0, 1.0))
-                        .only("style.material", &[0, 1]),
-                ])]),
+                content: Content::Settings(&[
+                    lead(&[
+                        item(
+                            "homescreen.rotate",
+                            "Rotate the home and lock screens",
+                            Kind::Toggle(true),
+                        )
+                        .detail("Turn with the phone when auto-rotate is on; apps always do")
+                        .denial("home.rotate"),
+                        item("homescreen.blur", "Blur strength", Kind::Slider(1.0))
+                            .detail("Everything that blurs")
+                            .from(Source::Range("home.blurStrength", 0.0, 1.0))
+                            .only("style.material", &[0, 1]),
+                    ]),
+                    // Lawnchair's Home screen, Dock and At a Glance settings.
+                    section(
+                        "Home screen",
+                        &[
+                            item(
+                                "homescreen.columns",
+                                "Columns",
+                                Kind::Segmented(&["3", "4", "5", "6", "7"], 2),
+                            )
+                            .from(Source::Numbers("home.columns", &[3, 4, 5, 6, 7])),
+                            item(
+                                "homescreen.rows",
+                                "Rows",
+                                Kind::Choice(&["3", "4", "5", "6", "7", "8", "9"], 3),
+                            )
+                            .from(Source::Numbers("home.rows", &[3, 4, 5, 6, 7, 8, 9])),
+                            item("homescreen.iconsize", "Icon size", Kind::Slider(0.5))
+                                .from(Source::Range("home.iconSizeFactor", 0.5, 1.5)),
+                            item("homescreen.labels", "Show icon labels", Kind::Toggle(true))
+                                .denial("home.showLabels"),
+                            item("homescreen.labelsize", "Label size", Kind::Slider(0.5))
+                                .from(Source::Range("home.labelSizeFactor", 0.5, 1.5))
+                                .only("homescreen.labels", &[1]),
+                            item("homescreen.wrap", "Auto-adapt icons", Kind::Toggle(false))
+                                .detail("Put icons without an Android shape on a white circle")
+                                .denial("home.wrapIcons"),
+                        ],
+                    ),
+                    section(
+                        "Dock",
+                        &[
+                            item("homescreen.dock", "Show dock", Kind::Toggle(true))
+                                .denial("home.showDock"),
+                            item(
+                                "homescreen.dockicons",
+                                "Number of icons",
+                                Kind::Segmented(&["3", "4", "5", "6", "7"], 2),
+                            )
+                            .from(Source::Numbers("home.dockIcons", &[3, 4, 5, 6, 7]))
+                            .only("homescreen.dock", &[1]),
+                        ],
+                    ),
+                    section(
+                        "At a Glance",
+                        &[
+                            item("homescreen.glancetime", "Show the time", Kind::Toggle(true))
+                                .denial("home.glanceShowsTime"),
+                        ],
+                    ),
+                ]),
             },
             Page {
                 id: "security",
@@ -879,6 +933,13 @@ mod tests {
             ) = (item.source, &item.kind)
             {
                 assert_eq!(words.len(), options.len(), "{}", item.key);
+            }
+            if let (
+                Source::Numbers(_, numbers),
+                Kind::Segmented(options, _) | Kind::Choice(options, _),
+            ) = (item.source, &item.kind)
+            {
+                assert_eq!(numbers.len(), options.len(), "{}", item.key);
             }
         }
     }
