@@ -454,12 +454,25 @@ pub static GROUPS: &[Group] = &[
                         .icon(Icon::Palette)
                         .from(Source::Own),
                     ]),
+                    // EvolutionX's Display > Allow window-level blurs.
+                    section(
+                        "Blur",
+                        &[
+                            item(
+                                "style.blurs",
+                                "Allow window-level blurs",
+                                Kind::Toggle(true),
+                            )
+                            .denial("home.windowBlurs"),
+                            item("style.blurstrength", "Blur strength", Kind::Slider(1.0))
+                                .from(Source::Range("home.blurStrength", 0.0, 1.0))
+                                .only("style.blurs", &[1]),
+                        ],
+                    ),
                     section(
                         "Shape",
-                        &[
-                            item("style.corners", "Roundness", Kind::Slider(0.5))
-                                .from(Source::Range("appearance.cornerRadiusScale", 0.0, 2.0)),
-                        ],
+                        &[item("style.corners", "Roundness", Kind::Slider(0.5))
+                            .from(Source::Range("appearance.cornerRadiusScale", 0.0, 2.0))],
                     ),
                     section(
                         "Lock screen",
@@ -480,15 +493,13 @@ pub static GROUPS: &[Group] = &[
                 icon: Icon::Home,
                 summary: "Home screen",
                 content: Content::Settings(&[
-                    lead(&[
-                        item(
-                            "homescreen.rotate",
-                            "Rotate the home and lock screens",
-                            Kind::Toggle(true),
-                        )
-                        .detail("Turn with the phone when auto-rotate is on; apps always do")
-                        .denial("home.rotate"),
-                    ]),
+                    lead(&[item(
+                        "homescreen.rotate",
+                        "Rotate the home and lock screens",
+                        Kind::Toggle(true),
+                    )
+                    .detail("Turn with the phone when auto-rotate is on; apps always do")
+                    .denial("home.rotate")]),
                     // Lawnchair's Home screen, Dock and At a Glance settings.
                     section(
                         "Home screen",
