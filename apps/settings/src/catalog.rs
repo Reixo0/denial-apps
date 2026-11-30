@@ -236,6 +236,29 @@ pub const LOCK_DELAYS: [(&str, u32); 6] = [
     ("10 minutes", 10 * 60),
 ];
 
+/// EvolutionX's status bar date formats (status_bar_date_format_entries_values),
+/// java.text.SimpleDateFormat patterns; its "Custom" entry is not here yet.
+const DATE_FORMATS: &[&str] = &[
+    "dd/MM/yy",
+    "MM/dd/yy",
+    "yyyy-MM-dd",
+    "yyyy-dd-MM",
+    "dd-MM-yyyy",
+    "MM-dd-yyyy",
+    "MMM dd",
+    "MMM dd, yyyy",
+    "MMMM dd, yyyy",
+    "EEE",
+    "EEE dd",
+    "EEE dd/MM",
+    "EEE MM/dd",
+    "EEE dd MMM",
+    "EEE MMM dd",
+    "EEE MMMM dd",
+    "EEEE dd/MM",
+    "EEEE MM/dd",
+];
+
 pub static GROUPS: &[Group] = &[
     Group {
         title: "Connections",
@@ -619,6 +642,160 @@ pub static GROUPS: &[Group] = &[
             },
         ],
     },
+    // EvolutionX's own settings (Settings > Evolver), with its keys, options,
+    // ranges and defaults (Evolution-X/packages_apps_Settings).
+    Group {
+        title: "Evolver",
+        pages: &[Page {
+            id: "statusbar",
+            title: "Status bar",
+            icon: Icon::Settings,
+            summary: "Gestures, clock, battery, padding",
+            content: Content::Settings(&[
+                section(
+                    "Gestures",
+                    &[
+                        item("statusbar.sleep", "Tap to sleep", Kind::Toggle(true))
+                            .detail("Double-tap on the status bar or lockscreen to turn off the display")
+                            .denial("statusBar.tapToSleep"),
+                        item("statusbar.brightness", "Brightness control", Kind::Toggle(false))
+                            .detail("Adjust brightness by sliding across the status bar")
+                            .denial("statusBar.brightnessControl"),
+                        item(
+                            "statusbar.brightnesslock",
+                            "Brightness control on lockscreen",
+                            Kind::Toggle(false),
+                        )
+                        .detail("Allow brightness control on the lock screen status bar")
+                        .denial("statusBar.brightnessControlLockscreen")
+                        .only("statusbar.brightness", &[1]),
+                        item(
+                            "statusbar.pulldown",
+                            "Quick pulldown",
+                            Kind::Choice(
+                                &[
+                                    "Off",
+                                    "Right",
+                                    "Left",
+                                    "Always show quick settings on status bar pull down",
+                                ],
+                                0,
+                            ),
+                        )
+                        .from(Source::Numbers("statusBar.quickPulldown", &[0, 1, 2, 3])),
+                    ],
+                ),
+                section(
+                    "Icons",
+                    &[item(
+                        "statusbar.clockposition",
+                        "Clock position",
+                        Kind::Choice(&["Right", "Center", "Left"], 2),
+                    )
+                    .from(Source::Numbers("statusBar.clockPosition", &[0, 1, 2]))],
+                ),
+                section(
+                    "Clock & date",
+                    &[
+                        item("statusbar.autohide", "Auto-hide", Kind::Toggle(false))
+                            .detail("Hide the clock when the launcher is visible")
+                            .denial("statusBar.clockAutoHide"),
+                        item("statusbar.seconds", "Clock seconds", Kind::Toggle(false))
+                            .detail("Display seconds next to the clock in the status bar")
+                            .denial("statusBar.clockSeconds"),
+                        item("statusbar.period", "Period separator", Kind::Toggle(false))
+                            .detail("Show the time with a period instead of a colon (10.45 instead of 10:45)")
+                            .denial("statusBar.clockPeriodSeparator"),
+                        item("statusbar.bold", "Bold clock", Kind::Toggle(false))
+                            .detail("Show the status bar clock in bold text")
+                            .denial("statusBar.clockBold"),
+                        item(
+                            "statusbar.ampm",
+                            "AM/PM style",
+                            Kind::Choice(&["Hidden", "Normal", "Small"], 0),
+                        )
+                        .from(Source::Numbers("statusBar.amPm", &[2, 0, 1])),
+                        item(
+                            "statusbar.date",
+                            "Date",
+                            Kind::Choice(&["Hidden", "Small", "Normal"], 0),
+                        )
+                        .from(Source::Numbers("statusBar.dateDisplay", &[0, 1, 2])),
+                        item(
+                            "statusbar.dateposition",
+                            "Date position",
+                            Kind::Choice(&["Left of time", "Right of time"], 0),
+                        )
+                        .from(Source::Numbers("statusBar.datePosition", &[0, 1]))
+                        .only("statusbar.date", &[1, 2]),
+                        item(
+                            "statusbar.datestyle",
+                            "Date style",
+                            Kind::Choice(&["Normal", "Lowercase", "Uppercase"], 0),
+                        )
+                        .from(Source::Numbers("statusBar.dateStyle", &[0, 1, 2]))
+                        .only("statusbar.date", &[1, 2]),
+                        item(
+                            "statusbar.dateformat",
+                            "Date format",
+                            Kind::Choice(DATE_FORMATS, 9),
+                        )
+                        .from(Source::Words("statusBar.dateFormat", DATE_FORMATS))
+                        .only("statusbar.date", &[1, 2]),
+                    ],
+                ),
+                section(
+                    "Battery",
+                    &[
+                        item(
+                            "statusbar.batterystyle",
+                            "Battery style",
+                            Kind::Choice(
+                                &["Icon landscape (right)", "Circle", "Dotted circle", "Text"],
+                                0,
+                            ),
+                        )
+                        .from(Source::Numbers("statusBar.batteryStyle", &[0, 1, 3, 2])),
+                        item(
+                            "statusbar.batterypercent",
+                            "Battery percentage",
+                            Kind::Choice(&["Hidden", "Inside the icon", "Next to the icon"], 0),
+                        )
+                        .from(Source::Numbers("statusBar.batteryPercent", &[0, 1, 2]))
+                        .only("statusbar.batterystyle", &[0, 1, 2]),
+                    ],
+                ),
+                section(
+                    "Carrier label",
+                    &[item(
+                        "statusbar.carrier",
+                        "Show carrier label",
+                        Kind::Choice(
+                            &[
+                                "Never",
+                                "Lockscreen only",
+                                "Status bar only",
+                                "Lockscreen & status bar",
+                            ],
+                            1,
+                        ),
+                    )
+                    .from(Source::Numbers("statusBar.carrierLabel", &[0, 1, 2, 3]))],
+                ),
+                section(
+                    "Extra padding",
+                    &[
+                        item("statusbar.padstart", "Start padding", Kind::Slider(0.5))
+                            .from(Source::Range("statusBar.paddingStart", -30.0, 30.0)),
+                        item("statusbar.padtop", "Top padding", Kind::Slider(0.5))
+                            .from(Source::Range("statusBar.paddingTop", -30.0, 30.0)),
+                        item("statusbar.padend", "End padding", Kind::Slider(0.5))
+                            .from(Source::Range("statusBar.paddingEnd", -30.0, 30.0)),
+                    ],
+                ),
+            ]),
+        }],
+    },
     Group {
         title: "System",
         pages: &[
@@ -837,6 +1014,15 @@ pub fn page(id: &str) -> Option<&'static Page> {
 }
 
 /// The setting with key `key`.
+/// EvolutionX's status bar padding: whole dp from -30 to 30, shown in dp
+/// (its SystemSettingSeekBarPreference, interval 1).
+pub fn whole_dp(key: &str) -> Option<(f32, f32)> {
+    match find(key)?.source {
+        Source::Range(_, low, high) if key.starts_with("statusbar.pad") => Some((low, high)),
+        _ => None,
+    }
+}
+
 pub fn find(key: &str) -> Option<&'static Item> {
     items()
         .map(|(_, _, item)| item)

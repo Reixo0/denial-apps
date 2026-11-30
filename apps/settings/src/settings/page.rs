@@ -125,7 +125,10 @@ impl Settings {
             "homescreen.iconsize" | "homescreen.labelsize" => 0.5 + level,
             _ => level,
         };
-        let shown = format!("{}%", (value * 100.0).round());
+        let shown = match crate::catalog::whole_dp(key) {
+            Some((low, high)) => format!("{} dp", (low + level * (high - low)).round()),
+            None => format!("{}%", (value * 100.0).round()),
+        };
         self.slider_row(
             key,
             glyph,

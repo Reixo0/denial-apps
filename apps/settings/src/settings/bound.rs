@@ -212,7 +212,11 @@ impl Settings {
         let level = (level.clamp(0.0, 1.0) * 100.0).round() / 100.0;
         match item.source {
             Source::Range(path, low, high) => {
-                let value = json!(((low + level * (high - low)) * 1000.0).round() / 1000.0);
+                let value = if catalog::whole_dp(item.key).is_some() {
+                    json!((low + level * (high - low)).round() as i64)
+                } else {
+                    json!(((low + level * (high - low)) * 1000.0).round() / 1000.0)
+                };
                 let edit = move |document: &mut Value| denial::put(document, path, value.clone());
                 if done {
                     self.change(item.title, edit, cx);
