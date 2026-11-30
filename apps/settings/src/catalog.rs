@@ -455,46 +455,8 @@ pub static GROUPS: &[Group] = &[
                         .from(Source::Own),
                     ]),
                     section(
-                        "Material",
+                        "Shape",
                         &[
-                            item(
-                                "style.material",
-                                "Surfaces",
-                                Kind::Segmented(&["Glass", "Blur", "Solid"], 0),
-                            )
-                            .from(Source::Words(
-                                "appearance.transparencyMode",
-                                &["glass", "blur", "off"],
-                            )),
-                            item("style.islands", "Glass opacity", Kind::Slider(0.46))
-                                .detail("The shell's panels and cards")
-                                .from(Source::Range("appearance.glass.opacity", 0.0, 1.0))
-                                .only("style.material", &[0]),
-                            item("style.windows", "Window opacity", Kind::Slider(0.5))
-                                .detail("Behind apps")
-                                .from(Source::Range("appearance.glass.windowOpacity", 0.0, 1.0))
-                                .only("style.material", &[0, 1]),
-                            item("style.frost", "Frost", Kind::Slider(0.7))
-                                .detail("How much glass blurs")
-                                .from(Source::Range("appearance.glass.blurSigma", 0.0, 30.0))
-                                .only("style.material", &[0]),
-                            item(
-                                "style.quality",
-                                "Blur quality",
-                                Kind::Segmented(&["Low", "Medium", "High", "Best"], 2),
-                            )
-                            .from(Source::Words(
-                                "appearance.backdropBlurLevel",
-                                &["shitty", "fast", "good", "best"],
-                            ))
-                            .only("style.material", &[1]),
-                            item("style.panels", "Panel opacity", Kind::Slider(0.47))
-                                .from(Source::Range("appearance.panelOpacity", 0.05, 1.0))
-                                .only("style.material", &[1]),
-                            item("style.cards", "Card opacity", Kind::Slider(0.44))
-                                .detail("Notifications and tiles")
-                                .from(Source::Range("appearance.cardOpacity", 0.0, 1.0))
-                                .only("style.material", &[1]),
                             item("style.corners", "Roundness", Kind::Slider(0.5))
                                 .from(Source::Range("appearance.cornerRadiusScale", 0.0, 2.0)),
                         ],
@@ -526,10 +488,6 @@ pub static GROUPS: &[Group] = &[
                         )
                         .detail("Turn with the phone when auto-rotate is on; apps always do")
                         .denial("home.rotate"),
-                        item("homescreen.blur", "Blur strength", Kind::Slider(1.0))
-                            .detail("Everything that blurs")
-                            .from(Source::Range("home.blurStrength", 0.0, 1.0))
-                            .only("style.material", &[0, 1]),
                     ]),
                     // Lawnchair's Home screen, Dock and At a Glance settings.
                     section(

@@ -405,20 +405,9 @@ impl Look {
             (Some("custom"), Some(argb)) => (argb & 0xFF_FFFF) as u32,
             _ => wallpaper.unwrap_or(DEFAULT_ACCENT),
         };
-        let glass = &appearance["glass"];
-        let (window_alpha, panel_alpha) = match appearance["transparencyMode"].as_str() {
-            Some("glass") => (
-                number(&glass["windowOpacity"], 1.0),
-                number(&glass["appPanelOpacity"], 1.0),
-            ),
-            // Blur keeps the glass's window opacity, the one key for the
-            // backing behind apps.
-            Some("blur") => (
-                number(&glass["windowOpacity"], MIN_WINDOW_ALPHA),
-                number(&appearance["panelOpacity"], 0.5).clamp(0.05, 1.0),
-            ),
-            _ => (1.0, 1.0),
-        };
+        // Android's apps are opaque: the appearance's glass, blur and
+        // opacities no longer reach them.
+        let (window_alpha, panel_alpha) = (1.0_f32, 1.0_f32);
         let font = appearance["fontFamily"]
             .as_str()
             .filter(|family| !family.is_empty())
@@ -753,9 +742,7 @@ mod tests {
         let (light, dark) = (look("preferLight"), look("noPreference"));
         assert_eq!(light.appearance, Appearance::Light);
         assert_eq!(dark.appearance, Appearance::Dark);
-        assert_eq!(light.group_alpha(), 0.50);
-        assert_eq!(dark.chip_alpha(), 0.50);
-        assert_eq!(dark.backing(), (0x000000, 0.4));
+        assert_eq!(dark.backing().1, 1.0);
         for look in [light, dark] {
             assert!(contrast(look.accent_text, look.palette.canvas) >= ACCENT_TEXT_CONTRAST);
         }
