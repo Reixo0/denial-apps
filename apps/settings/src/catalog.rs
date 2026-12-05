@@ -652,6 +652,100 @@ pub static GROUPS: &[Group] = &[
     Group {
         title: "Evolver",
         pages: &[Page {
+            id: "lockscreen",
+            title: "Lock screen",
+            icon: Icon::Lock,
+            summary: "Interface, Now Playing, fingerprint",
+            content: Content::Settings(&[
+                section(
+                    "Clock",
+                    &[item("lockscreen.clocks", "Lockscreen Clocks", Kind::Opens)
+                        .detail("Set your clock style and widgets")
+                        .fixed()],
+                ),
+                section(
+                    "Media",
+                    &[
+                        item("lockscreen.nowplaying", "Now Playing", Kind::Opens)
+                            .detail("Show currently playing music info on the lock screen and AOD")
+                            .fixed(),
+                        item("lockscreen.edgelight", "Edge light", Kind::Opens)
+                            .detail("Light up the edges of the screen on notification pulse")
+                            .fixed(),
+                        item("lockscreen.mediaart", "Media cover art", Kind::Opens)
+                            .detail("Display media cover art when available")
+                            .fixed(),
+                        item("lockscreen.pulse", "Pulse visualizer", Kind::Opens)
+                            .detail("Show a bar visualizer on the lock screen while music is playing")
+                            .fixed(),
+                    ],
+                ),
+                section(
+                    "Interface",
+                    &[
+                        item("lockscreen.ambientwallpaper", "Ambient wallpaper", Kind::Toggle(false))
+                            .detail("Show the lock screen wallpaper on ambient display")
+                            .fixed(),
+                        item("lockscreen.chargingstats", "Charging stats", Kind::Toggle(true))
+                            .detail("Display current, voltage, wattage, and temperature while charging")
+                            .denial("lockScreen.chargingStats"),
+                    ],
+                ),
+                section(
+                    "Weather",
+                    &[
+                        item("lockscreen.smartspace", "Smartspace", Kind::Toggle(true))
+                            .detail("Show Google Smartspace when available")
+                            .fixed(),
+                        item("lockscreen.weathersettings", "Weather settings", Kind::Opens)
+                            .detail("Set up icon pack and weather service")
+                            .fixed(),
+                        item("lockscreen.weather", "Weather", Kind::Toggle(false))
+                            .detail("Display current weather on the lock screen")
+                            .fixed(),
+                        item("lockscreen.weatherlocation", "Show location", Kind::Toggle(false))
+                            .detail("Display the current weather location")
+                            .fixed(),
+                        item("lockscreen.weathertext", "Show condition", Kind::Toggle(true))
+                            .detail("Display the current weather condition")
+                            .fixed(),
+                        item("lockscreen.weatherwind", "Wind info", Kind::Toggle(false))
+                            .detail("Display current wind speed and direction")
+                            .fixed(),
+                        item("lockscreen.weatherhumidity", "Humidity info", Kind::Toggle(false))
+                            .detail("Display current humidity percentage")
+                            .fixed(),
+                    ],
+                ),
+                section(
+                    "Charging effects",
+                    &[item("lockscreen.charginganimation", "Charging animation", Kind::Opens)
+                        .detail("Show visual effects when charging on the lock screen or AOD")
+                        .fixed()],
+                ),
+                section(
+                    "Fingerprint",
+                    &[
+                        item("lockscreen.ripple", "Ripple animation", Kind::Toggle(true))
+                            .detail("Show ripple animation when unlocked with fingerprint")
+                            .fixed(),
+                        item("lockscreen.fpsuccess", "Authentication success vibration", Kind::Toggle(true))
+                            .detail("Vibrate when fingerprint authentication is successful")
+                            .fixed(),
+                        item("lockscreen.fperror", "Authentication error vibration", Kind::Toggle(true))
+                            .detail("Vibrate when fingerprint authentication fails")
+                            .fixed(),
+                    ],
+                ),
+                section(
+                    "Power menu",
+                    &[item("lockscreen.powermenu", "Show on secure lock screen", Kind::Toggle(true))
+                        .detail("Show the power menu while the device is locked")
+                        .fixed()],
+                ),
+            ]),
+        },
+        Page {
             id: "statusbar",
             title: "Status bar",
             icon: Icon::Settings,
