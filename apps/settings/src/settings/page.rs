@@ -94,7 +94,12 @@ impl Settings {
     }
 
     /// A setting row's line: its icon tile, title and detail.
-    fn line(&self, glyph: Option<Icon>, title: SharedString, detail: Option<SharedString>) -> Div {
+    pub(super) fn line(
+        &self,
+        glyph: Option<Icon>,
+        title: SharedString,
+        detail: Option<SharedString>,
+    ) -> Div {
         div()
             .flex()
             .items_center()
@@ -125,8 +130,16 @@ impl Settings {
             "homescreen.iconsize" | "homescreen.labelsize" => 0.5 + level,
             _ => level,
         };
-        let shown = match crate::catalog::whole_dp(key) {
-            Some((low, high)) => format!("{} dp", (low + level * (high - low)).round()),
+        let shown = match crate::catalog::whole_steps(key) {
+            Some((low, high, step, unit)) => {
+                let number = ((low + level * (high - low)) / step).round() * step;
+                // Degrees go straight after the number, as Android writes them.
+                if unit == "\u{b0}" {
+                    format!("{number}{unit}")
+                } else {
+                    format!("{number} {unit}")
+                }
+            }
             None => format!("{}%", (value * 100.0).round()),
         };
         self.slider_row(
@@ -263,6 +276,7 @@ impl Settings {
                     }
                 })
             }
+            Kind::Color(_) => self.color_row(item, row, live, cx),
             Kind::Info(value) => row.child(
                 line(item.title.into(), detail).child(
                     div()

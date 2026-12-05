@@ -305,7 +305,11 @@ impl Settings {
                 let tile = self.wallpaper_tile(resource, thumb, &name, taking, width);
                 let file = file.clone();
                 self.live(tile, live, cx, move |this, window, cx| {
-                    this.take_file(file.clone(), window, cx)
+                    if this.screen == Screen::LogoFiles {
+                        this.take_logo(file.clone(), window, cx)
+                    } else {
+                        this.take_file(file.clone(), window, cx)
+                    }
                 })
             })
             .collect();

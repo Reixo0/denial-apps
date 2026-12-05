@@ -106,6 +106,8 @@ pub enum Source {
     /// A choice in Denial's document kept as a whole number: the numbers
     /// its options are kept as.
     Numbers(&'static str, &'static [i64]),
+    /// A colour in Denial's document, kept as the whole number 0xAARRGGBB.
+    Color(&'static str),
     /// The media volume, through Denial.
     Volume,
     /// Faint, showing the media volume: the phone has one volume for now.
@@ -137,6 +139,9 @@ pub enum Kind {
     Action(&'static str),
     /// A row that opens a screen of its own, its value at its end.
     Opens,
+    /// A colour, 0xAARRGGBB, and the one it starts as: picked in a dialog
+    /// (EvolutionX's ColorPickerPreference), shown at the row's end.
+    Color(u32),
 }
 
 const fn item(key: &'static str, title: &'static str, kind: Kind) -> Item {
@@ -238,7 +243,7 @@ pub const LOCK_DELAYS: [(&str, u32); 6] = [
 
 /// EvolutionX's status bar date formats (status_bar_date_format_entries_values),
 /// java.text.SimpleDateFormat patterns; its "Custom" entry is not here yet.
-const DATE_FORMATS: &[&str] = &[
+pub const DATE_FORMATS: &[&str] = &[
     "dd/MM/yy",
     "MM/dd/yy",
     "yyyy-MM-dd",
@@ -686,6 +691,20 @@ pub static GROUPS: &[Group] = &[
                     ],
                 ),
                 section(
+                    "Features",
+                    &[
+                        item("statusbar.dynamicbar", "Dynamic Bar", Kind::Opens)
+                            .detail("Show a dynamic chip in the status bar for live events"),
+                        item("statusbar.traffic", "Network traffic monitor", Kind::Opens)
+                            .detail("Display and customize current network traffic levels"),
+                    ],
+                ),
+                section(
+                    "Battery",
+                    &[item("statusbar.batterybar", "Battery bar", Kind::Opens)
+                        .detail("Display and customize a battery bar above the status bar")],
+                ),
+                section(
                     "Icons",
                     &[
                         item("statusbar.tuner", "Status bar tuner", Kind::Opens)
@@ -696,9 +715,55 @@ pub static GROUPS: &[Group] = &[
                             Kind::Choice(&["Right", "Center", "Left"], 2),
                         )
                         .from(Source::Numbers("statusBar.clockPosition", &[0, 1, 2])),
+                        item(
+                            "statusbar.clockchip",
+                            "Clock background chip",
+                            Kind::Choice(CLOCK_CHIPS, 0),
+                        )
+                        .from(Source::Numbers(
+                            "statusBar.clockChip",
+                            &[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13],
+                        )),
+                        item(
+                            "statusbar.clockchip.start",
+                            "Gradient start color",
+                            Kind::Color(0xffff6b6b),
+                        )
+                        .detail("Color at the start of the gradient")
+                        .from(Source::Color("statusBar.clockChipGradientStart"))
+                        .only("statusbar.clockchip", &[13]),
+                        item(
+                            "statusbar.clockchip.end",
+                            "Gradient end color",
+                            Kind::Color(0xff4ecdc4),
+                        )
+                        .detail("Color at the end of the gradient")
+                        .from(Source::Color("statusBar.clockChipGradientEnd"))
+                        .only("statusbar.clockchip", &[13]),
+                        item(
+                            "statusbar.clockchip.angle",
+                            "Gradient angle",
+                            Kind::Slider(0.0),
+                        )
+                        .detail("Direction of the gradient (0\u{b0} = left to right, 90\u{b0} = top to bottom)")
+                        .from(Source::Range("statusBar.clockChipGradientAngle", 0.0, 360.0))
+                        .only("statusbar.clockchip", &[13]),
+                        item(
+                            "statusbar.clockchip.mask",
+                            "Clock text style",
+                            Kind::Choice(&["Default", "Transparent (mask)"], 0),
+                        )
+                        .from(Source::Numbers("statusBar.clockChipMaskText", &[0, 1]))
+                        .only("statusbar.clockchip", &[13]),
                         item("statusbar.btbattery", "Bluetooth battery status", Kind::Toggle(true))
                             .detail("Display battery status for the connected Bluetooth device, if available")
                             .denial("statusBar.bluetoothBattery"),
+                        item("statusbar.colored", "Colored icons", Kind::Toggle(false))
+                            .detail("Use launcher icons for app notifications")
+                            .denial("statusBar.coloredIcons"),
+                        item("statusbar.notifcount", "Notification count", Kind::Toggle(false))
+                            .detail("Display the number of pending notifications on each app icon")
+                            .denial("statusBar.notificationCount"),
                     ],
                 ),
                 section(
@@ -787,7 +852,54 @@ pub static GROUPS: &[Group] = &[
                             1,
                         ),
                     )
-                    .from(Source::Numbers("statusBar.carrierLabel", &[0, 1, 2, 3]))],
+                    .from(Source::Numbers("statusBar.carrierLabel", &[0, 1, 2, 3])),
+                    item("statusbar.customcarrier", "Custom carrier label", Kind::Opens)
+                        .only("statusbar.carrier", &[1, 2, 3])],
+                ),
+                section(
+                    "Logo",
+                    &[
+                        item("statusbar.logo", "Logo", Kind::Toggle(false))
+                            .detail("Display a custom logo on the status bar")
+                            .denial("statusBar.logo"),
+                        item(
+                            "statusbar.logo.position",
+                            "Logo position",
+                            Kind::Choice(&["Left", "Right"], 0),
+                        )
+                        .from(Source::Numbers("statusBar.logoPosition", &[0, 1]))
+                        .only("statusbar.logo", &[1]),
+                        item("statusbar.logo.style", "Logo style", Kind::Choice(LOGO_STYLES, 0))
+                            .from(Source::Numbers(
+                                "statusBar.logoStyle",
+                                &[
+                                    0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17,
+                                    18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32,
+                                    33, 34,
+                                ],
+                            ))
+                            .only("statusbar.logo", &[1]),
+                        item(
+                            "statusbar.logo.image",
+                            "Select custom logo image",
+                            Kind::Opens,
+                        )
+                        .only("statusbar.logo.style", &[34]),
+                        item(
+                            "statusbar.logo.color",
+                            "Color",
+                            Kind::Choice(&["Default (White)", "Accent", "Custom"], 0),
+                        )
+                        .from(Source::Numbers("statusBar.logoColor", &[0, 1, 2]))
+                        .only("statusbar.logo", &[1]),
+                        item(
+                            "statusbar.logo.custom",
+                            "Custom",
+                            Kind::Color(0xffffffff),
+                        )
+                        .from(Source::Color("statusBar.logoColorCustom"))
+                        .only("statusbar.logo.color", &[2]),
+                    ],
                 ),
                 section(
                     "Extra padding",
@@ -1048,189 +1160,557 @@ const fn tuner(key: &'static str, title: &'static str, on: bool, path: &'static 
 
 /// Pages not listed on their own, each opened by the row in its parent
 /// whose key is its id: (the parent's id, the page).
-static SUB_PAGES: &[(&str, Page)] = &[(
-    "statusbar",
-    Page {
-        id: "statusbar.tuner",
-        title: "Status bar tuner",
-        icon: Icon::Settings,
-        summary: "Choose which system icons can be shown",
-        // SystemUI's status_bar_prefs.xml, in its order; the hidden ones
-        // are in icon_blacklist, rotate and headset hidden until set.
-        content: Content::Settings(&[lead(&[
-            tuner(
-                "statusbar.tuner.rotate",
-                "Auto-rotate screen",
-                false,
-                "statusBar.iconRotate",
-            ),
-            tuner(
-                "statusbar.tuner.headset",
-                "Headset",
-                false,
-                "statusBar.iconHeadset",
-            ),
-            tuner(
-                "statusbar.tuner.firewall",
-                "Firewall",
-                true,
-                "statusBar.iconFirewall",
-            ),
-            tuner(
-                "statusbar.tuner.work",
-                "Work profile",
-                true,
-                "statusBar.iconManagedProfile",
-            ),
-            tuner("statusbar.tuner.cast", "Cast", true, "statusBar.iconCast"),
-            tuner(
-                "statusbar.tuner.hotspot",
-                "Hotspot",
-                true,
-                "statusBar.iconHotspot",
-            ),
-            tuner(
-                "statusbar.tuner.bluetooth",
-                "Bluetooth",
-                true,
-                "statusBar.iconBluetooth",
-            ),
-            tuner("statusbar.tuner.nfc", "NFC", true, "statusBar.iconNfc"),
-            tuner(
-                "statusbar.tuner.zen",
-                "Do Not Disturb",
-                true,
-                "statusBar.iconZen",
-            ),
-            tuner("statusbar.tuner.mute", "Mute", true, "statusBar.iconMute"),
-            tuner(
-                "statusbar.tuner.vibrate",
-                "Vibrate",
-                true,
-                "statusBar.iconVolume",
-            ),
-            tuner("statusbar.tuner.wifi", "Wi-Fi", true, "statusBar.iconWifi"),
-            tuner(
-                "statusbar.tuner.ethernet",
-                "Ethernet",
-                true,
-                "statusBar.iconEthernet",
-            ),
-            tuner(
-                "statusbar.tuner.mobile",
-                "Mobile data",
-                true,
-                "statusBar.iconMobile",
-            ),
-            tuner(
-                "statusbar.tuner.datasaver",
-                "Data saver",
-                true,
-                "statusBar.iconDataSaver",
-            ),
-            tuner(
-                "statusbar.tuner.callstrength",
-                "Call strength",
-                true,
-                "statusBar.iconCallStrength",
-            ),
-            tuner(
-                "statusbar.tuner.airplane",
-                "Airplane mode",
-                true,
-                "statusBar.iconAirplane",
-            ),
-            tuner(
-                "statusbar.tuner.roaming",
-                "Roaming indicator",
-                true,
-                "statusBar.iconRoaming",
-            ),
-            tuner(
-                "statusbar.tuner.hdcalling",
-                "HD calling (VoLTE/VoNR)",
-                false,
-                "statusBar.iconHdCalling",
-            ),
-            tuner(
-                "statusbar.tuner.vowifi",
-                "Wi-Fi calling (VoWiFi)",
-                false,
-                "statusBar.iconVowifi",
-            ),
-            tuner("statusbar.tuner.vpn", "VPN", true, "statusBar.iconVpn"),
-            tuner(
-                "statusbar.tuner.battery",
-                "Battery",
-                true,
-                "statusBar.iconBattery",
-            ),
-            tuner(
-                "statusbar.tuner.alarm",
-                "Alarm",
-                true,
-                "statusBar.iconAlarmClock",
-            ),
-            tuner(
-                "statusbar.tuner.clock",
-                "Clock",
-                true,
-                "statusBar.iconClock",
-            ),
-            tuner(
-                "statusbar.tuner.lowpriority",
-                "Show low-priority notification icons",
-                false,
-                "statusBar.iconLowPriority",
-            ),
-            tuner(
-                "statusbar.tuner.fourg",
-                "4G icon",
-                false,
-                "statusBar.iconFourG",
-            ),
-            tuner(
-                "statusbar.tuner.datadisabled",
-                "Data disabled icon",
-                true,
-                "statusBar.iconDataDisabled",
-            ),
-            tuner(
-                "statusbar.tuner.wifistandard",
-                "WiFi standard",
-                false,
-                "statusBar.iconWifiStandard",
-            ),
-            tuner(
-                "statusbar.tuner.camera",
-                "Mic and camera privacy indicator",
-                true,
-                "statusBar.iconCameraPrivacy",
-            ),
-            tuner(
-                "statusbar.tuner.location",
-                "Location privacy indicator",
-                true,
-                "statusBar.iconLocationPrivacy",
-            ),
-            tuner(
-                "statusbar.tuner.projection",
-                "Media projection privacy indicator",
-                true,
-                "statusBar.iconProjectionPrivacy",
-            ),
-        ])]),
-    },
-)];
+static SUB_PAGES: &[(&str, Page)] = &[
+    (
+        "statusbar",
+        Page {
+            id: "statusbar.tuner",
+            title: "Status bar tuner",
+            icon: Icon::Settings,
+            summary: "Choose which system icons can be shown",
+            // SystemUI's status_bar_prefs.xml, in its order; the hidden ones
+            // are in icon_blacklist, rotate and headset hidden until set.
+            content: Content::Settings(&[lead(&[
+                tuner(
+                    "statusbar.tuner.rotate",
+                    "Auto-rotate screen",
+                    false,
+                    "statusBar.iconRotate",
+                ),
+                tuner(
+                    "statusbar.tuner.headset",
+                    "Headset",
+                    false,
+                    "statusBar.iconHeadset",
+                ),
+                tuner(
+                    "statusbar.tuner.firewall",
+                    "Firewall",
+                    true,
+                    "statusBar.iconFirewall",
+                ),
+                tuner(
+                    "statusbar.tuner.work",
+                    "Work profile",
+                    true,
+                    "statusBar.iconManagedProfile",
+                ),
+                tuner("statusbar.tuner.cast", "Cast", true, "statusBar.iconCast"),
+                tuner(
+                    "statusbar.tuner.hotspot",
+                    "Hotspot",
+                    true,
+                    "statusBar.iconHotspot",
+                ),
+                tuner(
+                    "statusbar.tuner.bluetooth",
+                    "Bluetooth",
+                    true,
+                    "statusBar.iconBluetooth",
+                ),
+                tuner("statusbar.tuner.nfc", "NFC", true, "statusBar.iconNfc"),
+                tuner(
+                    "statusbar.tuner.zen",
+                    "Do Not Disturb",
+                    true,
+                    "statusBar.iconZen",
+                ),
+                tuner("statusbar.tuner.mute", "Mute", true, "statusBar.iconMute"),
+                tuner(
+                    "statusbar.tuner.vibrate",
+                    "Vibrate",
+                    true,
+                    "statusBar.iconVolume",
+                ),
+                tuner("statusbar.tuner.wifi", "Wi-Fi", true, "statusBar.iconWifi"),
+                tuner(
+                    "statusbar.tuner.ethernet",
+                    "Ethernet",
+                    true,
+                    "statusBar.iconEthernet",
+                ),
+                tuner(
+                    "statusbar.tuner.mobile",
+                    "Mobile data",
+                    true,
+                    "statusBar.iconMobile",
+                ),
+                tuner(
+                    "statusbar.tuner.datasaver",
+                    "Data saver",
+                    true,
+                    "statusBar.iconDataSaver",
+                ),
+                tuner(
+                    "statusbar.tuner.callstrength",
+                    "Call strength",
+                    true,
+                    "statusBar.iconCallStrength",
+                ),
+                tuner(
+                    "statusbar.tuner.airplane",
+                    "Airplane mode",
+                    true,
+                    "statusBar.iconAirplane",
+                ),
+                tuner(
+                    "statusbar.tuner.roaming",
+                    "Roaming indicator",
+                    true,
+                    "statusBar.iconRoaming",
+                ),
+                tuner(
+                    "statusbar.tuner.hdcalling",
+                    "HD calling (VoLTE/VoNR)",
+                    false,
+                    "statusBar.iconHdCalling",
+                ),
+                tuner(
+                    "statusbar.tuner.vowifi",
+                    "Wi-Fi calling (VoWiFi)",
+                    false,
+                    "statusBar.iconVowifi",
+                ),
+                tuner("statusbar.tuner.vpn", "VPN", true, "statusBar.iconVpn"),
+                tuner(
+                    "statusbar.tuner.battery",
+                    "Battery",
+                    true,
+                    "statusBar.iconBattery",
+                ),
+                tuner(
+                    "statusbar.tuner.alarm",
+                    "Alarm",
+                    true,
+                    "statusBar.iconAlarmClock",
+                ),
+                tuner(
+                    "statusbar.tuner.clock",
+                    "Clock",
+                    true,
+                    "statusBar.iconClock",
+                ),
+                tuner(
+                    "statusbar.tuner.lowpriority",
+                    "Show low-priority notification icons",
+                    false,
+                    "statusBar.iconLowPriority",
+                ),
+                tuner(
+                    "statusbar.tuner.fourg",
+                    "4G icon",
+                    false,
+                    "statusBar.iconFourG",
+                ),
+                tuner(
+                    "statusbar.tuner.datadisabled",
+                    "Data disabled icon",
+                    true,
+                    "statusBar.iconDataDisabled",
+                ),
+                tuner(
+                    "statusbar.tuner.wifistandard",
+                    "WiFi standard",
+                    false,
+                    "statusBar.iconWifiStandard",
+                ),
+                tuner(
+                    "statusbar.tuner.camera",
+                    "Mic and camera privacy indicator",
+                    true,
+                    "statusBar.iconCameraPrivacy",
+                ),
+                tuner(
+                    "statusbar.tuner.location",
+                    "Location privacy indicator",
+                    true,
+                    "statusBar.iconLocationPrivacy",
+                ),
+                tuner(
+                    "statusbar.tuner.projection",
+                    "Media projection privacy indicator",
+                    true,
+                    "statusBar.iconProjectionPrivacy",
+                ),
+            ])]),
+        },
+    ),
+    (
+        "statusbar",
+        // EvolutionX's Dynamic Bar page (Evolver dynamic_bar.xml).
+        Page {
+            id: "statusbar.dynamicbar",
+            title: "Dynamic Bar",
+            icon: Icon::Settings,
+            summary: "Show a dynamic chip in the status bar for live events",
+            content: Content::Settings(&[
+                lead(&[
+                    item("dynamicbar.on", "Dynamic Bar", Kind::Toggle(false))
+                        .detail("Smart status bar chip for active events like recording, media, timers, and more")
+                        .denial("statusBar.dynamicBar"),
+                    item("dynamicbar.keyguard", "Dynamic Bar on lock screen", Kind::Toggle(true))
+                        .detail("Replace the keyguard indication with a Dynamic Bar chip on the lock screen")
+                        .denial("statusBar.dynamicBarKeyguard")
+                        .only("dynamicbar.on", &[1]),
+                    item(
+                        "dynamicbar.keyguardbattery",
+                        "Battery info on lock screen",
+                        Kind::Choice(&["Never show", "Only when charging", "Always show"], 1),
+                    )
+                    .from(Source::Numbers("statusBar.dynamicBarKeyguardBattery", &[0, 1, 2]))
+                    .only("dynamicbar.keyguard", &[1]),
+                ]),
+                section(
+                    "Events",
+                    &[
+                item("dynamicbar.event.audiorecording", "Audio recording", Kind::Toggle(true))
+                    .detail("Voice recorder and audio capture")
+                    .denial("statusBar.dynamicBarEventAudiorecording")
+                    .only("dynamicbar.on", &[1]),
+                item("dynamicbar.event.media", "Media playback", Kind::Toggle(true))
+                    .detail("Now playing music and audio controls")
+                    .denial("statusBar.dynamicBarEventMedia")
+                    .only("dynamicbar.on", &[1]),
+                item("dynamicbar.event.call", "Ongoing call", Kind::Toggle(true))
+                    .detail("Incoming and active calls")
+                    .denial("statusBar.dynamicBarEventCall")
+                    .only("dynamicbar.on", &[1]),
+                item("dynamicbar.event.notification", "Notifications", Kind::Toggle(true))
+                    .detail("Incoming notification alerts")
+                    .denial("statusBar.dynamicBarEventNotification")
+                    .only("dynamicbar.on", &[1]),
+                item(
+                    "dynamicbar.compact",
+                    "Compact notifications",
+                    Kind::Toggle(true),
+                )
+                .detail("Show notifications as a small chip first; tap to expand")
+                .denial("statusBar.dynamicBarCompactNotifications")
+                .only("dynamicbar.event.notification", &[1]),
+                item("dynamicbar.event.timer", "Timer", Kind::Toggle(true))
+                    .detail("Countdown timer from the Clock app")
+                    .denial("statusBar.dynamicBarEventTimer")
+                    .only("dynamicbar.on", &[1]),
+                item("dynamicbar.event.stopwatch", "Stopwatch", Kind::Toggle(true))
+                    .detail("Running stopwatch from the Clock app")
+                    .denial("statusBar.dynamicBarEventStopwatch")
+                    .only("dynamicbar.on", &[1]),
+                item("dynamicbar.event.alarm", "Alarm", Kind::Toggle(true))
+                    .detail("Ringing and upcoming alarms")
+                    .denial("statusBar.dynamicBarEventAlarm")
+                    .only("dynamicbar.on", &[1]),
+                item("dynamicbar.event.charging", "Charging started", Kind::Toggle(true))
+                    .detail("Battery level when plugged in")
+                    .denial("statusBar.dynamicBarEventCharging")
+                    .only("dynamicbar.on", &[1]),
+                item("dynamicbar.event.bluetooth", "Bluetooth", Kind::Toggle(true))
+                    .detail("Device connection status")
+                    .denial("statusBar.dynamicBarEventBluetooth")
+                    .only("dynamicbar.on", &[1]),
+                item("dynamicbar.event.hotspot", "Hotspot", Kind::Toggle(true))
+                    .detail("Mobile hotspot active indicator")
+                    .denial("statusBar.dynamicBarEventHotspot")
+                    .only("dynamicbar.on", &[1]),
+                item("dynamicbar.event.ringer", "Ringer mode", Kind::Toggle(true))
+                    .detail("Silent, vibrate, and ring mode changes")
+                    .denial("statusBar.dynamicBarEventRinger")
+                    .only("dynamicbar.on", &[1]),
+                item("dynamicbar.event.vpn", "VPN", Kind::Toggle(true))
+                    .detail("Active VPN connection indicator")
+                    .denial("statusBar.dynamicBarEventVpn")
+                    .only("dynamicbar.on", &[1]),
+                item("dynamicbar.event.clipboard", "Clipboard", Kind::Toggle(true))
+                    .detail("Copied text and image preview")
+                    .denial("statusBar.dynamicBarEventClipboard")
+                    .only("dynamicbar.on", &[1]),
+                item("dynamicbar.event.torch", "Flashlight", Kind::Toggle(true))
+                    .detail("Flashlight toggle and brightness")
+                    .denial("statusBar.dynamicBarEventTorch")
+                    .only("dynamicbar.on", &[1]),
+                item("dynamicbar.event.promoted", "Ongoing activities", Kind::Toggle(true))
+                    .detail("Navigation, deliveries, and other live activities")
+                    .denial("statusBar.dynamicBarEventPromoted")
+                    .only("dynamicbar.on", &[1]),
+                item("dynamicbar.event.sports", "Sports", Kind::Toggle(true))
+                    .detail("Live scores and game updates")
+                    .denial("statusBar.dynamicBarEventSports")
+                    .only("dynamicbar.on", &[1]),
+                item("dynamicbar.event.appswitch", "Recent app switch", Kind::Toggle(true))
+                    .detail("Show chip when switching between recent apps")
+                    .denial("statusBar.dynamicBarEventAppswitch")
+                    .only("dynamicbar.on", &[1]),
+                item("dynamicbar.event.biometric", "Biometric unlock", Kind::Toggle(true))
+                    .detail("Show chip on fingerprint or face unlock")
+                    .denial("statusBar.dynamicBarEventBiometric")
+                    .only("dynamicbar.on", &[1]),
+                    ],
+                ),
+                section(
+                    "About Dynamic Bar",
+                    &[item("dynamicbar.about", "Dynamic Bar", Kind::Info(""))
+                        .detail("Dynamic Bar transforms your status bar into an interactive hub. Chips appear and animate based on system events, giving you at-a-glance info without interrupting your workflow.\n\nEach event type has its own accent color and expanded card with quick actions.")],
+                ),
+            ]),
+        },
+    ),
+    (
+        "statusbar",
+        // EvolutionX's network_traffic_settings.xml.
+        Page {
+            id: "statusbar.traffic",
+            title: "Network traffic monitor",
+            icon: Icon::Settings,
+            summary: "Display and customize current network traffic levels",
+            content: Content::Settings(&[lead(&[
+                item(
+                    "statusbar.traffic.on",
+                    "Network traffic monitor",
+                    Kind::Toggle(false),
+                )
+                .detail("Display and customize current network traffic levels")
+                .denial("statusBar.networkTraffic"),
+                item(
+                    "statusbar.traffic.mode",
+                    "Display mode",
+                    Kind::Choice(&["Upload and download", "Upload only", "Download only"], 0),
+                )
+                .from(Source::Numbers("statusBar.networkTrafficMode", &[0, 1, 2]))
+                .only("statusbar.traffic.on", &[1]),
+                item(
+                    "statusbar.traffic.autohide",
+                    "Auto-hide",
+                    Kind::Toggle(true),
+                )
+                .detail("Hide the traffic monitor when inactive")
+                .denial("statusBar.networkTrafficAutoHide")
+                .only("statusbar.traffic.on", &[1]),
+                item(
+                    "statusbar.traffic.threshold",
+                    "Inactivity threshold",
+                    Kind::Slider(0.0),
+                )
+                .from(Source::Range(
+                    "statusBar.networkTrafficThreshold",
+                    0.0,
+                    10000.0,
+                ))
+                .only("statusbar.traffic.autohide", &[1]),
+                item(
+                    "statusbar.traffic.interval",
+                    "Refresh interval",
+                    Kind::Slider(1.0 / 9.0),
+                )
+                .detail("How often the speed measurement is updated")
+                .from(Source::Range("statusBar.networkTrafficInterval", 1.0, 10.0))
+                .only("statusbar.traffic.on", &[1]),
+                item(
+                    "statusbar.traffic.units",
+                    "Measurement units",
+                    Kind::Choice(&["Bits per second (b/s)", "Bytes per second (B/s)"], 1),
+                )
+                .from(Source::Numbers("statusBar.networkTrafficUnits", &[0, 1]))
+                .only("statusbar.traffic.on", &[1]),
+                item(
+                    "statusbar.traffic.hidearrows",
+                    "Hide arrows",
+                    Kind::Toggle(false),
+                )
+                .detail("Hide the network traffic indicator arrows")
+                .denial("statusBar.networkTrafficHideArrows")
+                .only("statusbar.traffic.on", &[1]),
+            ])]),
+        },
+    ),
+    (
+        "statusbar",
+        // EvolutionX's battery_bar.xml.
+        Page {
+            id: "statusbar.batterybar",
+            title: "Battery bar",
+            icon: Icon::Settings,
+            summary: "Display and customize a battery bar above the status bar",
+            content: Content::Settings(&[lead(&[
+                item(
+                    "statusbar.batterybar.on",
+                    "Battery bar",
+                    Kind::Toggle(false),
+                )
+                .detail("Display and customize a battery bar above the status bar")
+                .denial("statusBar.batteryBar"),
+                item(
+                    "statusbar.batterybar.thickness",
+                    "Thickness",
+                    Kind::Slider(1.0 / 3.0),
+                )
+                .from(Source::Range("statusBar.batteryBarThickness", 1.0, 4.0))
+                .only("statusbar.batterybar.on", &[1]),
+                item(
+                    "statusbar.batterybar.style",
+                    "Alignment",
+                    Kind::Choice(&["Regular", "Center mirrored", "Reversed"], 0),
+                )
+                .from(Source::Numbers("statusBar.batteryBarStyle", &[0, 1, 2]))
+                .only("statusbar.batterybar.on", &[1]),
+                item(
+                    "statusbar.batterybar.blend",
+                    "Blend colors",
+                    Kind::Toggle(true),
+                )
+                .detail("Blend colors based on battery percentage")
+                .denial("statusBar.batteryBarBlend")
+                .only("statusbar.batterybar.on", &[1]),
+                item(
+                    "statusbar.batterybar.reverse",
+                    "Reverse color direction",
+                    Kind::Toggle(false),
+                )
+                .detail("Full \u{2192} empty: red \u{2190} green \u{2190} blue \u{2190} red")
+                .denial("statusBar.batteryBarBlendReverse")
+                .only("statusbar.batterybar.blend", &[1]),
+                item(
+                    "statusbar.batterybar.color",
+                    "Bar color",
+                    Kind::Color(0xff76c124),
+                )
+                .from(Source::Color("statusBar.batteryBarColor"))
+                .only("statusbar.batterybar.on", &[1]),
+                item(
+                    "statusbar.batterybar.lowcolor",
+                    "Low battery color",
+                    Kind::Color(0xfff90028),
+                )
+                .from(Source::Color("statusBar.batteryBarLowColor"))
+                .only("statusbar.batterybar.on", &[1]),
+                item(
+                    "statusbar.batterybar.animate",
+                    "Charging animation",
+                    Kind::Toggle(true),
+                )
+                .denial("statusBar.batteryBarAnimate")
+                .only("statusbar.batterybar.on", &[1]),
+                item(
+                    "statusbar.batterybar.animatecolor",
+                    "Charging animation color",
+                    Kind::Color(0xffff2200),
+                )
+                .from(Source::Color("statusBar.batteryBarAnimateColor"))
+                .only("statusbar.batterybar.animate", &[1]),
+                item(
+                    "statusbar.batterybar.usecharging",
+                    "Custom charging color",
+                    Kind::Toggle(true),
+                )
+                .denial("statusBar.batteryBarUseChargingColor")
+                .only("statusbar.batterybar.on", &[1]),
+                item(
+                    "statusbar.batterybar.chargingcolor",
+                    "Charging color",
+                    Kind::Color(0xffffc90f),
+                )
+                .from(Source::Color("statusBar.batteryBarChargingColor"))
+                .only("statusbar.batterybar.usecharging", &[1]),
+                item(
+                    "statusbar.batterybar.gradient",
+                    "Use gradient color",
+                    Kind::Toggle(false),
+                )
+                .detail("Use a gradient scaled to battery level")
+                .denial("statusBar.batteryBarGradient")
+                .only("statusbar.batterybar.on", &[1]),
+                item(
+                    "statusbar.batterybar.gradientlow",
+                    "Low level color",
+                    Kind::Color(0xffff4400),
+                )
+                .from(Source::Color("statusBar.batteryBarGradientLow"))
+                .only("statusbar.batterybar.gradient", &[1]),
+                item(
+                    "statusbar.batterybar.gradienthigh",
+                    "High level color",
+                    Kind::Color(0xff99cc00),
+                )
+                .from(Source::Color("statusBar.batteryBarGradientHigh"))
+                .only("statusbar.batterybar.gradient", &[1]),
+            ])]),
+        },
+    ),
+];
 
-/// EvolutionX's status bar padding: whole dp from -30 to 30, shown in dp
-/// (its SystemSettingSeekBarPreference, interval 1).
-pub fn whole_dp(key: &str) -> Option<(f32, f32)> {
-    match find(key)?.source {
-        Source::Range(_, low, high) if key.starts_with("statusbar.pad") => Some((low, high)),
+/// EvolutionX's whole-number seek bars (SystemSettingSeekBarPreference):
+/// for a slider kept as a whole number, its range, step and the unit it
+/// is shown in. The status bar paddings run -30 to 30 dp in ones.
+pub fn whole_steps(key: &str) -> Option<(f32, f32, f32, &'static str)> {
+    let Source::Range(_, low, high) = find(key)?.source else {
+        return None;
+    };
+    match key {
+        _ if key.starts_with("statusbar.pad") => Some((low, high, 1.0, "dp")),
+        "statusbar.traffic.threshold" => Some((low, high, 10.0, "KB/s")),
+        "statusbar.traffic.interval" => Some((low, high, 1.0, "seconds")),
+        "statusbar.batterybar.thickness" => Some((low, high, 1.0, "dp")),
+        "statusbar.clockchip.angle" => Some((low, high, 1.0, "\u{b0}")),
         _ => None,
     }
 }
+
+/// EvolutionX's status bar logos (statusbar_logo_labels): LogoImage's
+/// styles 0 to 33 ([crate::logos::LOGOS]), then the user's own picture.
+pub const LOGO_STYLES: &[&str] = &[
+    "Evolution X",
+    "Android",
+    "Adidas",
+    "Alien",
+    "Apple",
+    "Avengers",
+    "Batman",
+    "Batman: The Dark Knight",
+    "Beats",
+    "Biohazard",
+    "BlackBerry",
+    "Cannabis",
+    "Emoticon: Cool",
+    "Emoticon: Devil",
+    "Fire",
+    "Heart",
+    "Nike",
+    "Pac-Man",
+    "Puma",
+    "ROG",
+    "Spider-Man",
+    "Superman",
+    "Windows",
+    "Xbox",
+    "Ghost",
+    "Ninja",
+    "Robot",
+    "Iron Man",
+    "Captain America",
+    "Flash",
+    "Tux",
+    "Ubuntu",
+    "Linux Mint",
+    "Amogus",
+    "Custom image",
+];
+
+/// EvolutionX's clock background chips (statusbar_clock_chip_labels): none,
+/// SystemUI's sb_date_bg1-12, and the custom gradient.
+pub const CLOCK_CHIPS: &[&str] = &[
+    "Disabled",
+    "Solid accent",
+    "Outline",
+    "Solid accent gradient",
+    "Solid gradient (side)",
+    "Solid accent gradient (sharp)",
+    "Gradient void",
+    "Neumorph gradient",
+    "Sharp gradient stroke",
+    "Accent transparent",
+    "Gradient light",
+    "Sharp gradient corner",
+    "Gradient void light",
+    "Custom gradient",
+];
 
 /// The setting with key `key`.
 pub fn find(key: &str) -> Option<&'static Item> {
@@ -1278,7 +1758,11 @@ mod tests {
         for (page, _, item) in items() {
             assert!(keys.insert(item.key), "{} twice", item.key);
             let rest = item.key.strip_prefix(page.id);
-            assert!(rest.is_some_and(|rest| rest.starts_with('.')), "{}", item.key);
+            assert!(
+                rest.is_some_and(|rest| rest.starts_with('.')),
+                "{}",
+                item.key
+            );
         }
     }
 

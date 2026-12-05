@@ -54,7 +54,9 @@ impl Settings {
             .opacity(appear)
             .flex()
             .flex_col()
-            .on_click(|_, _, cx| cx.stop_propagation());
+            .on_click(|_, _, cx| cx.stop_propagation())
+            // A list in the dialog scrolls; the page behind it does not.
+            .on_scroll_wheel(|_, _, cx| cx.stop_propagation());
         match dialog {
             Dialog::Pick {
                 title,
@@ -83,8 +85,21 @@ impl Settings {
                             .pt(dp(12.))
                             .pb(dp(8.)),
                     )
-                    .children(rows)
+                    // Long lists (the date formats) scroll inside the dialog.
+                    .child(
+                        div()
+                            .id("pick-rows")
+                            .max_h(dp(460.))
+                            .overflow_y_scroll()
+                            .children(rows),
+                    )
             }
+            Dialog::Chips {
+                title,
+                picked,
+                logos,
+                ..
+            } => self.chips_dialog(island, title, *picked, *logos, cx),
             Dialog::PickMany {
                 title,
                 options,
@@ -252,6 +267,15 @@ impl Settings {
                     .child(self.dialog_field(&self.password, true, cx))
                     .child(self.answers("Remove PIN", Fill::Accent, ready && !self.lock.busy, cx))
             }
+            Dialog::Text { item } => {
+                let (title, message, action, empty_ok) = Self::text_words(item);
+                let typed = !self.text_field.read(cx).text().trim().is_empty();
+                self.form(island)
+                    .child(self.dialog_title(title))
+                    .child(self.said(message, false))
+                    .child(self.dialog_field(&self.text_field, false, cx))
+                    .child(self.answers(action, Fill::Accent, typed || empty_ok, cx))
+            }
             Dialog::Rename => {
                 let named = !self.name_field.read(cx).text().trim().is_empty();
                 self.form(island)
@@ -260,6 +284,12 @@ impl Settings {
                     .child(self.dialog_field(&self.name_field, false, cx))
                     .child(self.answers("Rename", Fill::Accent, named, cx))
             }
+            Dialog::Color {
+                item,
+                old,
+                hsv,
+                alpha,
+            } => self.color_dialog(island, item, *old, *hsv, *alpha, cx),
             Dialog::Clock { date, error } => {
                 let typed = !self.clock_field.read(cx).text().trim().is_empty();
                 let said = match (error, date) {
@@ -336,7 +366,7 @@ impl Settings {
         island.gap(dp(7.)).px(dp(20.)).pt(dp(21.)).pb(dp(16.))
     }
 
-    fn dialog_title(&self, title: impl Into<SharedString>) -> Div {
+    pub(super) fn dialog_title(&self, title: impl Into<SharedString>) -> Div {
         div()
             .text_size(dp(20.))
             .font_weight(FontWeight::SEMIBOLD)
@@ -482,8 +512,10 @@ impl Settings {
     }
 
     /// Picks option `option` of the pick dialog, which closes.
-    fn pick(&mut self, option: usize, window: &mut Window, cx: &mut Context<Self>) {
-        if let Some((Dialog::Pick { pick, .. }, _)) = self.dialog.take() {
+    pub(super) fn pick(&mut self, option: usize, window: &mut Window, cx: &mut Context<Self>) {
+        if let Some((Dialog::Pick { pick, .. } | Dialog::Chips { pick, .. }, _)) =
+            self.dialog.take()
+        {
             window.focus(&self.focus_handle, cx);
             pick(self, option, window, cx);
             cx.notify();
@@ -498,7 +530,7 @@ impl Settings {
         };
         let password = self.password.read(cx).text().to_owned();
         match dialog {
-            Dialog::Pick { .. } | Dialog::PickMany { .. } => {}
+            Dialog::Pick { .. } | Dialog::Chips { .. } | Dialog::PickMany { .. } => {}
             Dialog::Confirm { confirm, .. } => {
                 self.dismiss(window, cx);
                 confirm(self, window, cx);
@@ -566,6 +598,8 @@ impl Settings {
                 }
             }
             Dialog::Clock { date, .. } => self.set_clock(date, window, cx),
+            Dialog::Text { item } => self.submit_text(item, window, cx),
+            Dialog::Color { .. } => self.submit_hex(cx),
             Dialog::Finger { finger } => {
                 let name = self.finger_field.read(cx).text().trim().to_owned();
                 if !name.is_empty() {

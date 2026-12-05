@@ -83,15 +83,18 @@ impl Settings {
     }
 
     /// Whether a row shows now: some only go with one option of another,
-    /// or with a toggle off (0) or on (1).
+    /// or with a toggle off (0) or on (1), and only while that one shows
+    /// (Android's preference dependencies chain).
     pub(super) fn applies(&self, item: &Item) -> bool {
         item.only.is_none_or(|(key, options)| {
-            catalog::find(key)
-                .and_then(|each| match each.kind {
-                    Kind::Toggle(_) => Some(usize::from(self.on(each))),
-                    _ => self.picked(each),
-                })
-                .is_some_and(|picked| options.contains(&picked))
+            catalog::find(key).is_some_and(|each| {
+                self.applies(each)
+                    && match each.kind {
+                        Kind::Toggle(_) => Some(usize::from(self.on(each))),
+                        _ => self.picked(each),
+                    }
+                    .is_some_and(|picked| options.contains(&picked))
+            })
         })
     }
 
@@ -164,6 +167,22 @@ impl Settings {
             )
             .into();
         }
+        if item.key == "statusbar.customcarrier" {
+            return self.carrier_shown();
+        }
+        if item.key == "statusbar.dateformat" {
+            return self.date_shown();
+        }
+        if item.key == "statusbar.logo.image" {
+            // Settings shows the picture's path, else what to do.
+            return match self
+                .kept("statusBar.logoImage")
+                .and_then(|path| path.as_str())
+            {
+                Some(path) if !path.is_empty() => path.to_owned().into(),
+                _ => "Choose an image from gallery".into(),
+            };
+        }
         if let Some(shown) = self.own_shown(item) {
             return shown;
         }
@@ -212,8 +231,8 @@ impl Settings {
         let level = (level.clamp(0.0, 1.0) * 100.0).round() / 100.0;
         match item.source {
             Source::Range(path, low, high) => {
-                let value = if catalog::whole_dp(item.key).is_some() {
-                    json!((low + level * (high - low)).round() as i64)
+                let value = if let Some((_, _, step, _)) = catalog::whole_steps(item.key) {
+                    json!((((low + level * (high - low)) / step).round() * step) as i64)
                 } else {
                     json!(((low + level * (high - low)) * 1000.0).round() / 1000.0)
                 };
@@ -323,6 +342,12 @@ impl Settings {
         let Kind::Choice(options, _) = item.kind else {
             return;
         };
+        if item.key == "statusbar.dateformat" {
+            return self.choose_date_format(item, cx);
+        }
+        if item.key == "statusbar.clockchip" || item.key == "statusbar.logo.style" {
+            return self.choose_chip(item, cx);
+        }
         self.show(
             Dialog::Pick {
                 title: item.title.into(),
@@ -347,6 +372,10 @@ impl Settings {
             }
             Kind::Opens if item.key == "security.fingerprint" => self.open_fingers(window, cx),
             Kind::Opens if item.key == "security.pin" => self.ask_change_pin(None, window, cx),
+            Kind::Opens if item.key == "statusbar.customcarrier" => self.ask_text(item, window, cx),
+            Kind::Opens if item.key == "statusbar.logo.image" => {
+                self.open(Screen::LogoFiles, window, cx)
+            }
             Kind::Opens => match catalog::sub_page(item.key) {
                 Some(page) => self.open(Screen::Page(page), window, cx),
                 None => self.own_open(item, window, cx),

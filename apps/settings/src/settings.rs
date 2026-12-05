@@ -8,6 +8,8 @@
 mod android;
 mod bound;
 mod cellular;
+mod chips;
+mod colors;
 mod devices;
 mod dialogs;
 mod fingers;
@@ -23,6 +25,7 @@ mod power;
 mod privacy;
 mod slider;
 mod system;
+mod texts;
 mod wallpapers;
 
 use std::collections::HashMap;
@@ -45,7 +48,7 @@ use crate::about;
 use crate::apps;
 use crate::battery;
 use crate::bluetooth;
-use crate::catalog::{self, Content, Page};
+use crate::catalog::{self, Content, Item, Page};
 use crate::clock;
 use crate::denial;
 use crate::fingerprint;
@@ -85,6 +88,8 @@ enum Screen {
     WallpaperFiles {
         monitor: bool,
     },
+    /// The pictures to pick the status bar logo from.
+    LogoFiles,
     /// The fingers that unlock the phone.
     Fingers,
     /// The time zones to pick from.
@@ -105,6 +110,7 @@ impl PartialEq for Screen {
             | (Screen::Wallpapers, Screen::Wallpapers)
             | (Screen::MonitorWallpapers, Screen::MonitorWallpapers)
             | (Screen::Fingers, Screen::Fingers)
+            | (Screen::LogoFiles, Screen::LogoFiles)
             | (Screen::Zones, Screen::Zones)
             | (Screen::LightEffects, Screen::LightEffects) => true,
             (Screen::WallpaperFiles { monitor: a }, Screen::WallpaperFiles { monitor: b }) => {
@@ -131,6 +137,7 @@ impl Screen {
             Screen::Wallpapers => "wallpapers",
             Screen::MonitorWallpapers => "monitor-wallpapers",
             Screen::WallpaperFiles { .. } => "wallpaper-files",
+            Screen::LogoFiles => "logo-files",
             Screen::Fingers => "fingers",
             Screen::Zones => "zones",
             Screen::AndroidApp { .. } => "android-app",
@@ -300,6 +307,15 @@ enum Dialog {
         picked: usize,
         pick: OnPick,
     },
+    /// EvolutionX's clock background chips, each shown with the time on
+    /// it; the picked one outlined.
+    Chips {
+        title: SharedString,
+        picked: usize,
+        pick: OnPick,
+        /// The status bar logos instead, each shown at 24 dp.
+        logos: bool,
+    },
     /// Options to tick any of: it stays open, each tick counting at once.
     /// At least one stays ticked.
     PickMany {
@@ -333,6 +349,8 @@ enum Dialog {
     },
     /// The phone's name, as nearby devices see it.
     Rename,
+    /// A text setting (EvolutionX's text input dialog).
+    Text { item: &'static Item },
     /// Whether to keep a screen's new refresh rate or scale, `value`, or go
     /// back to `back`; Denial keeps the change under `token`.
     Keep {
@@ -361,6 +379,14 @@ enum Dialog {
     Clock {
         date: bool,
         error: Option<&'static str>,
+    },
+    /// A colour setting (EvolutionX's ColorPickerDialog): `old` as it was,
+    /// the colour being picked as hue, saturation and value, and its alpha.
+    Color {
+        item: &'static Item,
+        old: u32,
+        hsv: [f32; 3],
+        alpha: u32,
     },
 }
 
@@ -577,6 +603,10 @@ pub struct Settings {
     finger_field: Entity<TextInput>,
     /// The date or the time, while setting the clock.
     clock_field: Entity<TextInput>,
+    /// The colour dialog's hex field.
+    hex_field: Entity<TextInput>,
+    /// A text setting's field (the custom carrier label, a date format).
+    text_field: Entity<TextInput>,
     /// What to look for on Wallhaven.
     wallhaven_field: Entity<TextInput>,
     /// The slider under a finger or the mouse.
@@ -666,6 +696,8 @@ impl Settings {
         let name_field = cx.new(|cx| TextInput::new("Phone name", &look, 1, cx));
         let finger_field = cx.new(|cx| TextInput::new("Fingerprint name", &look, 1, cx));
         let clock_field = cx.new(|cx| TextInput::new("", &look, 1, cx));
+        let text_field = cx.new(|cx| TextInput::new("", &look, 1, cx));
+        let hex_field = cx.new(|cx| TextInput::new("#ff000000", &look, 1, cx));
         let wallhaven_field = cx.new(|cx| TextInput::new("Search Wallhaven", &look, 1, cx));
         let secret = |hint: &str, cx: &mut Context<Self>| {
             cx.new(|cx| {
@@ -690,6 +722,10 @@ impl Settings {
             cx.observe(&name_field, |_, _, cx| cx.notify()),
             cx.observe(&finger_field, |_, _, cx| cx.notify()),
             cx.observe(&clock_field, |_, _, cx| cx.notify()),
+            cx.observe(&hex_field, |_, _, cx| cx.notify()),
+            cx.subscribe_in(&hex_field, window, |this, _, _: &Submitted, window, cx| {
+                this.submit_dialog(window, cx)
+            }),
             cx.observe(&wallhaven_field, |this, _, cx| this.typed_wallhaven(cx)),
             cx.subscribe_in(
                 &wallhaven_field,
@@ -710,6 +746,10 @@ impl Settings {
                 this.submit_dialog(window, cx)
             }),
             cx.subscribe_in(&name_field, window, |this, _, _: &Submitted, window, cx| {
+                this.submit_dialog(window, cx)
+            }),
+            cx.observe(&text_field, |_, _, cx| cx.notify()),
+            cx.subscribe_in(&text_field, window, |this, _, _: &Submitted, window, cx| {
                 this.submit_dialog(window, cx)
             }),
             cx.subscribe_in(&pin, window, |this, _, _: &Submitted, window, cx| {
@@ -779,6 +819,8 @@ impl Settings {
             name_field,
             finger_field,
             clock_field,
+            hex_field,
+            text_field,
             wallhaven_field,
             sliding: None,
             notice: None,
@@ -880,6 +922,8 @@ impl Settings {
             &self.name_field,
             &self.finger_field,
             &self.clock_field,
+            &self.hex_field,
+            &self.text_field,
             &self.wallhaven_field,
         ] {
             input.update(cx, |input, cx| input.restyle(&look, cx));
@@ -1079,7 +1123,7 @@ impl Settings {
                     });
                 self.read_wallpapers(target, cx)
             }
-            Screen::WallpaperFiles { .. } => self.read_files(None, cx),
+            Screen::WallpaperFiles { .. } | Screen::LogoFiles => self.read_files(None, cx),
             _ => {}
         }
         if self.screen == Screen::Fingers {
@@ -1200,6 +1244,7 @@ impl Settings {
             }
             Screen::WallpaperFiles { monitor: true } => Screen::MonitorWallpapers,
             Screen::WallpaperFiles { monitor: false } => Screen::Wallpapers,
+            Screen::LogoFiles => catalog::page("statusbar").map_or(Screen::Home, Screen::Page),
             Screen::Fingers => catalog::page("security").map_or(Screen::Home, Screen::Page),
             Screen::Zones => catalog::page("time").map_or(Screen::Home, Screen::Page),
             Screen::LightEffects => catalog::page("lights").map_or(Screen::Home, Screen::Page),
@@ -1402,7 +1447,9 @@ impl Settings {
             Screen::Wallpapers | Screen::MonitorWallpapers => {
                 self.wallpapers_screen(width, layer, cx)
             }
-            Screen::WallpaperFiles { .. } => self.files_screen(width, layer, cx),
+            Screen::WallpaperFiles { .. } | Screen::LogoFiles => {
+                self.files_screen(width, layer, cx)
+            }
             Screen::Fingers => self.fingers_screen(layer, cx),
             Screen::Zones => self.zones_screen(layer, cx),
             Screen::AndroidApp { package } => self.android_app_screen(package, layer, cx),
@@ -1548,7 +1595,7 @@ impl Settings {
                 .unwrap_or_default(),
             Screen::Wallpapers => "Wallpaper".into(),
             Screen::MonitorWallpapers => "Monitor wallpaper".into(),
-            Screen::WallpaperFiles { .. } => "Pick a file".into(),
+            Screen::WallpaperFiles { .. } | Screen::LogoFiles => "Pick a file".into(),
             Screen::Fingers => "Fingerprint".into(),
             Screen::Zones => "Time zone".into(),
             Screen::AndroidApp { package } => self

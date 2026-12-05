@@ -12,6 +12,7 @@ mod instance;
 mod language;
 mod lights;
 mod lock;
+mod logos;
 mod mobile;
 mod name;
 mod props;
@@ -50,7 +51,7 @@ fn main() {
         }
     };
     application()
-        .with_assets(denial_look_gpui::Assets)
+        .with_assets(logos::Assets)
         .run(move |cx: &mut App| {
             denial_look_gpui::input::bind_keys(cx);
             // Denial's Back gesture arrives as KEY_BACK, which GPUI names `back`.

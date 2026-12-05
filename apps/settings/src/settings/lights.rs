@@ -29,9 +29,9 @@ const SWATCHES: [u32; 9] = [
 const EFFECTS: &[&str] = &["Solid", "Breathing", "Blinking"];
 
 /// The colour square's height and the knobs on it and on the hue bar, in dp.
-const SQUARE: f32 = 170.0;
-const KNOB: f32 = 24.0;
-const BAR: f32 = 12.0;
+pub(super) const SQUARE: f32 = 170.0;
+pub(super) const KNOB: f32 = 24.0;
+pub(super) const BAR: f32 = 12.0;
 
 /// While a finger drags a colour or a level, the light follows at most this
 /// often: each change is a command over I2C.
@@ -39,7 +39,7 @@ const LIVE_EVERY: Duration = Duration::from_millis(50);
 
 /// What a drag on the square or the hue bar does with where the finger is,
 /// 0 to 1 across and down, and whether it has let go.
-type OnDrag = Rc<dyn Fn(&mut Settings, f32, f32, bool, &mut Context<Settings>)>;
+pub(super) type OnDrag = Rc<dyn Fn(&mut Settings, f32, f32, bool, &mut Context<Settings>)>;
 
 /// One light's rows, by their keys.
 struct Keys {
@@ -197,7 +197,7 @@ impl State {
 }
 
 /// Hue, saturation and value, each 0 to 1, as 0xRRGGBB.
-fn to_rgb([h, s, v]: [f32; 3]) -> u32 {
+pub(super) fn to_rgb([h, s, v]: [f32; 3]) -> u32 {
     let h = (h.clamp(0.0, 1.0) * 6.0) % 6.0;
     let c = v * s;
     let x = c * (1.0 - ((h % 2.0) - 1.0).abs());
@@ -215,7 +215,7 @@ fn to_rgb([h, s, v]: [f32; 3]) -> u32 {
 }
 
 /// 0xRRGGBB as hue, saturation and value, each 0 to 1 (hue 0 for greys).
-fn to_hsv(color: u32) -> [f32; 3] {
+pub(super) fn to_hsv(color: u32) -> [f32; 3] {
     let (r, g, b) = (
         (color >> 16 & 0xff) as f32 / 255.0,
         (color >> 8 & 0xff) as f32 / 255.0,
@@ -237,7 +237,7 @@ fn to_hsv(color: u32) -> [f32; 3] {
     [h, s, max]
 }
 
-fn clear(rgb: u32) -> Hsla {
+pub(super) fn clear(rgb: u32) -> Hsla {
     let mut color: Hsla = solid(rgb);
     color.a = 0.0;
     color
@@ -734,7 +734,7 @@ impl Settings {
 
     /// A layer over its parent that follows a finger or the mouse, `pad` dp
     /// in from the sides, and calls `drag` with where it is.
-    fn color_drag(
+    pub(super) fn color_drag(
         &self,
         key: &'static str,
         pad: f32,
