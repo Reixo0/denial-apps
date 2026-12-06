@@ -34,6 +34,10 @@ pub enum Content {
     Mobile,
     /// Bluetooth, through BlueZ.
     Bluetooth,
+    /// Wi-Fi hotspot, through NetworkManager.
+    Hotspot,
+    /// WireGuard and VPN profiles, through NetworkManager.
+    Vpn,
     /// The battery, through UPower.
     Battery,
     /// The display, through deniald.
@@ -296,7 +300,14 @@ pub static GROUPS: &[Group] = &[
                 title: "Hotspot",
                 icon: Icon::Hotspot,
                 summary: "Share this phone's connection",
-                content: Content::Unavailable,
+                content: Content::Hotspot,
+            },
+            Page {
+                id: "vpn",
+                title: "VPN",
+                icon: Icon::Shield,
+                summary: "WireGuard and VPN profiles",
+                content: Content::Vpn,
             },
         ],
     },
@@ -1834,6 +1845,8 @@ pub fn items() -> impl Iterator<Item = (&'static Page, &'static Section, &'stati
             Content::Wifi
             | Content::Mobile
             | Content::Bluetooth
+            | Content::Hotspot
+            | Content::Vpn
             | Content::Battery
             | Content::Display
             | Content::Lights

@@ -15,6 +15,7 @@ mod dialogs;
 mod fingers;
 mod gaming;
 mod home;
+mod hotspot;
 mod lights;
 mod monitor;
 mod networks;
@@ -27,6 +28,7 @@ mod privacy;
 mod slider;
 mod system;
 mod texts;
+mod vpn;
 mod wallpapers;
 
 use std::collections::HashMap;
@@ -91,6 +93,8 @@ enum Screen {
     },
     /// The pictures to pick the status bar logo from.
     LogoFiles,
+    /// Live camera QR code scanner for importing a WireGuard VPN profile.
+    VpnQr,
     /// The fingers that unlock the phone.
     Fingers,
     /// The time zones to pick from.
@@ -116,6 +120,7 @@ impl PartialEq for Screen {
             | (Screen::MonitorWallpapers, Screen::MonitorWallpapers)
             | (Screen::Fingers, Screen::Fingers)
             | (Screen::LogoFiles, Screen::LogoFiles)
+            | (Screen::VpnQr, Screen::VpnQr)
             | (Screen::Zones, Screen::Zones)
             | (Screen::LightEffects, Screen::LightEffects)
             | (Screen::VirtualDualSense, Screen::VirtualDualSense)
@@ -145,6 +150,7 @@ impl Screen {
             Screen::MonitorWallpapers => "monitor-wallpapers",
             Screen::WallpaperFiles { .. } => "wallpaper-files",
             Screen::LogoFiles => "logo-files",
+            Screen::VpnQr => "vpn-qr",
             Screen::Fingers => "fingers",
             Screen::Zones => "zones",
             Screen::AndroidApp { .. } => "android-app",
@@ -397,6 +403,10 @@ enum Dialog {
         hsv: [f32; 3],
         alpha: u32,
     },
+    /// The Wi-Fi hotspot's SSID.
+    HotspotSsid,
+    /// The Wi-Fi hotspot's WPA2 password.
+    HotspotPassword,
 }
 
 /// Wi-Fi as Settings knows it.
@@ -644,6 +654,8 @@ pub struct Settings {
     installed: Installed,
     wallpapers: Wallpapers,
     bluetooth: Bluetooth,
+    hotspot: hotspot::State,
+    vpn: vpn::State,
     android: android::Android,
     /// The monitor beside the phone, read every few seconds; None without
     /// one.
@@ -884,6 +896,8 @@ impl Settings {
             reading_mobile: None,
             _unlocking: Task::ready(()),
             bluetooth: Bluetooth::default(),
+            hotspot: hotspot::State::new(),
+            vpn: vpn::State::new(),
             android: android::Android::default(),
             monitor: None,
             densities: Default::default(),
@@ -1078,6 +1092,11 @@ impl Settings {
             back,
             leaving: Some(leaving),
         };
+        if self.screen == Screen::VpnQr {
+            self.start_vpn_qr(window, cx);
+        } else {
+            self.stop_vpn_qr(window);
+        }
         self.follow_screen(cx);
         // A page closes the on-screen keyboard; search keeps its text.
         window.focus(&self.focus_handle, cx);
@@ -1136,6 +1155,10 @@ impl Settings {
                 self.read_wallpapers(target, cx)
             }
             Screen::WallpaperFiles { .. } | Screen::LogoFiles => self.read_files(None, cx),
+            Screen::Page(page) if matches!(page.content, Content::Hotspot) => {
+                self.refresh_hotspot(cx)
+            }
+            Screen::Page(page) if matches!(page.content, Content::Vpn) => self.refresh_vpn(cx),
             _ => {}
         }
         if self.screen == Screen::Fingers {
@@ -1257,6 +1280,7 @@ impl Settings {
             Screen::WallpaperFiles { monitor: true } => Screen::MonitorWallpapers,
             Screen::WallpaperFiles { monitor: false } => Screen::Wallpapers,
             Screen::LogoFiles => catalog::page("statusbar").map_or(Screen::Home, Screen::Page),
+            Screen::VpnQr => catalog::page("vpn").map_or(Screen::Home, Screen::Page),
             Screen::Fingers => catalog::page("security").map_or(Screen::Home, Screen::Page),
             Screen::Zones => catalog::page("time").map_or(Screen::Home, Screen::Page),
             Screen::LightEffects => catalog::page("lights").map_or(Screen::Home, Screen::Page),
@@ -1445,6 +1469,8 @@ impl Settings {
                 Content::Wifi => self.wifi_page(layer, cx),
                 Content::Mobile => self.mobile_page(layer, cx),
                 Content::Bluetooth => self.bluetooth_page(layer, cx),
+                Content::Hotspot => self.hotspot_page(layer, cx),
+                Content::Vpn => self.vpn_page(layer, cx),
                 Content::Battery => self.battery_page(layer, cx),
                 Content::Display => self.display_page(layer, cx),
                 Content::Lights => self.lights_page(layer, cx),
@@ -1467,6 +1493,7 @@ impl Settings {
             Screen::WallpaperFiles { .. } | Screen::LogoFiles => {
                 self.files_screen(width, layer, cx)
             }
+            Screen::VpnQr => self.vpn_qr_screen(layer, cx),
             Screen::Fingers => self.fingers_screen(layer, cx),
             Screen::Zones => self.zones_screen(layer, cx),
             Screen::AndroidApp { package } => self.android_app_screen(package, layer, cx),
@@ -1617,6 +1644,7 @@ impl Settings {
             Screen::Wallpapers => "Wallpaper".into(),
             Screen::MonitorWallpapers => "Monitor wallpaper".into(),
             Screen::WallpaperFiles { .. } | Screen::LogoFiles => "Pick a file".into(),
+            Screen::VpnQr => "Scan QR code".into(),
             Screen::Fingers => "Fingerprint".into(),
             Screen::Zones => "Time zone".into(),
             Screen::AndroidApp { package } => self

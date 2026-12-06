@@ -773,11 +773,12 @@ impl Settings {
     }
 
     /// A quiet line of text inside an island.
-    fn note_line(&self, text: impl Into<SharedString>) -> Div {
+    pub(super) fn note_line(&self, text: impl Into<SharedString>) -> Div {
         div()
+            .w_full()
+            .px(dp(16.))
             .py(dp(8.))
-            .flex()
-            .justify_center()
+            .text_center()
             .text_color(solid(self.look.palette.secondary))
             .child(say(text))
     }

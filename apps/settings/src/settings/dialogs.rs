@@ -276,6 +276,22 @@ impl Settings {
                     .child(self.dialog_field(&self.text_field, false, cx))
                     .child(self.answers(action, Fill::Accent, typed || empty_ok, cx))
             }
+            Dialog::HotspotSsid => {
+                let len = self.text_field.read(cx).text().trim().len();
+                self.form(island)
+                    .child(self.dialog_title("Hotspot name"))
+                    .child(self.said("Network name shown to nearby devices", false))
+                    .child(self.dialog_field(&self.text_field, false, cx))
+                    .child(self.answers("Save", Fill::Accent, (1..=32).contains(&len), cx))
+            }
+            Dialog::HotspotPassword => {
+                let len = self.text_field.read(cx).text().trim().len();
+                self.form(island)
+                    .child(self.dialog_title("Hotspot password"))
+                    .child(self.said("At least 8 characters (WPA2)", false))
+                    .child(self.dialog_field(&self.text_field, false, cx))
+                    .child(self.answers("Save", Fill::Accent, (8..=63).contains(&len), cx))
+            }
             Dialog::Rename => {
                 let named = !self.name_field.read(cx).text().trim().is_empty();
                 self.form(island)
@@ -599,6 +615,8 @@ impl Settings {
             }
             Dialog::Clock { date, .. } => self.set_clock(date, window, cx),
             Dialog::Text { item } => self.submit_text(item, window, cx),
+            Dialog::HotspotSsid => self.submit_hotspot_ssid(window, cx),
+            Dialog::HotspotPassword => self.submit_hotspot_password(window, cx),
             Dialog::Color { .. } => self.submit_hex(cx),
             Dialog::Finger { finger } => {
                 let name = self.finger_field.read(cx).text().trim().to_owned();

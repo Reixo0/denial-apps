@@ -35,6 +35,8 @@ impl Settings {
                         Content::Wifi => self.wifi_summary(),
                         Content::Mobile => self.mobile_summary(),
                         Content::Bluetooth => self.bluetooth_summary(),
+                        Content::Hotspot => self.hotspot_summary(),
+                        Content::Vpn => self.vpn_summary(),
                         Content::Battery => self.battery_summary(),
                         Content::About => self.about_summary(),
                         Content::Storage => self.storage_summary(),

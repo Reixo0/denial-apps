@@ -460,6 +460,9 @@ fn saved_network(path: &str, settings: &Settings) -> Option<Saved> {
         return None;
     }
     let wireless = settings.get("802-11-wireless");
+    if get::<String>(wireless, "mode").as_deref() == Some("ap") {
+        return None;
+    }
     let ssid: Vec<u8> = get(wireless, "ssid").unwrap_or_default();
     let security = match settings.get("802-11-wireless-security") {
         None => Security::Open,
@@ -532,6 +535,11 @@ fn current(
     wireless: Option<&Props>,
     saved: &[Saved],
 ) -> Option<Current> {
+    // NM_802_11_MODE_AP = 3: the radio is hosting our own hotspot, not
+    // connected as a Wi-Fi client.
+    if get::<u32>(wireless, "Mode") == Some(3) {
+        return None;
+    }
     let state: u32 = get(device, "State").unwrap_or(0);
     let phase = match state {
         device_state::PREPARE..device_state::NEED_AUTH => Phase::Connecting,
