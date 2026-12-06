@@ -1032,6 +1032,144 @@ pub static GROUPS: &[Group] = &[
                     ],
                 ),
             ]),
+        },
+        Page {
+            id: "quicksettings",
+            title: "Quick settings",
+            icon: Icon::Gridlines,
+            summary: "Brightness slider, layout, footer",
+            content: Content::Settings(&[
+                section(
+                    "Interface",
+                    &[
+                        item("quicksettings.header", "Header image", Kind::Toggle(false))
+                            .detail("Select a background image for quick settings")
+                            .fixed(),
+                        item(
+                            "quicksettings.clock",
+                            "QS header clock style",
+                            Kind::Choice(&["Default", "Chip", "Oxygen", "Analog", "Simple"], 0),
+                        )
+                        .fixed(),
+                        item("quicksettings.waveform", "Waveform seekbar", Kind::Toggle(true))
+                            .detail("Show an animated waveform effect for media playback progress")
+                            .fixed(),
+                        item("quicksettings.squiggle", "Squiggle animation", Kind::Toggle(true))
+                            .detail("Show seekbar squiggle animation in the media panel during playback")
+                            .fixed(),
+                        item("quicksettings.compactmedia", "Compact media player", Kind::Toggle(false))
+                            .detail("Use compact mode for the quick settings media player")
+                            .fixed(),
+                    ],
+                ),
+                section(
+                    "Brightness slider",
+                    &[
+                        item(
+                            "quicksettings.brightness",
+                            "Brightness slider",
+                            Kind::Choice(&["Never show", "Show when expanded", "Always show"], 1),
+                        )
+                        .fixed(),
+                        item(
+                            "quicksettings.slidermode",
+                            "Slider mode",
+                            Kind::Choice(
+                                &[
+                                    "Only brightness slider",
+                                    "Both brightness and volume sliders",
+                                    "Volume slider below brightness slider",
+                                    "Only volume slider",
+                                ],
+                                0,
+                            ),
+                        )
+                        .fixed(),
+                        item(
+                            "quicksettings.slidershape",
+                            "Brightness slider shape",
+                            Kind::Choice(&["Default", "Circle", "Rounded square", "Square"], 0),
+                        )
+                        .fixed(),
+                        item("quicksettings.sliderposition", "Slider position", Kind::Segmented(&["Top", "Bottom"], 0))
+                            .fixed(),
+                        item("quicksettings.sliderhaptic", "Haptic feedback", Kind::Toggle(true))
+                            .detail("Vibrate when adjusting brightness with the slider")
+                            .denial("quickSettings.brightnessSliderHaptic"),
+                        item("quicksettings.autobrightness", "Auto-brightness icon", Kind::Toggle(true))
+                            .detail("Show adaptive brightness toggle next to the slider")
+                            .denial("quickSettings.autoBrightnessButton"),
+                        item("quicksettings.ringer", "Ringer mode", Kind::Toggle(true))
+                            .detail("Show ringer mode icon with the volume slider")
+                            .fixed(),
+                    ],
+                ),
+                section(
+                    "Layout",
+                    &[
+                        item("quicksettings.panelstyle", "QS panel style", Kind::Segmented(&["Card", "Classic"], 0))
+                            .fixed(),
+                        item(
+                            "quicksettings.tileshape",
+                            "Tile shape",
+                            Kind::Choice(
+                                &["Dynamic", "Rounded square (smooth)", "Rounded square", "Square", "Circle"],
+                                0,
+                            ),
+                        )
+                        .fixed(),
+                        item("quicksettings.iconshape", "Tile icon shape", Kind::Opens).fixed(),
+                        item("quicksettings.hidelabel", "Hide label", Kind::Toggle(false))
+                            .detail("Show icon only in tile")
+                            .fixed(),
+                        item(
+                            "quicksettings.tileanimation",
+                            "Tile animation",
+                            Kind::Choice(
+                                &[
+                                    "Default", "Bounce", "Ripple", "Flip", "Fade", "Pulse", "Shake", "Wobble",
+                                    "Spin", "Squish", "Tilt",
+                                ],
+                                0,
+                            ),
+                        )
+                        .fixed(),
+                        item("quicksettings.columns", "Columns & rows", Kind::Opens)
+                            .detail("Customize QS columns and rows")
+                            .fixed(),
+                        item("quicksettings.tilehaptic", "Haptic feedback", Kind::Toggle(true))
+                            .detail("Vibrate when tapping QS tiles")
+                            .denial("quickSettings.tileHaptic"),
+                    ],
+                ),
+                section(
+                    "Footer",
+                    &[
+                        item("quicksettings.datausage", "Data usage", Kind::Toggle(false))
+                            .detail("Display data usage in the quick settings footer")
+                            .denial("quickSettings.dataUsage"),
+                        item(
+                            "quicksettings.datausagewindow",
+                            "Data usage period",
+                            Kind::Segmented(&["Daily", "Weekly"], 0),
+                        )
+                        .from(Source::Numbers("quickSettings.dataUsageWindow", &[0, 1]))
+                        .only("quicksettings.datausage", &[1]),
+                        item("quicksettings.edit", "Edit tiles icon", Kind::Toggle(true))
+                            .denial("quickSettings.showEdit"),
+                        item("quicksettings.power", "Power menu shortcut", Kind::Toggle(true))
+                            .denial("quickSettings.showPowerMenu"),
+                        item("quicksettings.settings", "Settings shortcut", Kind::Toggle(true))
+                            .denial("quickSettings.showSettings"),
+                    ],
+                ),
+                section(
+                    "Lock screen",
+                    &[item("quicksettings.lockpull", "QS pull on secure lock screen", Kind::Toggle(true))
+                        .detail("Allow swiping down on the lock screen to open quick settings")
+                        .fixed()],
+                ),
+            ]),
         }],
     },
     Group {
