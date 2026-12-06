@@ -804,10 +804,7 @@ impl Settings {
                 this.keyboard_moved(window.keyboard_inset(), window, cx)
             }));
         }
-        let screen = page
-            .as_deref()
-            .and_then(catalog::page)
-            .map_or(Screen::Home, Screen::Page);
+        let screen = page.as_deref().and_then(start_screen).unwrap_or(Screen::Home);
         let font = gpui::font(look.font_family(&cx.text_system().all_font_names()));
         let arrival = Arrival {
             clock: look.tween(0),
@@ -1063,8 +1060,8 @@ impl Settings {
     /// Shows the page with id `id` when asked from outside, by
     /// `settings <page>` while Settings runs.
     pub fn show_page(&mut self, id: &str, window: &mut Window, cx: &mut Context<Self>) {
-        match catalog::page(id) {
-            Some(page) => self.open(Screen::Page(page), window, cx),
+        match start_screen(id) {
+            Some(screen) => self.open(screen, window, cx),
             None => eprintln!("settings: no page {id}"),
         }
     }
@@ -1695,4 +1692,16 @@ impl Render for Settings {
             .children(self.sensor_ring(window.viewport_size()))
             .children(self.gaming_toast())
     }
+}
+
+/// The screen a `settings <page>` argument names: a page by its id, or one
+/// paired Bluetooth device as `bluetooth:<its BlueZ object path>` (the Quick
+/// Settings dialog's gear, as Android's opens the device's details).
+fn start_screen(arg: &str) -> Option<Screen> {
+    if let Some(path) = arg.strip_prefix("bluetooth:") {
+        return path.starts_with("/org/bluez/").then(|| Screen::Device {
+            path: SharedString::from(path.to_owned()),
+        });
+    }
+    catalog::page(arg).map(Screen::Page)
 }
