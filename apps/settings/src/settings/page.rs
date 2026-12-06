@@ -202,12 +202,31 @@ impl Settings {
         cx: &mut Context<Self>,
         pick: OnPick,
     ) -> Stateful<Div> {
+        self.options_row_masked(key, title, detail, options, picked, 0, live, ends, cx, pick)
+    }
+
+    /// Like `options_row`, dimming and disabling any option whose bit is set
+    /// in `disabled_mask`.
+    #[expect(clippy::too_many_arguments)]
+    pub(super) fn options_row_masked(
+        &self,
+        key: &'static str,
+        title: &'static str,
+        detail: Option<SharedString>,
+        options: &'static [&'static str],
+        picked: usize,
+        disabled_mask: u32,
+        live: bool,
+        ends: (bool, bool),
+        cx: &mut Context<Self>,
+        pick: OnPick,
+    ) -> Stateful<Div> {
         self.frame(key, ends)
             .flex()
             .flex_col()
             .gap(dp(10.))
             .child(self.line(None, title.into(), detail))
-            .child(self.segmented(options, picked, live, cx, pick))
+            .child(self.segmented(options, picked, disabled_mask, live, cx, pick))
     }
 
     /// One setting's row.
@@ -430,12 +449,14 @@ impl Settings {
         &self,
         options: &'static [&'static str],
         picked: usize,
+        disabled_mask: u32,
         live: bool,
         cx: &mut Context<Self>,
         pick: OnPick,
     ) -> Div {
         let radius = px(nested_radius(control_radius(&self.look).as_f32(), 3.0));
         let segments = options.iter().enumerate().map(|(ix, option)| {
+            let disabled = ix < 32 && (disabled_mask & (1u32 << ix)) != 0;
             let segment = div()
                 .id(ix)
                 .flex_1()
@@ -448,7 +469,17 @@ impl Settings {
                 .truncate()
                 .font_weight(FontWeight::SEMIBOLD)
                 .child(say(*option));
-            if ix == picked {
+            if disabled {
+                let dim = segment.opacity(FAINT);
+                if live {
+                    let pick = pick.clone();
+                    self.tappable(dim, cx, move |this, window, cx| {
+                        pick(this, ix, window, cx)
+                    })
+                } else {
+                    dim
+                }
+            } else if ix == picked {
                 segment
                     .bg(solid(self.look.accent))
                     .text_color(solid(self.look.on_accent))

@@ -546,7 +546,7 @@ impl Settings {
 
     /// An on or off switch `level` of the way on: the knob slides and the
     /// track takes the accent.
-    fn switch(&self, level: f32) -> Div {
+    pub(super) fn switch(&self, level: f32) -> Div {
         let knob = lerp_rgb(self.look.palette.secondary, self.look.on_accent, level);
         div()
             .flex_none()

@@ -13,6 +13,7 @@ mod colors;
 mod devices;
 mod dialogs;
 mod fingers;
+mod gaming;
 mod home;
 mod lights;
 mod monitor;
@@ -100,6 +101,10 @@ enum Screen {
     },
     /// The lights' effects for events, from the Lights page.
     LightEffects,
+    /// Virtual DualSense controller emulator settings, from Game Mode.
+    VirtualDualSense,
+    /// Button remapper, from Game Mode.
+    ButtonRemapper,
 }
 
 impl PartialEq for Screen {
@@ -112,7 +117,9 @@ impl PartialEq for Screen {
             | (Screen::Fingers, Screen::Fingers)
             | (Screen::LogoFiles, Screen::LogoFiles)
             | (Screen::Zones, Screen::Zones)
-            | (Screen::LightEffects, Screen::LightEffects) => true,
+            | (Screen::LightEffects, Screen::LightEffects)
+            | (Screen::VirtualDualSense, Screen::VirtualDualSense)
+            | (Screen::ButtonRemapper, Screen::ButtonRemapper) => true,
             (Screen::WallpaperFiles { monitor: a }, Screen::WallpaperFiles { monitor: b }) => {
                 a == b
             }
@@ -142,6 +149,8 @@ impl Screen {
             Screen::Zones => "zones",
             Screen::AndroidApp { .. } => "android-app",
             Screen::LightEffects => "light-effects",
+            Screen::VirtualDualSense => "virtual-dualsense",
+            Screen::ButtonRemapper => "button-remapper",
         }
     }
 
@@ -623,6 +632,7 @@ pub struct Settings {
     power: Power,
     lights: lights::State,
     slider: slider::State,
+    gaming: gaming::State,
     privacy: privacy::State,
     denial: Denial,
     lock: Lock,
@@ -836,6 +846,7 @@ impl Settings {
             power: Power::default(),
             lights: lights::State::load(),
             slider: slider::State::load(),
+            gaming: gaming::State::load(),
             privacy: privacy::State::load(),
             _power: cx.spawn(async move |this, cx| Self::follow_power(this, cx).await),
             denial: Denial {
@@ -1080,6 +1091,7 @@ impl Settings {
         self.follow_looking(cx);
         self.follow_panel(cx);
         self.follow_volume(cx);
+        self.follow_gaming(cx);
         self.follow_clock(cx);
         self.follow_traffic(cx);
         self.follow_android(cx);
@@ -1248,6 +1260,9 @@ impl Settings {
             Screen::Fingers => catalog::page("security").map_or(Screen::Home, Screen::Page),
             Screen::Zones => catalog::page("time").map_or(Screen::Home, Screen::Page),
             Screen::LightEffects => catalog::page("lights").map_or(Screen::Home, Screen::Page),
+            Screen::VirtualDualSense | Screen::ButtonRemapper => {
+                catalog::page("gamemode").map_or(Screen::Home, Screen::Page)
+            }
             Screen::AndroidApp { .. } => {
                 catalog::page("android").map_or(Screen::Home, Screen::Page)
             }
@@ -1379,6 +1394,7 @@ impl Settings {
         self.arrival.running(now)
             || self.lights.animating(now)
             || self.slider.animating(now)
+            || self.gaming.animating(now)
             || tweens.iter().flatten().any(|tween| tween.running(now))
     }
 
@@ -1433,6 +1449,7 @@ impl Settings {
                 Content::Display => self.display_page(layer, cx),
                 Content::Lights => self.lights_page(layer, cx),
                 Content::Slider => self.slider_page(layer, cx),
+                Content::Gaming => self.gaming_page(layer, cx),
                 Content::Privacy(sections) => self.privacy_page(sections, layer, cx),
                 Content::About => self.about_page(layer, cx),
                 Content::Storage => self.storage_page(),
@@ -1454,6 +1471,8 @@ impl Settings {
             Screen::Zones => self.zones_screen(layer, cx),
             Screen::AndroidApp { package } => self.android_app_screen(package, layer, cx),
             Screen::LightEffects => self.light_effects_screen(layer, cx),
+            Screen::VirtualDualSense => self.virtual_dualsense_screen(layer, cx),
+            Screen::ButtonRemapper => self.button_remapper_screen(layer, cx),
         };
         let content = div()
             .id(screen.key())
@@ -1581,6 +1600,8 @@ impl Settings {
             Screen::Page(page) => page.title.into(),
             Screen::SavedNetworks => "Saved networks".into(),
             Screen::LightEffects => "Light effect settings".into(),
+            Screen::VirtualDualSense => "Virtual DualSense".into(),
+            Screen::ButtonRemapper => "Button remapper".into(),
             Screen::Network { id, .. } => self
                 .wifi
                 .state
@@ -1644,5 +1665,6 @@ impl Render for Settings {
             .child(shown)
             .child(self.top_group(width, now, cx))
             .children(self.sensor_ring(window.viewport_size()))
+            .children(self.gaming_toast())
     }
 }

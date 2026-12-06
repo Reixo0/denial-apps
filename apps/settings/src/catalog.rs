@@ -43,6 +43,8 @@ pub enum Content {
     /// What the game mode slider does, for nx809j-slider. Listed only with
     /// it.
     Slider,
+    /// Gaming: controller emulation and custom performance profile.
+    Gaming,
     /// What the phone is, from the kernel, BlueZ, dmail and deniald.
     About,
     /// The storage: used and free, and what uses it.
@@ -321,6 +323,13 @@ pub static GROUPS: &[Group] = &[
                 icon: Icon::Slider,
                 summary: "What the game mode slider does",
                 content: Content::Slider,
+            },
+            Page {
+                id: "gamemode",
+                title: "Game Mode",
+                icon: Icon::Gamepad,
+                summary: "Controller emulator, clocks, cooling",
+                content: Content::Gaming,
             },
             Page {
                 id: "monitor",
@@ -1829,6 +1838,7 @@ pub fn items() -> impl Iterator<Item = (&'static Page, &'static Section, &'stati
             | Content::Display
             | Content::Lights
             | Content::Slider
+            | Content::Gaming
             | Content::About
             | Content::Storage
             | Content::Hidden(_)

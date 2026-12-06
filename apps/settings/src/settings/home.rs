@@ -40,6 +40,7 @@ impl Settings {
                         Content::Storage => self.storage_summary(),
                         Content::Android(_) => Some(self.android_summary()),
                         Content::Monitor(_) => self.monitor_summary(),
+                        Content::Gaming => self.gaming_summary(),
                         Content::Settings(_)
                         | Content::Privacy(_)
                         | Content::Apps(_)
