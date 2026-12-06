@@ -807,8 +807,13 @@ pub static GROUPS: &[Group] = &[
                 section(
                     "Features",
                     &[
+                        item("statusbar.lyrics", "Status bar lyrics", Kind::Toggle(false))
+                            .detail("Show lyrics in status bar")
+                            .denial("statusBar.lyrics"),
                         item("statusbar.dynamicbar", "Dynamic Bar", Kind::Opens)
                             .detail("Show a dynamic chip in the status bar for live events"),
+                        item("statusbar.cutout", "Cutout progress ring", Kind::Opens)
+                            .detail("Show a progress ring around the camera cutout"),
                         item("statusbar.traffic", "Network traffic monitor", Kind::Opens)
                             .detail("Display and customize current network traffic levels"),
                     ],
@@ -1633,6 +1638,154 @@ static SUB_PAGES: &[(&str, Page)] = &[
                 .denial("statusBar.networkTrafficHideArrows")
                 .only("statusbar.traffic.on", &[1]),
             ])]),
+        },
+    ),
+    (
+        "statusbar",
+        // EvolutionX's cutout_progress_settings.xml.
+        Page {
+            id: "statusbar.cutout",
+            title: "Cutout progress ring",
+            icon: Icon::Settings,
+            summary: "Show a progress ring around the camera cutout",
+            content: Content::Settings(&[
+                lead(&[
+                    item(
+                        "statusbar.cutout.on",
+                        "Cutout progress ring",
+                        Kind::Toggle(false),
+                    )
+                    .detail("Show a progress ring around the camera cutout")
+                    .denial("statusBar.cutoutProgress"),
+                    item(
+                        "statusbar.cutout.colormode",
+                        "Ring color mode",
+                        Kind::Choice(&["Accent", "Rainbow", "Custom"], 0),
+                    )
+                    .from(Source::Numbers("statusBar.cutoutRingColorMode", &[0, 1, 2]))
+                    .only("statusbar.cutout.on", &[1]),
+                    item(
+                        "statusbar.cutout.color",
+                        "Ring color",
+                        Kind::Color(0xff2196f3),
+                    )
+                    .from(Source::Color("statusBar.cutoutRingColor"))
+                    .only("statusbar.cutout.colormode", &[2]),
+                    item(
+                        "statusbar.cutout.opacity",
+                        "Ring opacity",
+                        Kind::Slider(0.9),
+                    )
+                    .from(Source::Range("statusBar.cutoutOpacity", 0.0, 100.0))
+                    .only("statusbar.cutout.on", &[1]),
+                    item(
+                        "statusbar.cutout.stroke",
+                        "Stroke width",
+                        Kind::Slider(0.2),
+                    )
+                    .from(Source::Range("statusBar.cutoutStrokeWidth", 5.0, 80.0))
+                    .only("statusbar.cutout.on", &[1]),
+                ]),
+                section(
+                    "Sources",
+                    &[
+                        item(
+                            "statusbar.cutout.charging",
+                            "Charging ring",
+                            Kind::Toggle(true),
+                        )
+                        .detail("Show battery level as a ring while charging")
+                        .denial("statusBar.cutoutChargingRing")
+                        .only("statusbar.cutout.on", &[1]),
+                        item(
+                            "statusbar.cutout.battery",
+                            "Battery indicator ring",
+                            Kind::Toggle(false),
+                        )
+                        .detail("Always show battery level as a ring")
+                        .denial("statusBar.cutoutBatteryRing")
+                        .only("statusbar.cutout.on", &[1]),
+                        item(
+                            "statusbar.cutout.music",
+                            "Music ring",
+                            Kind::Toggle(false),
+                        )
+                        .detail("Track media playback progress around the cutout")
+                        .denial("statusBar.cutoutMusicRing")
+                        .only("statusbar.cutout.on", &[1]),
+                    ],
+                ),
+                section(
+                    "Appearance",
+                    &[
+                        item(
+                            "statusbar.cutout.clockwise",
+                            "Clockwise direction",
+                            Kind::Toggle(true),
+                        )
+                        .detail("Fill the ring clockwise; disable for counter-clockwise")
+                        .denial("statusBar.cutoutClockwise")
+                        .only("statusbar.cutout.on", &[1]),
+                        item(
+                            "statusbar.cutout.bgring",
+                            "Show background ring",
+                            Kind::Toggle(true),
+                        )
+                        .detail("Draw a faint full ring behind the progress arc")
+                        .denial("statusBar.cutoutBgRing")
+                        .only("statusbar.cutout.on", &[1]),
+                        item(
+                            "statusbar.cutout.glow",
+                            "Glow effect",
+                            Kind::Toggle(false),
+                        )
+                        .detail("Add a halo around the progress ring")
+                        .denial("statusBar.cutoutGlow")
+                        .only("statusbar.cutout.on", &[1]),
+                        item(
+                            "statusbar.cutout.percent",
+                            "Show percentage",
+                            Kind::Toggle(false),
+                        )
+                        .detail("Display progress percentage inside the ring")
+                        .denial("statusBar.cutoutShowPercent")
+                        .only("statusbar.cutout.on", &[1]),
+                    ],
+                ),
+                section(
+                    "Ring geometry",
+                    &[
+                        item(
+                            "statusbar.cutout.scalex",
+                            "Horizontal scale",
+                            Kind::Slider(0.2),
+                        )
+                        .from(Source::Range("statusBar.cutoutScaleX", 500.0, 3000.0))
+                        .only("statusbar.cutout.on", &[1]),
+                        item(
+                            "statusbar.cutout.scaley",
+                            "Vertical scale",
+                            Kind::Slider(0.2),
+                        )
+                        .from(Source::Range("statusBar.cutoutScaleY", 500.0, 3000.0))
+                        .only("statusbar.cutout.on", &[1]),
+                        item(
+                            "statusbar.cutout.offsetx",
+                            "Horizontal offset",
+                            Kind::Slider(0.5),
+                        )
+                        .from(Source::Range("statusBar.cutoutOffsetX", -200.0, 200.0))
+                        .only("statusbar.cutout.on", &[1]),
+                        item(
+                            "statusbar.cutout.offsety",
+                            "Vertical offset",
+                            Kind::Slider(0.5),
+                        )
+                        .from(Source::Range("statusBar.cutoutOffsetY", -200.0, 200.0))
+                        .only("statusbar.cutout.on", &[1]),
+                    ],
+                ),
+            ]),
         },
     ),
     (
