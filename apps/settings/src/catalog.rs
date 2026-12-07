@@ -692,8 +692,7 @@ pub static GROUPS: &[Group] = &[
                         item("lockscreen.nowplaying", "Now Playing", Kind::Opens)
                             .detail("Show currently playing music info on the lock screen and AOD"),
                         item("lockscreen.edgelight", "Edge light", Kind::Opens)
-                            .detail("Light up the edges of the screen on notification pulse")
-                            .fixed(),
+                            .detail("Light up the edges of the screen on notification pulse"),
                         item("lockscreen.mediaart", "Media cover art", Kind::Opens)
                             .detail("Display media cover art when available"),
                         item("lockscreen.pulse", "Pulse visualizer", Kind::Opens)
@@ -770,8 +769,7 @@ pub static GROUPS: &[Group] = &[
                 section(
                     "Charging effects",
                     &[item("lockscreen.charginganimation", "Charging animation", Kind::Opens)
-                        .detail("Show visual effects when charging on the lock screen or AOD")
-                        .fixed()],
+                        .detail("Show visual effects when charging on the lock screen or AOD")],
                 ),
                 section(
                     "Fingerprint",
@@ -2225,6 +2223,150 @@ static SUB_PAGES: &[(&str, Page)] = &[
             ])]),
         },
     ),
+    (
+        "evolver.lockscreen",
+        Page {
+            id: "lockscreen.charginganimation",
+            title: "Charging animation",
+            icon: Icon::Battery,
+            summary: "Visual charging effects on lock screen and AOD",
+            content: Content::Settings(&[
+                lead(&[
+                    item("lockscreen.charging.on", "Charging animation", Kind::Toggle(true))
+                        .detail("Show visual effects when charging on the lock screen or AOD")
+                        .denial("lockScreen.chargingAnimation"),
+                    item(
+                        "lockscreen.charging.style",
+                        "Effect type",
+                        Kind::Choice(
+                            &[
+                                "Bubble Stream",
+                                "Neon glow spray",
+                                "Beam effects",
+                                "Plasma effect",
+                                "Quantum Sparks",
+                                "Nebula Diffusion",
+                                "Digital Matrix",
+                                "Geoflow",
+                            ],
+                            3,
+                        ),
+                    )
+                    .from(Source::Numbers(
+                        "lockScreen.chargingAnimationStyle",
+                        &[0, 1, 2, 3, 4, 5, 6, 7],
+                    ))
+                    .only("lockscreen.charging.on", &[1]),
+                    item("lockscreen.charging.ripple", "Ripple opacity", Kind::Slider(0.60))
+                        .detail("Adjust ripple wave visibility")
+                        .from(Source::Range("lockScreen.chargingRippleOpacity", 0.0, 100.0))
+                        .only("lockscreen.charging.on", &[1]),
+                    item("lockscreen.charging.glow", "Glow intensity", Kind::Slider(0.80))
+                        .detail("Adjust glow and particle brightness")
+                        .from(Source::Range("lockScreen.chargingGlowIntensity", 0.0, 100.0))
+                        .only("lockscreen.charging.on", &[1]),
+                    item("lockscreen.charging.waves", "Number of waves", Kind::Slider(0.40))
+                        .detail("Set how many waves appear")
+                        .from(Source::Range("lockScreen.chargingArcCount", 1.0, 6.0))
+                        .only("lockscreen.charging.on", &[1]),
+                ]),
+                section(
+                    "Appearance",
+                    &[item(
+                        "lockscreen.charging.color",
+                        "Color mode",
+                        Kind::Choice(&["Default green", "Accent color", "Rainbow"], 0),
+                    )
+                    .from(Source::Numbers("lockScreen.chargingColorMode", &[0, 1, 2]))
+                    .only("lockscreen.charging.on", &[1])],
+                ),
+                section(
+                    "Display options",
+                    &[
+                        item(
+                            "lockscreen.charging.lockscreen",
+                            "Show on lock screen",
+                            Kind::Toggle(true),
+                        )
+                        .detail("Show animation when the lock screen is visible")
+                        .denial("lockScreen.chargingShowOnLockscreen")
+                        .only("lockscreen.charging.on", &[1]),
+                        item(
+                            "lockscreen.charging.aod",
+                            "Show on always-on display",
+                            Kind::Toggle(true),
+                        )
+                        .detail("Show animation in ambient display mode")
+                        .denial("lockScreen.chargingShowOnAod")
+                        .only("lockscreen.charging.on", &[1]),
+                    ],
+                ),
+            ]),
+        },
+    ),
+    (
+        "evolver.lockscreen",
+        Page {
+            id: "lockscreen.edgelight",
+            title: "Edge light",
+            icon: Icon::Bell,
+            summary: "Light up screen edges on notification pulse",
+            content: Content::Settings(&[lead(&[
+                item("lockscreen.edgelight.on", "Edge light", Kind::Toggle(false))
+                    .detail("Light up the edges of the screen on notification pulse")
+                    .denial("lockScreen.edgeLight"),
+                item("lockscreen.edgelight.pulses", "Pulse count", Kind::Slider(0.50))
+                    .detail("Number of pulses for edge light")
+                    .from(Source::Range("lockScreen.edgeLightPulseCount", 1.0, 5.0))
+                    .only("lockscreen.edgelight.on", &[1]),
+                item("lockscreen.edgelight.stroke", "Stroke width", Kind::Slider(0.20))
+                    .detail("Set thickness of edge light bars")
+                    .from(Source::Range("lockScreen.edgeLightStrokeWidth", 2.0, 32.0))
+                    .only("lockscreen.edgelight.on", &[1]),
+                item("lockscreen.edgelight.spread", "Glow spread", Kind::Slider(0.0))
+                    .detail("How far inward the glow extends from the edge")
+                    .from(Source::Range("lockScreen.edgeLightSpread", 0.0, 60.0))
+                    .only("lockscreen.edgelight.on", &[1]),
+                item("lockscreen.edgelight.intensity", "Glow intensity", Kind::Slider(0.0))
+                    .detail("Peak brightness of the glow effect")
+                    .from(Source::Range("lockScreen.edgeLightIntensity", 0.0, 100.0))
+                    .only("lockscreen.edgelight.on", &[1]),
+                item(
+                    "lockscreen.edgelight.color",
+                    "Color mode",
+                    Kind::Choice(
+                        &["Accent color", "Notification color", "Wallpaper color", "Rainbow", "Custom color"],
+                        0,
+                    ),
+                )
+                .from(Source::Words(
+                    "lockScreen.edgeLightColorMode",
+                    &["accent", "notification", "wallpaper", "rainbow", "custom"],
+                ))
+                .only("lockscreen.edgelight.on", &[1]),
+                item(
+                    "lockscreen.edgelight.style",
+                    "Render style",
+                    Kind::Choice(&["Default (left/right)", "Frame (all sides)"], 0),
+                )
+                .from(Source::Words("lockScreen.edgeLightStyle", &["default", "rounded"]))
+                .only("lockscreen.edgelight.on", &[1]),
+                item(
+                    "lockscreen.edgelight.effect",
+                    "Animation effect",
+                    Kind::Choice(
+                        &["Standard", "Breathing", "Wave", "Sparkle", "Chase", "Comet"],
+                        0,
+                    ),
+                )
+                .from(Source::Words(
+                    "lockScreen.edgeLightAnimation",
+                    &["none", "breathing", "wave", "sparkle", "chase", "comet"],
+                ))
+                .only("lockscreen.edgelight.on", &[1]),
+            ])]),
+        },
+    ),
 ];
 
 /// EvolutionX's whole-number seek bars (SystemSettingSeekBarPreference):
@@ -2242,8 +2384,16 @@ pub fn whole_steps(key: &str) -> Option<(f32, f32, f32, &'static str)> {
         "statusbar.clockchip.angle" => Some((low, high, 1.0, "\u{b0}")),
         "quicksettings.header.height" => Some((low, high, 1.0, "dp")),
         "quicksettings.header.shadow" => Some((low, high, 1.0, "")),
-        "lockscreen.mediaart.aoddim" | "lockscreen.mediaart.fade" => Some((low, high, 1.0, "%")),
-        "lockscreen.mediaart.blur" => Some((low, high, 1.0, "")),
+        "lockscreen.mediaart.aoddim"
+        | "lockscreen.mediaart.fade"
+        | "lockscreen.charging.ripple"
+        | "lockscreen.charging.glow"
+        | "lockscreen.edgelight.intensity" => Some((low, high, 1.0, "%")),
+        "lockscreen.mediaart.blur"
+        | "lockscreen.charging.waves"
+        | "lockscreen.edgelight.pulses" => Some((low, high, 1.0, "")),
+        "lockscreen.edgelight.stroke" => Some((low, high, 2.0, "dp")),
+        "lockscreen.edgelight.spread" => Some((low, high, 1.0, "dp")),
         "quicksettings.columns.portrait"
         | "quicksettings.columns.landscape"
         | "quicksettings.rows.portrait"
