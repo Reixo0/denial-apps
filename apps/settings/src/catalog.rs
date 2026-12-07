@@ -690,14 +690,12 @@ pub static GROUPS: &[Group] = &[
                     "Media",
                     &[
                         item("lockscreen.nowplaying", "Now Playing", Kind::Opens)
-                            .detail("Show currently playing music info on the lock screen and AOD")
-                            .fixed(),
+                            .detail("Show currently playing music info on the lock screen and AOD"),
                         item("lockscreen.edgelight", "Edge light", Kind::Opens)
                             .detail("Light up the edges of the screen on notification pulse")
                             .fixed(),
                         item("lockscreen.mediaart", "Media cover art", Kind::Opens)
-                            .detail("Display media cover art when available")
-                            .fixed(),
+                            .detail("Display media cover art when available"),
                         item("lockscreen.pulse", "Pulse visualizer", Kind::Opens)
                             .detail("Show a bar visualizer on the lock screen while music is playing")
                             .fixed(),
@@ -706,12 +704,41 @@ pub static GROUPS: &[Group] = &[
                 section(
                     "Interface",
                     &[
+                        item("lockscreen.aod", "Always-on display", Kind::Toggle(false))
+                            .detail("Show the clock and info while the screen is off")
+                            .denial("lockScreen.alwaysOnDisplay"),
                         item("lockscreen.ambientwallpaper", "Ambient wallpaper", Kind::Toggle(false))
                             .detail("Show the lock screen wallpaper on ambient display")
-                            .fixed(),
+                            .denial("lockScreen.ambientWallpaper"),
+                        item("lockscreen.depth", "Depth wallpaper", Kind::Toggle(false))
+                            .detail("Draw the wallpaper subject in front of the lock screen clock")
+                            .denial("lockScreen.depthWallpaper"),
                         item("lockscreen.chargingstats", "Charging stats", Kind::Toggle(true))
                             .detail("Display current, voltage, wattage, and temperature while charging")
                             .denial("lockScreen.chargingStats"),
+                    ],
+                ),
+                section(
+                    "Shortcuts",
+                    &[
+                        item(
+                            "lockscreen.shortcut.left",
+                            "Left shortcut",
+                            Kind::Choice(&["None", "Flashlight", "Camera", "Do not disturb", "Mute"], 1),
+                        )
+                        .from(Source::Words(
+                            "lockScreen.leftShortcut",
+                            &["none", "flashlight", "camera", "dnd", "mute"],
+                        )),
+                        item(
+                            "lockscreen.shortcut.right",
+                            "Right shortcut",
+                            Kind::Choice(&["None", "Flashlight", "Camera", "Do not disturb", "Mute"], 2),
+                        )
+                        .from(Source::Words(
+                            "lockScreen.rightShortcut",
+                            &["none", "flashlight", "camera", "dnd", "mute"],
+                        )),
                     ],
                 ),
                 section(
@@ -2144,6 +2171,60 @@ static SUB_PAGES: &[(&str, Page)] = &[
             ])]),
         },
     ),
+    (
+        "lockscreen",
+        Page {
+            id: "lockscreen.nowplaying",
+            title: "Now Playing",
+            icon: Icon::Speaker,
+            summary: "Currently playing music on the lock screen",
+            content: Content::Settings(&[lead(&[
+                item("lockscreen.nowplaying.on", "Now Playing", Kind::Toggle(true))
+                    .detail("Show currently playing music info on the lock screen and AOD")
+                    .denial("lockScreen.nowPlaying"),
+                item("lockscreen.nowplaying.aod", "Show on AOD", Kind::Toggle(true))
+                    .detail("Show currently playing track on always-on display")
+                    .denial("lockScreen.nowPlayingAod")
+                    .only("lockscreen.nowplaying.on", &[1]),
+            ])]),
+        },
+    ),
+    (
+        "lockscreen",
+        Page {
+            id: "lockscreen.mediaart",
+            title: "Media cover art",
+            icon: Icon::Photos,
+            summary: "Album artwork on the lock screen",
+            content: Content::Settings(&[lead(&[
+                item("lockscreen.mediaart.on", "Media cover art", Kind::Toggle(true))
+                    .detail("Display media cover art when available")
+                    .denial("lockScreen.mediaArt"),
+                item("lockscreen.mediaart.aod", "Show on AOD", Kind::Toggle(false))
+                    .detail("Display media artwork on always-on display")
+                    .denial("lockScreen.mediaArtAod")
+                    .only("lockscreen.mediaart.on", &[1]),
+                item("lockscreen.mediaart.aoddim", "AOD brightness", Kind::Slider(0.35))
+                    .from(Source::Range("lockScreen.mediaArtAodDim", 0.0, 100.0))
+                    .only("lockscreen.mediaart.aod", &[1]),
+                item(
+                    "lockscreen.mediaart.filter",
+                    "Cover art filter",
+                    Kind::Choice(&["None", "Blur", "Grayscale", "Grayscale + blur", "Tint"], 1),
+                )
+                .from(Source::Numbers("lockScreen.mediaArtFilter", &[0, 1, 2, 3, 4]))
+                .only("lockscreen.mediaart.on", &[1]),
+                item("lockscreen.mediaart.fade", "Cover art fade level", Kind::Slider(0.4))
+                    .detail("Set the fade level for media cover art")
+                    .from(Source::Range("lockScreen.mediaArtFade", 0.0, 100.0))
+                    .only("lockscreen.mediaart.on", &[1]),
+                item("lockscreen.mediaart.blur", "Cover art blur level", Kind::Slider(0.45))
+                    .detail("Blur intensity when blur filter is applied")
+                    .from(Source::Range("lockScreen.mediaArtBlur", 0.0, 200.0))
+                    .only("lockscreen.mediaart.on", &[1]),
+            ])]),
+        },
+    ),
 ];
 
 /// EvolutionX's whole-number seek bars (SystemSettingSeekBarPreference):
@@ -2161,6 +2242,8 @@ pub fn whole_steps(key: &str) -> Option<(f32, f32, f32, &'static str)> {
         "statusbar.clockchip.angle" => Some((low, high, 1.0, "\u{b0}")),
         "quicksettings.header.height" => Some((low, high, 1.0, "dp")),
         "quicksettings.header.shadow" => Some((low, high, 1.0, "")),
+        "lockscreen.mediaart.aoddim" | "lockscreen.mediaart.fade" => Some((low, high, 1.0, "%")),
+        "lockscreen.mediaart.blur" => Some((low, high, 1.0, "")),
         "quicksettings.columns.portrait"
         | "quicksettings.columns.landscape"
         | "quicksettings.rows.portrait"
