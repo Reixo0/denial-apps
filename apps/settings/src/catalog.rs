@@ -1274,6 +1274,16 @@ pub static GROUPS: &[Group] = &[
                         .from(Source::Numbers("gestures.backSensitivityRight", &[0, 1, 2])),
                     ],
                 ),
+                section(
+                    "Screenshot",
+                    &[item(
+                        "gestures.screenshotflash",
+                        "Show screenshot flash",
+                        Kind::Toggle(true),
+                    )
+                    .detail("Briefly flash the screen when a screenshot is taken")
+                    .denial("gestures.screenshotFlash")],
+                ),
             ]),
         }],
     },
