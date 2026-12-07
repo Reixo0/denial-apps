@@ -1053,13 +1053,13 @@ pub static GROUPS: &[Group] = &[
                         .fixed(),
                         item("quicksettings.waveform", "Waveform seekbar", Kind::Toggle(true))
                             .detail("Show an animated waveform effect for media playback progress")
-                            .fixed(),
+                            .denial("quickSettings.mediaWaveform"),
                         item("quicksettings.squiggle", "Squiggle animation", Kind::Toggle(true))
                             .detail("Show seekbar squiggle animation in the media panel during playback")
-                            .fixed(),
+                            .denial("quickSettings.mediaSquiggle"),
                         item("quicksettings.compactmedia", "Compact media player", Kind::Toggle(false))
                             .detail("Use compact mode for the quick settings media player")
-                            .fixed(),
+                            .denial("quickSettings.compactMedia"),
                     ],
                 ),
                 section(
@@ -1070,7 +1070,7 @@ pub static GROUPS: &[Group] = &[
                             "Brightness slider",
                             Kind::Choice(&["Never show", "Show when expanded", "Always show"], 1),
                         )
-                        .fixed(),
+                        .from(Source::Numbers("quickSettings.brightnessSlider", &[0, 1, 2])),
                         item(
                             "quicksettings.slidermode",
                             "Slider mode",
@@ -1084,15 +1084,15 @@ pub static GROUPS: &[Group] = &[
                                 0,
                             ),
                         )
-                        .fixed(),
+                        .from(Source::Numbers("quickSettings.sliderMode", &[0, 1, 2, 3])),
                         item(
                             "quicksettings.slidershape",
                             "Brightness slider shape",
                             Kind::Choice(&["Default", "Circle", "Rounded square", "Square"], 0),
                         )
-                        .fixed(),
+                        .from(Source::Numbers("quickSettings.brightnessSliderShape", &[0, 1, 2, 3])),
                         item("quicksettings.sliderposition", "Slider position", Kind::Segmented(&["Top", "Bottom"], 0))
-                            .fixed(),
+                            .from(Source::Numbers("quickSettings.sliderPosition", &[0, 1])),
                         item("quicksettings.sliderhaptic", "Haptic feedback", Kind::Toggle(true))
                             .detail("Vibrate when adjusting brightness with the slider")
                             .denial("quickSettings.brightnessSliderHaptic"),
@@ -1101,7 +1101,7 @@ pub static GROUPS: &[Group] = &[
                             .denial("quickSettings.autoBrightnessButton"),
                         item("quicksettings.ringer", "Ringer mode", Kind::Toggle(true))
                             .detail("Show ringer mode icon with the volume slider")
-                            .fixed(),
+                            .denial("quickSettings.showRingerMode"),
                     ],
                 ),
                 section(
@@ -1165,9 +1165,14 @@ pub static GROUPS: &[Group] = &[
                 ),
                 section(
                     "Lock screen",
-                    &[item("quicksettings.lockpull", "QS pull on secure lock screen", Kind::Toggle(true))
-                        .detail("Allow swiping down on the lock screen to open quick settings")
-                        .fixed()],
+                    &[
+                        item("quicksettings.lockpull", "QS pull on secure lock screen", Kind::Toggle(true))
+                            .detail("Allow swiping down on the lock screen to open quick settings")
+                            .denial("quickSettings.lockPull"),
+                        item("quicksettings.securetiles", "Secure tiles require unlock", Kind::Toggle(true))
+                            .detail("Require unlocking before interacting with secure tiles")
+                            .denial("quickSettings.secureTilesRequireUnlock"),
+                    ],
                 ),
             ]),
         }],
