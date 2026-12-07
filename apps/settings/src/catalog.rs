@@ -382,6 +382,9 @@ pub static GROUPS: &[Group] = &[
                                 .from(Source::SameAsVolume),
                             item("sound.alarm", "Alarms", Kind::Slider(0.8))
                                 .from(Source::SameAsVolume),
+                            item("sound.appvolume", "Per-app volume", Kind::Toggle(true))
+                                .detail("Show per-app volume control in the volume dialog when apps play audio")
+                                .denial("sound.appVolume"),
                         ],
                     ),
                     section(
@@ -761,7 +764,7 @@ pub static GROUPS: &[Group] = &[
                     "Power menu",
                     &[item("lockscreen.powermenu", "Show on secure lock screen", Kind::Toggle(true))
                         .detail("Show the power menu while the device is locked")
-                        .fixed()],
+                        .denial("lockScreen.powerMenuOnLockScreen")],
                 ),
             ]),
         },
@@ -1175,6 +1178,26 @@ pub static GROUPS: &[Group] = &[
                         item("quicksettings.securetiles", "Secure tiles require unlock", Kind::Toggle(true))
                             .detail("Require unlocking before interacting with secure tiles")
                             .denial("quickSettings.secureTilesRequireUnlock"),
+                    ],
+                ),
+            ]),
+        },
+        Page {
+            id: "powermenu",
+            title: "Power menu",
+            icon: Icon::Settings,
+            summary: "Advanced restart",
+            content: Content::Settings(&[
+                section(
+                    "Advanced reboot options",
+                    &[
+                        item("powermenu.advanced", "Advanced restart", Kind::Toggle(true))
+                            .detail("Include options to restart into Android, recovery, bootloader or shell in the power menu")
+                            .denial("power.advancedRestart"),
+                        item("powermenu.advancedsecured", "Show on secure lock screen", Kind::Toggle(true))
+                            .detail("Display advanced restart options on the secure lock screen")
+                            .denial("power.advancedRestartSecured")
+                            .only("powermenu.advanced", &[1]),
                     ],
                 ),
             ]),
