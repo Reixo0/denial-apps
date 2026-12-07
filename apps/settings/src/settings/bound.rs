@@ -376,6 +376,9 @@ impl Settings {
             Kind::Opens if item.key == "statusbar.logo.image" => {
                 self.open(Screen::LogoFiles, window, cx)
             }
+            Kind::Opens if item.key == "quicksettings.header.image" => {
+                self.open(Screen::QsHeaderFiles, window, cx)
+            }
             Kind::Opens => match catalog::sub_page(item.key) {
                 Some(page) => self.open(Screen::Page(page), window, cx),
                 None => self.own_open(item, window, cx),

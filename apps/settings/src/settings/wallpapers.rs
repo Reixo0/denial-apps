@@ -307,6 +307,8 @@ impl Settings {
                 self.live(tile, live, cx, move |this, window, cx| {
                     if this.screen == Screen::LogoFiles {
                         this.take_logo(file.clone(), window, cx)
+                    } else if this.screen == Screen::QsHeaderFiles {
+                        this.take_qs_header(file.clone(), window, cx)
                     } else {
                         this.take_file(file.clone(), window, cx)
                     }

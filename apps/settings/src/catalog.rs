@@ -1042,15 +1042,14 @@ pub static GROUPS: &[Group] = &[
                 section(
                     "Interface",
                     &[
-                        item("quicksettings.header", "Header image", Kind::Toggle(false))
-                            .detail("Select a background image for quick settings")
-                            .fixed(),
+                        item("quicksettings.header", "Header image", Kind::Opens)
+                            .detail("Select a background image for quick settings"),
                         item(
                             "quicksettings.clock",
                             "QS header clock style",
                             Kind::Choice(&["Default", "Chip", "Oxygen", "Analog", "Simple"], 0),
                         )
-                        .fixed(),
+                        .from(Source::Numbers("quickSettings.headerClockStyle", &[0, 1, 2, 3, 4])),
                         item("quicksettings.waveform", "Waveform seekbar", Kind::Toggle(true))
                             .detail("Show an animated waveform effect for media playback progress")
                             .denial("quickSettings.mediaWaveform"),
@@ -1108,7 +1107,7 @@ pub static GROUPS: &[Group] = &[
                     "Layout",
                     &[
                         item("quicksettings.panelstyle", "QS panel style", Kind::Segmented(&["Card", "Classic"], 0))
-                            .fixed(),
+                            .from(Source::Numbers("quickSettings.panelStyle", &[0, 1])),
                         item(
                             "quicksettings.tileshape",
                             "Tile shape",
@@ -1117,11 +1116,16 @@ pub static GROUPS: &[Group] = &[
                                 0,
                             ),
                         )
-                        .fixed(),
-                        item("quicksettings.iconshape", "Tile icon shape", Kind::Opens).fixed(),
+                        .from(Source::Numbers("quickSettings.tileShape", &[0, 1, 2, 3, 4])),
+                        item(
+                            "quicksettings.iconshape",
+                            "Tile icon shape",
+                            Kind::Choice(&["Default", "Circle", "Rounded square", "Square", "Squircle"], 0),
+                        )
+                        .from(Source::Numbers("quickSettings.tileIconShape", &[0, 1, 2, 3, 4])),
                         item("quicksettings.hidelabel", "Hide label", Kind::Toggle(false))
                             .detail("Show icon only in tile")
-                            .fixed(),
+                            .denial("quickSettings.hideLabel"),
                         item(
                             "quicksettings.tileanimation",
                             "Tile animation",
@@ -1133,10 +1137,9 @@ pub static GROUPS: &[Group] = &[
                                 0,
                             ),
                         )
-                        .fixed(),
+                        .from(Source::Numbers("quickSettings.tileAnimation", &[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10])),
                         item("quicksettings.columns", "Columns & rows", Kind::Opens)
-                            .detail("Customize QS columns and rows")
-                            .fixed(),
+                            .detail("Customize QS columns and rows"),
                         item("quicksettings.tilehaptic", "Haptic feedback", Kind::Toggle(true))
                             .detail("Vibrate when tapping QS tiles")
                             .denial("quickSettings.tileHaptic"),
@@ -2044,6 +2047,80 @@ static SUB_PAGES: &[(&str, Page)] = &[
             ])]),
         },
     ),
+    (
+        "quicksettings",
+        Page {
+            id: "quicksettings.header",
+            title: "Header image",
+            icon: Icon::Settings,
+            summary: "Select a background image for quick settings",
+            content: Content::Settings(&[lead(&[
+                item("quicksettings.header.on", "Header image", Kind::Toggle(false))
+                    .detail("Select a background image for quick settings")
+                    .denial("quickSettings.headerImage"),
+                item("quicksettings.header.image", "Select image", Kind::Opens)
+                    .detail("Select a custom image from your files")
+                    .only("quicksettings.header.on", &[1]),
+                item(
+                    "quicksettings.header.height",
+                    "Header image height",
+                    Kind::Slider(0.42),
+                )
+                .detail("Adjust the header image size")
+                .from(Source::Range("quickSettings.headerImageHeight", 100.0, 200.0))
+                .only("quicksettings.header.on", &[1]),
+                item(
+                    "quicksettings.header.shadow",
+                    "Header image shadow",
+                    Kind::Slider(0.0),
+                )
+                .detail("Improve visibility on bright images")
+                .from(Source::Range("quickSettings.headerImageShadow", 0.0, 200.0))
+                .only("quicksettings.header.on", &[1]),
+            ])]),
+        },
+    ),
+    (
+        "quicksettings",
+        Page {
+            id: "quicksettings.columns",
+            title: "Columns & rows",
+            icon: Icon::Gridlines,
+            summary: "Customize QS columns and rows",
+            content: Content::Settings(&[lead(&[
+                item(
+                    "quicksettings.columns.portrait",
+                    "Columns (portrait)",
+                    Kind::Slider(0.5),
+                )
+                .from(Source::Range("quickSettings.columnsPortrait", 2.0, 6.0)),
+                item(
+                    "quicksettings.columns.landscape",
+                    "Columns (landscape)",
+                    Kind::Slider(0.5),
+                )
+                .from(Source::Range("quickSettings.columnsLandscape", 2.0, 6.0)),
+                item(
+                    "quicksettings.rows.portrait",
+                    "Rows (portrait)",
+                    Kind::Slider(0.67),
+                )
+                .from(Source::Range("quickSettings.rowsPortrait", 2.0, 5.0)),
+                item(
+                    "quicksettings.rows.landscape",
+                    "Rows (landscape)",
+                    Kind::Slider(0.5),
+                )
+                .from(Source::Range("quickSettings.rowsLandscape", 1.0, 3.0)),
+                item(
+                    "quicksettings.qqsrows.portrait",
+                    "Quick QS rows (portrait)",
+                    Kind::Slider(0.5),
+                )
+                .from(Source::Range("quickSettings.quickRowsPortrait", 1.0, 3.0)),
+            ])]),
+        },
+    ),
 ];
 
 /// EvolutionX's whole-number seek bars (SystemSettingSeekBarPreference):
@@ -2059,6 +2136,13 @@ pub fn whole_steps(key: &str) -> Option<(f32, f32, f32, &'static str)> {
         "statusbar.traffic.interval" => Some((low, high, 1.0, "seconds")),
         "statusbar.batterybar.thickness" => Some((low, high, 1.0, "dp")),
         "statusbar.clockchip.angle" => Some((low, high, 1.0, "\u{b0}")),
+        "quicksettings.header.height" => Some((low, high, 1.0, "dp")),
+        "quicksettings.header.shadow" => Some((low, high, 1.0, "")),
+        "quicksettings.columns.portrait"
+        | "quicksettings.columns.landscape"
+        | "quicksettings.rows.portrait"
+        | "quicksettings.rows.landscape"
+        | "quicksettings.qqsrows.portrait" => Some((low, high, 1.0, "")),
         _ => None,
     }
 }

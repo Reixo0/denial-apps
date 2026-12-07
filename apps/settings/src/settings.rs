@@ -93,6 +93,7 @@ enum Screen {
     },
     /// The pictures to pick the status bar logo from.
     LogoFiles,
+    QsHeaderFiles,
     /// Live camera QR code scanner for importing a WireGuard VPN profile.
     VpnQr,
     /// The fingers that unlock the phone.
@@ -120,6 +121,7 @@ impl PartialEq for Screen {
             | (Screen::MonitorWallpapers, Screen::MonitorWallpapers)
             | (Screen::Fingers, Screen::Fingers)
             | (Screen::LogoFiles, Screen::LogoFiles)
+            | (Screen::QsHeaderFiles, Screen::QsHeaderFiles)
             | (Screen::VpnQr, Screen::VpnQr)
             | (Screen::Zones, Screen::Zones)
             | (Screen::LightEffects, Screen::LightEffects)
@@ -150,6 +152,7 @@ impl Screen {
             Screen::MonitorWallpapers => "monitor-wallpapers",
             Screen::WallpaperFiles { .. } => "wallpaper-files",
             Screen::LogoFiles => "logo-files",
+            Screen::QsHeaderFiles => "qs-header-files",
             Screen::VpnQr => "vpn-qr",
             Screen::Fingers => "fingers",
             Screen::Zones => "zones",
@@ -1151,7 +1154,9 @@ impl Settings {
                     });
                 self.read_wallpapers(target, cx)
             }
-            Screen::WallpaperFiles { .. } | Screen::LogoFiles => self.read_files(None, cx),
+            Screen::WallpaperFiles { .. } | Screen::LogoFiles | Screen::QsHeaderFiles => {
+                self.read_files(None, cx)
+            }
             Screen::Page(page) if matches!(page.content, Content::Hotspot) => {
                 self.refresh_hotspot(cx)
             }
@@ -1277,6 +1282,9 @@ impl Settings {
             Screen::WallpaperFiles { monitor: true } => Screen::MonitorWallpapers,
             Screen::WallpaperFiles { monitor: false } => Screen::Wallpapers,
             Screen::LogoFiles => catalog::page("statusbar").map_or(Screen::Home, Screen::Page),
+            Screen::QsHeaderFiles => {
+                catalog::sub_page("quicksettings.header").map_or(Screen::Home, Screen::Page)
+            }
             Screen::VpnQr => catalog::page("vpn").map_or(Screen::Home, Screen::Page),
             Screen::Fingers => catalog::page("security").map_or(Screen::Home, Screen::Page),
             Screen::Zones => catalog::page("time").map_or(Screen::Home, Screen::Page),
@@ -1487,7 +1495,7 @@ impl Settings {
             Screen::Wallpapers | Screen::MonitorWallpapers => {
                 self.wallpapers_screen(width, layer, cx)
             }
-            Screen::WallpaperFiles { .. } | Screen::LogoFiles => {
+            Screen::WallpaperFiles { .. } | Screen::LogoFiles | Screen::QsHeaderFiles => {
                 self.files_screen(width, layer, cx)
             }
             Screen::VpnQr => self.vpn_qr_screen(layer, cx),
@@ -1640,7 +1648,9 @@ impl Settings {
                 .unwrap_or_default(),
             Screen::Wallpapers => "Wallpaper".into(),
             Screen::MonitorWallpapers => "Monitor wallpaper".into(),
-            Screen::WallpaperFiles { .. } | Screen::LogoFiles => "Pick a file".into(),
+            Screen::WallpaperFiles { .. } | Screen::LogoFiles | Screen::QsHeaderFiles => {
+                "Pick a file".into()
+            }
             Screen::VpnQr => "Scan QR code".into(),
             Screen::Fingers => "Fingerprint".into(),
             Screen::Zones => "Time zone".into(),

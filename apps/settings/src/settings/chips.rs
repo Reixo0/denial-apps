@@ -180,6 +180,43 @@ impl Settings {
         .detach();
     }
 
+    /// Copies `file` for the QS header image, keeps its path, and goes back.
+    pub(super) fn take_qs_header(
+        &mut self,
+        file: std::path::PathBuf,
+        window: &mut Window,
+        cx: &mut Context<Self>,
+    ) {
+        cx.spawn_in(window, async move |this, cx| {
+            let copied = cx
+                .background_spawn(async move { copy_image(&file, "denial/qs-header") })
+                .await;
+            let _ = this.update_in(cx, |view, window, cx| {
+                match copied {
+                    Ok(path) => {
+                        let path = path.to_string_lossy().into_owned();
+                        view.change(
+                            "Select custom QS header image",
+                            move |document| {
+                                crate::denial::put(
+                                    document,
+                                    "quickSettings.headerImagePath",
+                                    serde_json::json!(path),
+                                )
+                            },
+                            cx,
+                        );
+                        let back = Self::parent(&view.screen);
+                        view.open_at(back, true, window, cx);
+                    }
+                    Err(why) => view.note(format!("Could not use the picture: {why}"), cx),
+                }
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
     /// Android's system_accent palette at a tone, near enough for a
     /// preview: Tonal spot's chroma at that tone of L*, around the accent's
     /// hue (the tertiary 60 degrees on). The status bar's chip has the
@@ -392,13 +429,17 @@ impl Settings {
 /// `$XDG_DATA_HOME` when set), keeping its name; the folder holds the
 /// latest picture only.
 fn copy_logo(file: &std::path::Path) -> Result<std::path::PathBuf, String> {
+    copy_image(file, "denial/statusbar-logo")
+}
+
+fn copy_image(file: &std::path::Path, subdir: &str) -> Result<std::path::PathBuf, String> {
     let data = std::env::var_os("XDG_DATA_HOME")
         .map(std::path::PathBuf::from)
         .or_else(|| {
             std::env::var_os("HOME").map(|home| std::path::Path::new(&home).join(".local/share"))
         })
         .ok_or("no home folder")?;
-    let folder = data.join("denial/statusbar-logo");
+    let folder = data.join(subdir);
     let name = file.file_name().ok_or("no file name")?;
     let target = folder.join(name);
     if file == target {
