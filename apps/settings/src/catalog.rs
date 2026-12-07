@@ -1226,6 +1226,55 @@ pub static GROUPS: &[Group] = &[
                     ],
                 ),
             ]),
+        },
+        Page {
+            id: "gestures",
+            title: "Gestures",
+            icon: Icon::Slider,
+            summary: "Navigation pill, predictive back, edge sensitivity",
+            content: Content::Settings(&[
+                section(
+                    "Navigation bar",
+                    &[
+                        item("gestures.navbarhint", "Navigation bar hint", Kind::Toggle(true))
+                            .detail("Show the gesture navigation pill at the bottom of the screen")
+                            .denial("gestures.navigationBarHint"),
+                        item("gestures.predictiveback", "Predictive back animations", Kind::Toggle(true))
+                            .detail("Preview the home screen behind the app while swiping back")
+                            .denial("gestures.predictiveBack"),
+                    ],
+                ),
+                section(
+                    "Back gesture",
+                    &[
+                        item("gestures.backarrow", "Show back arrow", Kind::Toggle(true))
+                            .detail("Show an animated arrow when swiping from the screen edge")
+                            .denial("gestures.backGestureArrow"),
+                        item("gestures.backhaptic", "Haptic feedback", Kind::Toggle(true))
+                            .detail("Vibrate when the back gesture activates")
+                            .denial("gestures.backGestureHaptic"),
+                        item(
+                            "gestures.backheight",
+                            "Back gesture height",
+                            Kind::Choice(&["Low", "Medium", "High", "Full"], 3),
+                        )
+                        .detail("Screen edge height that triggers the back gesture")
+                        .from(Source::Numbers("gestures.backGestureHeight", &[0, 1, 2, 3])),
+                        item(
+                            "gestures.leftsensitivity",
+                            "Left edge sensitivity",
+                            Kind::Choice(&["Low", "Default", "High"], 1),
+                        )
+                        .from(Source::Numbers("gestures.backSensitivityLeft", &[0, 1, 2])),
+                        item(
+                            "gestures.rightsensitivity",
+                            "Right edge sensitivity",
+                            Kind::Choice(&["Low", "Default", "High"], 1),
+                        )
+                        .from(Source::Numbers("gestures.backSensitivityRight", &[0, 1, 2])),
+                    ],
+                ),
+            ]),
         }],
     },
     Group {
