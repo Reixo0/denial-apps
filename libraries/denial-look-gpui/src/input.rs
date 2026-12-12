@@ -6,13 +6,14 @@
 //! its keys once, with `bind_keys`.
 
 use std::ops::Range;
+use std::time::{Duration, Instant};
 
 use denial_look::Look;
 use gpui::{
     App, AvailableSpace, Bounds, ClipboardItem, Context, CursorStyle, ElementId,
     ElementInputHandler, EntityInputHandler, EventEmitter, FocusHandle, Focusable, GlobalElementId,
     KeyBinding, LayoutId, MouseButton, MouseDownEvent, MouseMoveEvent, MouseUpEvent, PaintQuad,
-    Pixels, Point, ScrollHandle, SharedString, Style, TextInputConfiguration, TextRun,
+    Pixels, Point, ScrollHandle, SharedString, Style, Task, TextInputConfiguration, TextRun,
     UTF16Selection, UnderlineStyle, Window, WrappedLine, actions, div, fill, point, prelude::*, px,
     relative, size,
 };
@@ -97,7 +98,20 @@ pub struct TextInput {
     /// The text is a secret, such as a password: shown as one dot per
     /// character, and never copied out.
     secret: bool,
+    /// Text size and line height in place of the field's own (16 and 22
+    /// dp), for a field that shows its text larger.
+    size: Option<(Pixels, Pixels)>,
+    /// The cursor blinks from here (Android's Editor: 500 ms shown, 500 ms
+    /// hidden, restarted by every change).
+    blink_start: Instant,
+    /// The last paint drew the field focused; the blink timer stops when
+    /// a tick passes without one.
+    painted_focused: bool,
+    blink: Option<Task<()>>,
 }
+
+/// Android's Editor.BLINK.
+const BLINK_MS: u128 = 500;
 
 impl EventEmitter<Submitted> for TextInput {}
 
@@ -124,7 +138,60 @@ impl TextInput {
             scroll: ScrollHandle::new(),
             reveal: false,
             secret: false,
+            size: None,
+            blink_start: Instant::now(),
+            painted_focused: false,
+            blink: None,
         }
+    }
+
+    /// Draws the cursor and selection in `accent` (0xRRGGBB) in place of
+    /// the look's accent.
+    pub fn set_accent(&mut self, accent: u32, cx: &mut Context<Self>) {
+        self.accent = accent;
+        cx.notify();
+    }
+
+    fn cursor_shown(&self) -> bool {
+        (self.blink_start.elapsed().as_millis() / BLINK_MS) % 2 == 0
+    }
+
+    /// Repaints at each blink while the field is painted focused.
+    fn keep_blinking(&mut self, cx: &mut Context<Self>) {
+        self.painted_focused = true;
+        if self.blink.is_some() {
+            return;
+        }
+        self.blink = Some(cx.spawn(async move |this, cx| {
+            loop {
+                let Ok(wait) = this.update(cx, |input, _| {
+                    BLINK_MS - input.blink_start.elapsed().as_millis() % BLINK_MS
+                }) else {
+                    return;
+                };
+                cx.background_executor()
+                    .timer(Duration::from_millis(wait as u64 + 1))
+                    .await;
+                let going = this.update(cx, |input, cx| {
+                    if !input.painted_focused {
+                        input.blink = None;
+                        return false;
+                    }
+                    input.painted_focused = false;
+                    cx.notify();
+                    true
+                });
+                if !matches!(going, Ok(true)) {
+                    return;
+                }
+            }
+        }));
+    }
+
+    /// Shows the text at `text` size with `line` tall lines.
+    pub fn set_size(&mut self, text: Pixels, line: Pixels, cx: &mut Context<Self>) {
+        self.size = Some((text, line));
+        cx.notify();
     }
 
     /// Shows the text as dots, or as it is.
@@ -176,6 +243,7 @@ impl TextInput {
         self.selection_reversed = false;
         self.marked_range = None;
         self.reveal = true;
+        self.blink_start = Instant::now();
         cx.notify();
     }
 
@@ -335,6 +403,7 @@ impl TextInput {
     fn move_to(&mut self, offset: usize, cx: &mut Context<Self>) {
         self.selected_range = offset..offset;
         self.reveal = true;
+        self.blink_start = Instant::now();
         cx.notify()
     }
 
@@ -374,6 +443,7 @@ impl TextInput {
             self.selected_range = self.selected_range.end..self.selected_range.start;
         }
         self.reveal = true;
+        self.blink_start = Instant::now();
         cx.notify()
     }
 
@@ -650,6 +720,7 @@ impl EntityInputHandler for TextInput {
         self.selected_range = range.start + new_text.len()..range.start + new_text.len();
         self.marked_range.take();
         self.reveal = true;
+        self.blink_start = Instant::now();
         cx.notify();
     }
 
@@ -677,6 +748,7 @@ impl EntityInputHandler for TextInput {
             .map(|new_range| new_range.start + range.start..new_range.end + range.start)
             .unwrap_or_else(|| range.start + new_text.len()..range.start + new_text.len());
         self.reveal = true;
+        self.blink_start = Instant::now();
         cx.notify();
     }
 
@@ -810,7 +882,8 @@ impl Element for TextElement {
         }
         let (selection, cursor) = if selected_range.is_empty() {
             let cursor = fill(
-                Bounds::new(cursor_top, size(px(2.), layout.line_height)),
+                // Android's text_cursor_material: 2 dp wide.
+                Bounds::new(cursor_top, size(dp(2.), layout.line_height)),
                 color(accent, 1.0),
             );
             (Vec::new(), Some(cursor))
@@ -860,10 +933,17 @@ impl Element for TextElement {
             origin.y += line.size(layout.line_height).height;
         }
         let focused = focus_handle.is_focused(window);
-        if focused && let Some(cursor) = prepaint.cursor.take() {
+        let shown = self.input.read(cx).cursor_shown();
+        if focused
+            && shown
+            && let Some(cursor) = prepaint.cursor.take()
+        {
             window.paint_quad(cursor);
         }
-        self.input.update(cx, |input, _| {
+        self.input.update(cx, |input, cx| {
+            if focused {
+                input.keep_blinking(cx);
+            }
             input.last_layout = Some(layout);
             input.last_bounds = Some(bounds);
             input.reveal &= !focused;
@@ -879,7 +959,7 @@ impl Render for TextInput {
             .flex_col()
             .flex_1()
             .min_w_0()
-            .max_h(dp(LINE) * self.lines as f32)
+            .max_h(self.size.map_or(dp(LINE), |(_, line)| line) * self.lines as f32)
             .overflow_y_scroll()
             .track_scroll(&self.scroll)
             .key_context("TextInput")
@@ -905,8 +985,8 @@ impl Render for TextInput {
             .on_mouse_up(MouseButton::Left, cx.listener(Self::on_mouse_up))
             .on_mouse_up_out(MouseButton::Left, cx.listener(Self::on_mouse_up))
             .on_mouse_move(cx.listener(Self::on_mouse_move))
-            .line_height(dp(LINE))
-            .text_size(dp(TEXT))
+            .line_height(self.size.map_or(dp(LINE), |(_, line)| line))
+            .text_size(self.size.map_or(dp(TEXT), |(text, _)| text))
             .child(TextElement { input: cx.entity() })
     }
 }
