@@ -1127,6 +1127,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "denial-text-prediction"
+version = "0.0.0"
+dependencies = [
+ "flate2",
+]
+
+[[package]]
 name = "deranged"
 version = "0.5.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4578,6 +4585,7 @@ dependencies = [
  "braun",
  "denial-look",
  "denial-look-gpui",
+ "denial-text-prediction",
  "futures-lite",
  "gpui",
  "gpui_platform",
@@ -4587,6 +4595,7 @@ dependencies = [
  "rqrr",
  "serde",
  "serde_json",
+ "sha2",
  "ureq",
  "zbus",
 ]

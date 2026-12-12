@@ -47,6 +47,8 @@ pub enum Content {
     /// What the game mode slider does, for nx809j-slider. Listed only with
     /// it.
     Slider,
+    /// The keyboard's languages: on, off, and downloads.
+    KeyboardLanguages,
     /// Gaming: controller emulation and custom performance profile.
     Gaming,
     /// What the phone is, from the kernel, BlueZ, dmail and deniald.
@@ -1337,12 +1339,9 @@ pub static GROUPS: &[Group] = &[
                     section(
                         "Keyboard",
                         &[
-                            item(
-                                "language.layout",
-                                "Layout",
-                                Kind::Segmented(&["English", "Español"], 0),
-                            )
-                            .from(Source::Words("osk.layout", &["en", "es"])),
+                            item("language.languages", "Languages", Kind::Opens)
+                                .detail("Layouts, words and next words, and more to download")
+                                .icon(Icon::Language),
                             item("language.pckeys", "PC keys row", Kind::Toggle(false))
                                 .detail("Esc, Tab, Ctrl, Alt, Home, End, arrows")
                                 .denial("osk.pcKeys"),
@@ -1533,6 +1532,16 @@ const fn tuner(key: &'static str, title: &'static str, on: bool, path: &'static 
 /// Pages not listed on their own, each opened by the row in its parent
 /// whose key is its id: (the parent's id, the page).
 static SUB_PAGES: &[(&str, Page)] = &[
+    (
+        "language",
+        Page {
+            id: "language.languages",
+            title: "Languages",
+            icon: Icon::Language,
+            summary: "Keyboard languages",
+            content: Content::KeyboardLanguages,
+        },
+    ),
     (
         "statusbar",
         Page {
@@ -2546,6 +2555,7 @@ pub fn items() -> impl Iterator<Item = (&'static Page, &'static Section, &'stati
             | Content::Display
             | Content::Lights
             | Content::Slider
+            | Content::KeyboardLanguages
             | Content::Gaming
             | Content::About
             | Content::Storage

@@ -49,6 +49,7 @@ impl Settings {
                         | Content::Display
                         | Content::Lights
                         | Content::Slider
+                        | Content::KeyboardLanguages
                         | Content::Hidden(_)
                         | Content::Unavailable => None,
                     };

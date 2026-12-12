@@ -138,7 +138,17 @@ impl Settings {
                 .form(island)
                 .child(self.dialog_title(title.clone()))
                 .child(self.said(consequence.clone(), false))
-                .child(self.answers(action, Fill::Destructive, true, cx)),
+                .child(self.answers(
+                    action,
+                    // Downloading or acknowledging destroys nothing.
+                    if matches!(*action, "Download" | "OK") {
+                        Fill::Accent
+                    } else {
+                        Fill::Destructive
+                    },
+                    true,
+                    cx,
+                )),
             Dialog::Password { network, error } => {
                 let typed = self.password.read(cx).text().chars().count();
                 let said: SharedString = match error {

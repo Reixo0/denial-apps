@@ -9,6 +9,7 @@ mod diagnostics;
 mod droidloom;
 mod fingerprint;
 mod instance;
+mod keyboard;
 mod language;
 mod lights;
 mod lock;

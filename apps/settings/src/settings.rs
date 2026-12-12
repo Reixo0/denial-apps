@@ -16,6 +16,7 @@ mod fingers;
 mod gaming;
 mod home;
 mod hotspot;
+mod languages;
 mod lights;
 mod monitor;
 mod networks;
@@ -110,6 +111,16 @@ enum Screen {
     VirtualDualSense,
     /// Button remapper, from Game Mode.
     ButtonRemapper,
+    /// One keyboard language that is added, from the Languages page.
+    KeyboardLanguage {
+        id: SharedString,
+    },
+    /// The keyboard languages to add, from the Languages page.
+    AddKeyboard,
+    /// One keyboard language before it is added, from Add keyboard.
+    AddLanguage {
+        id: SharedString,
+    },
 }
 
 impl PartialEq for Screen {
@@ -126,7 +137,10 @@ impl PartialEq for Screen {
             | (Screen::Zones, Screen::Zones)
             | (Screen::LightEffects, Screen::LightEffects)
             | (Screen::VirtualDualSense, Screen::VirtualDualSense)
-            | (Screen::ButtonRemapper, Screen::ButtonRemapper) => true,
+            | (Screen::ButtonRemapper, Screen::ButtonRemapper)
+            | (Screen::AddKeyboard, Screen::AddKeyboard) => true,
+            (Screen::KeyboardLanguage { id: a }, Screen::KeyboardLanguage { id: b })
+            | (Screen::AddLanguage { id: a }, Screen::AddLanguage { id: b }) => a == b,
             (Screen::WallpaperFiles { monitor: a }, Screen::WallpaperFiles { monitor: b }) => {
                 a == b
             }
@@ -160,6 +174,9 @@ impl Screen {
             Screen::LightEffects => "light-effects",
             Screen::VirtualDualSense => "virtual-dualsense",
             Screen::ButtonRemapper => "button-remapper",
+            Screen::KeyboardLanguage { .. } => "keyboard-language",
+            Screen::AddKeyboard => "add-keyboard",
+            Screen::AddLanguage { .. } => "add-language",
         }
     }
 
@@ -631,6 +648,8 @@ pub struct Settings {
     text_field: Entity<TextInput>,
     /// What to look for on Wallhaven.
     wallhaven_field: Entity<TextInput>,
+    /// Add keyboard's search field.
+    language_search: Entity<TextInput>,
     /// The slider under a finger or the mouse.
     /// The key of the slider the finger holds.
     sliding: Option<&'static str>,
@@ -645,6 +664,8 @@ pub struct Settings {
     power: Power,
     lights: lights::State,
     slider: slider::State,
+    /// The keyboard's languages.
+    languages: languages::Languages,
     gaming: gaming::State,
     privacy: privacy::State,
     denial: Denial,
@@ -724,6 +745,7 @@ impl Settings {
         let text_field = cx.new(|cx| TextInput::new("", &look, 1, cx));
         let hex_field = cx.new(|cx| TextInput::new("#ff000000", &look, 1, cx));
         let wallhaven_field = cx.new(|cx| TextInput::new("Search Wallhaven", &look, 1, cx));
+        let language_search = cx.new(|cx| TextInput::new("Search language", &look, 1, cx));
         let secret = |hint: &str, cx: &mut Context<Self>| {
             cx.new(|cx| {
                 let mut input = TextInput::new(hint, &look, 1, cx);
@@ -740,6 +762,7 @@ impl Settings {
             cx.observe(&password, |_, _, cx| cx.notify()),
             cx.observe(&hidden_name, |_, _, cx| cx.notify()),
             cx.observe(&pin, |_, _, cx| cx.notify()),
+            cx.observe(&language_search, |_, _, cx| cx.notify()),
             cx.observe(&current_pin, |_, _, cx| cx.notify()),
             cx.observe(&new_pin, |_, _, cx| cx.notify()),
             cx.observe(&pin_again, |_, _, cx| cx.notify()),
@@ -844,6 +867,7 @@ impl Settings {
             hex_field,
             text_field,
             wallhaven_field,
+            language_search,
             sliding: None,
             notice: None,
             screen,
@@ -858,6 +882,7 @@ impl Settings {
             power: Power::default(),
             lights: lights::State::load(),
             slider: slider::State::load(),
+            languages: languages::Languages::default(),
             gaming: gaming::State::load(),
             privacy: privacy::State::load(),
             _power: cx.spawn(async move |this, cx| Self::follow_power(this, cx).await),
@@ -950,6 +975,7 @@ impl Settings {
             &self.hex_field,
             &self.text_field,
             &self.wallhaven_field,
+            &self.language_search,
         ] {
             input.update(cx, |input, cx| input.restyle(&look, cx));
         }
@@ -1116,6 +1142,15 @@ impl Settings {
         self.follow_android(cx);
         if self.screen.is_page("storage") {
             self.read_storage(cx);
+        }
+        if self.screen.is_page("language.languages")
+            || self.screen.is_page("language")
+            || matches!(
+                self.screen,
+                Screen::KeyboardLanguage { .. } | Screen::AddKeyboard | Screen::AddLanguage { .. }
+            )
+        {
+            self.read_languages(cx);
         }
         if self.screen.is_page("apps") || self.screen.is_page("slider") {
             self.read_apps(cx);
@@ -1292,6 +1327,8 @@ impl Settings {
             Screen::VirtualDualSense | Screen::ButtonRemapper => {
                 catalog::page("gamemode").map_or(Screen::Home, Screen::Page)
             }
+            Screen::KeyboardLanguage { .. } | Screen::AddKeyboard => languages::languages_screen(),
+            Screen::AddLanguage { .. } => Screen::AddKeyboard,
             Screen::AndroidApp { .. } => {
                 catalog::page("android").map_or(Screen::Home, Screen::Page)
             }
@@ -1309,6 +1346,7 @@ impl Settings {
             self.dismiss(window, cx);
         } else if self.screen == Screen::Home && self.searching {
             self.end_search(window, cx);
+        } else if self.stop_editing_languages(cx) {
         } else if self.screen == Screen::Home {
             window.remove_window();
         } else {
@@ -1480,6 +1518,7 @@ impl Settings {
                 Content::Display => self.display_page(layer, cx),
                 Content::Lights => self.lights_page(layer, cx),
                 Content::Slider => self.slider_page(layer, cx),
+                Content::KeyboardLanguages => self.languages_page(layer, cx),
                 Content::Gaming => self.gaming_page(layer, cx),
                 Content::Privacy(sections) => self.privacy_page(sections, layer, cx),
                 Content::About => self.about_page(layer, cx),
@@ -1505,6 +1544,9 @@ impl Settings {
             Screen::LightEffects => self.light_effects_screen(layer, cx),
             Screen::VirtualDualSense => self.virtual_dualsense_screen(layer, cx),
             Screen::ButtonRemapper => self.button_remapper_screen(layer, cx),
+            Screen::KeyboardLanguage { id } => self.keyboard_language_screen(id, layer, cx),
+            Screen::AddKeyboard => self.add_keyboard_screen(layer, cx),
+            Screen::AddLanguage { id } => self.add_language_screen(id),
         };
         let content = div()
             .id(screen.key())
@@ -1573,6 +1615,10 @@ impl Settings {
             .dialog
             .as_ref()
             .map(|(dialog, shown)| self.dialog_island(dialog, *shown, now, cx));
+        let adding = match (&self.screen, &dialog) {
+            (Screen::AddLanguage { id }, None) => Some(self.add_language_bar(id, cx)),
+            _ => None,
+        };
         div()
             .absolute()
             .left_0()
@@ -1582,6 +1628,7 @@ impl Settings {
             .pb(px(bottom_inset(self.keyboard.height(now))))
             .children(notice)
             .children(dialog)
+            .children(adding)
     }
 
     /// The top group: the shown screen's contents, and the leaving one's
@@ -1654,14 +1701,22 @@ impl Settings {
             Screen::VpnQr => "Scan QR code".into(),
             Screen::Fingers => "Fingerprint".into(),
             Screen::Zones => "Time zone".into(),
+            Screen::KeyboardLanguage { id } | Screen::AddLanguage { id } => {
+                self.language_name(id).into()
+            }
+            Screen::AddKeyboard => "Add keyboard".into(),
             Screen::AndroidApp { package } => self
                 .android_app(package)
                 .map(|app| app.name.clone().into())
                 .unwrap_or_default(),
         };
+        let action = screen
+            .is_page("language.languages")
+            .then(|| self.languages_top_action(layer, cx));
         self.top_row()
             .child(self.back_button(layer, cx))
             .child(self.title(title))
+            .children(action)
     }
 }
 
