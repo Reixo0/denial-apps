@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Markup
+Comment=Crop and draw on screenshots
+Exec=denial-markup %f
+Icon=org.denialwm.Markup
+Terminal=false
+NoDisplay=true
+MimeType=image/png;
+Categories=Graphics;
