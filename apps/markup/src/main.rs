@@ -74,28 +74,40 @@ fn main() {
                 KeyBinding::new("escape", Back, None),
             ]);
             let bounds = Bounds::centered(None, size(px(540.), px(1100.)), cx);
-            let window = cx
-                .open_window(
-                    WindowOptions {
-                        window_bounds: Some(WindowBounds::Windowed(bounds)),
-                        window_background: WindowBackgroundAppearance::Transparent,
-                        titlebar: Some(TitlebarOptions {
-                            title: Some("Markup".into()),
-                            ..Default::default()
-                        }),
-                        app_id: Some(APP_ID.into()),
+            let window = cx.open_window(
+                WindowOptions {
+                    window_bounds: Some(WindowBounds::Windowed(bounds)),
+                    window_background: WindowBackgroundAppearance::Transparent,
+                    titlebar: Some(TitlebarOptions {
+                        title: Some("Markup".into()),
                         ..Default::default()
-                    },
-                    |window, cx| cx.new(|cx| Markup::new(path, picture, colors, from, window, cx)),
-                )
-                .unwrap();
-            window
-                .update(cx, |view, window, cx| {
-                    window.set_rem_size(denial_look_gpui::dp(16.));
-                    window.focus(&view.focus_handle(cx), cx);
-                })
-                .unwrap();
-            cx.on_window_closed(|cx, _| cx.quit()).detach();
-            cx.activate(true);
+                    }),
+                    app_id: Some(APP_ID.into()),
+                    ..Default::default()
+                },
+                move |window, cx| cx.new(|cx| Markup::new(path, picture, colors, from, window, cx)),
+            );
+            // GPUI opens windows asynchronously.
+            cx.spawn(async move |cx| {
+                let window = match window.await {
+                    Ok(window) => window,
+                    Err(error) => {
+                        eprintln!("markup: opening the window failed: {error}");
+                        cx.update(|cx| cx.quit());
+                        return;
+                    }
+                };
+                cx.update(|cx| {
+                    window
+                        .update(cx, |view, window, cx| {
+                            window.set_rem_size(denial_look_gpui::dp(16.));
+                            window.focus(&view.focus_handle(cx), cx);
+                        })
+                        .unwrap();
+                    cx.on_window_closed(|cx, _| cx.quit()).detach();
+                    cx.activate(true);
+                });
+            })
+            .detach();
         });
 }

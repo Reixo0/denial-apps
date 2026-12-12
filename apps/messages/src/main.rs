@@ -71,36 +71,49 @@ fn main() {
                         ..Default::default()
                     },
                     |window, cx| cx.new(|cx| Messages::new(peer, window, cx)),
-                )
-                .unwrap();
-            window
-                .update(cx, |view, window, cx| {
-                    // Default text and rem spacing follow the dp layout too.
-                    window.set_rem_size(denial_look_gpui::dp(16.));
-                    window.focus(&view.focus_handle(cx), cx);
-                })
-                .unwrap();
+                );
+            // GPUI opens windows asynchronously.
             cx.spawn(async move |cx| {
-                let _bus = bus;
-                while let Ok((peer, token)) = opens.recv().await {
-                    let shown = window.update(cx, |view, window, cx| {
-                        if !peer.is_empty() {
-                            view.open_peer(peer, window, cx);
-                        }
-                        if token.is_empty() {
-                            window.activate_window();
-                        } else {
-                            window.activate_window_with_token(token);
-                        }
-                    });
-                    if shown.is_err() {
+                let window = match window.await {
+                    Ok(window) => window,
+                    Err(error) => {
+                        eprintln!("messages: opening the window failed: {error}");
+                        cx.update(|cx| cx.quit());
                         return;
                     }
-                }
+                };
+                cx.update(|cx| {
+                    window
+                        .update(cx, |view, window, cx| {
+                            // Default text and rem spacing follow the dp layout too.
+                            window.set_rem_size(denial_look_gpui::dp(16.));
+                            window.focus(&view.focus_handle(cx), cx);
+                        })
+                        .unwrap();
+                    cx.spawn(async move |cx| {
+                        let _bus = bus;
+                        while let Ok((peer, token)) = opens.recv().await {
+                            let shown = window.update(cx, |view, window, cx| {
+                                if !peer.is_empty() {
+                                    view.open_peer(peer, window, cx);
+                                }
+                                if token.is_empty() {
+                                    window.activate_window();
+                                } else {
+                                    window.activate_window_with_token(token);
+                                }
+                            });
+                            if shown.is_err() {
+                                return;
+                            }
+                        }
+                    })
+                    .detach();
+                    cx.on_window_closed(|cx, _| cx.quit()).detach();
+                    cx.activate(true);
+                });
             })
             .detach();
-            cx.on_window_closed(|cx, _| cx.quit()).detach();
-            cx.activate(true);
         });
 }
 

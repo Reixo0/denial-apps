@@ -51,17 +51,30 @@ fn main() {
                         ..Default::default()
                     },
                     |window, cx| cx.new(|cx| Camera::new(commands, events, library, loaded, window, cx)),
-                )
-                .unwrap();
-            window
-                .update(cx, |view, window, cx| {
-                    // Default text and rem spacing follow the dp layout too.
-                    window.set_rem_size(denial_look_gpui::dp(16.));
-                    window.focus(&view.focus_handle(cx), cx);
-                })
-                .unwrap();
-            cx.on_window_closed(|cx, _| cx.quit()).detach();
-            cx.activate(true);
+                );
+            // GPUI opens windows asynchronously.
+            cx.spawn(async move |cx| {
+                let window = match window.await {
+                    Ok(window) => window,
+                    Err(error) => {
+                        eprintln!("camera: opening the window failed: {error}");
+                        cx.update(|cx| cx.quit());
+                        return;
+                    }
+                };
+                cx.update(|cx| {
+                    window
+                        .update(cx, |view, window, cx| {
+                            // Default text and rem spacing follow the dp layout too.
+                            window.set_rem_size(denial_look_gpui::dp(16.));
+                            window.focus(&view.focus_handle(cx), cx);
+                        })
+                        .unwrap();
+                    cx.on_window_closed(|cx, _| cx.quit()).detach();
+                    cx.activate(true);
+                });
+            })
+            .detach();
         });
 }
 
