@@ -12,7 +12,7 @@ use gpui::{AppContext, Context, Focusable, SharedString, Window};
 use serde_json::{Value, json};
 
 use super::{Dialog, Screen, Settings};
-use crate::catalog::{self, ACCENTS, Item, Kind, LOCK_DELAYS, Source};
+use crate::catalog::{self, Item, Kind, LOCK_DELAYS, Source};
 use crate::denial::{self, Refusal};
 use crate::fingerprint::{self, Opened};
 use crate::lock::{self, Outcome};
@@ -118,18 +118,6 @@ impl Settings {
                     .position(|&(_, delay)| u64::from(delay) == seconds)
             }
             "language.system" => Some(self.language_picked()),
-            "style.accent" => {
-                match self.kept("appearance.accentSource").and_then(Value::as_str) {
-                    Some("custom") => {}
-                    Some("lockWallpaper") => return Some(1),
-                    _ => return Some(0),
-                }
-                let argb = self.kept("appearance.customAccentColor")?.as_u64()?;
-                ACCENTS
-                    .iter()
-                    .position(|&(_, accent)| u64::from(accent) == argb)
-                    .map(|ix| ix + 2)
-            }
             _ => None,
         }
     }
@@ -145,6 +133,9 @@ impl Settings {
                 Some(1) => "1 finger".into(),
                 Some(fingers) => fill("{count} fingers", &[("count", &fingers.to_string())]).into(),
             };
+        }
+        if item.key == "style.accent" {
+            return self.colors_summary();
         }
         if item.key == "style.wallpaper" {
             let home = wallpaper::name(
@@ -314,23 +305,6 @@ impl Settings {
                     );
                 }
                 "language.system" => self.set_language(option, cx),
-                "style.accent" => {
-                    let accent = option.checked_sub(2).map(|ix| ACCENTS[ix].1);
-                    self.change(
-                        item.title,
-                        move |document| match accent {
-                            Some(argb) => {
-                                denial::put(document, "appearance.accentSource", json!("custom"));
-                                denial::put(document, "appearance.customAccentColor", json!(argb));
-                            }
-                            None => {
-                                let source = ["wallpaper", "lockWallpaper"][option];
-                                denial::put(document, "appearance.accentSource", json!(source))
-                            }
-                        },
-                        cx,
-                    );
-                }
                 _ => {}
             },
             _ => {}
@@ -366,6 +340,9 @@ impl Settings {
             Kind::Action(said) => self.note(said, cx),
             Kind::Opens if item.key == "style.wallpaper" => {
                 self.open(Screen::Wallpapers, window, cx)
+            }
+            Kind::Opens if item.key == "style.accent" => {
+                self.open(Screen::Colors, window, cx)
             }
             Kind::Opens if item.key == "monitor.wallpaper" => {
                 self.open(Screen::MonitorWallpapers, window, cx)

@@ -487,25 +487,9 @@ pub static GROUPS: &[Group] = &[
                         item("style.wallpaper", "Wallpaper", Kind::Opens)
                             .icon(Icon::Photos)
                             .from(Source::Own),
-                        item(
-                            "style.accent",
-                            "Accent colour",
-                            Kind::Choice(
-                                &[
-                                    "From home wallpaper",
-                                    "From lock wallpaper",
-                                    "Lavender",
-                                    "Blue",
-                                    "Teal",
-                                    "Green",
-                                    "Amber",
-                                    "Rose",
-                                ],
-                                0,
-                            ),
-                        )
-                        .icon(Icon::Palette)
-                        .from(Source::Own),
+                        item("style.accent", "Colors", Kind::Opens)
+                            .icon(Icon::Palette)
+                            .from(Source::Own),
                     ]),
                     // EvolutionX's Display > Allow window-level blurs.
                     section(
@@ -2629,8 +2613,6 @@ mod tests {
             )) => options.to_vec(),
             _ => panic!("{key}"),
         };
-        let accents: Vec<&str> = ACCENTS.iter().map(|(name, _)| *name).collect();
-        assert_eq!(options("style.accent")[2..], accents[..]);
         let delays: Vec<&str> = LOCK_DELAYS.iter().map(|(name, _)| *name).collect();
         assert_eq!(options("security.after")[..delays.len()], delays[..]);
         assert_eq!(options("security.after")[delays.len()..], ["Never"]);

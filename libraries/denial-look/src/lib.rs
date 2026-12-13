@@ -398,13 +398,18 @@ impl Look {
             Some("preferLight") => (Appearance::Light, palette::LIGHT),
             _ => (Appearance::Dark, palette::DARK),
         };
-        let accent = match (
-            appearance["accentSource"].as_str(),
-            appearance["customAccentColor"].as_u64(),
-        ) {
-            (Some("custom"), Some(argb)) => (argb & 0xFF_FFFF) as u32,
-            _ => wallpaper.unwrap_or(DEFAULT_ACCENT),
-        };
+        // Prefer the shell's published Monet primary (accent-color-v1), which
+        // already reflects the active source, palette style, contrast and
+        // fidelity; fall back to the raw custom seed only if unavailable.
+        let accent = wallpaper.unwrap_or_else(|| {
+            match (
+                appearance["accentSource"].as_str(),
+                appearance["customAccentColor"].as_u64(),
+            ) {
+                (Some("custom"), Some(argb)) => (argb & 0xFF_FFFF) as u32,
+                _ => DEFAULT_ACCENT,
+            }
+        });
         // Android's apps are opaque: the appearance's glass, blur and
         // opacities no longer reach them.
         let (window_alpha, panel_alpha) = (1.0_f32, 1.0_f32);
@@ -723,8 +728,9 @@ mod tests {
         );
         assert_eq!(
             Look::from_settings_and_wallpaper(&custom, Some(0x3B4AA6)).accent,
-            0x112233
+            0x3B4AA6
         );
+        assert_eq!(Look::from_settings(&custom).accent, 0x112233);
         assert_eq!(Look::from_settings(&wallpaper).accent, DEFAULT_ACCENT);
     }
 

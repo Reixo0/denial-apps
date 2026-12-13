@@ -166,7 +166,12 @@ impl Settings {
         if let Source::Color(path) = item.source {
             self.change(
                 item.title,
-                move |document| denial::put(document, path, json!(argb as i64)),
+                move |document| {
+                    denial::put(document, path, json!(argb as i64));
+                    if path == "appearance.customAccentColor" {
+                        denial::put(document, "appearance.accentSource", json!("custom"));
+                    }
+                },
                 cx,
             );
         }

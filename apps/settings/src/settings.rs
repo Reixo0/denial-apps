@@ -29,6 +29,7 @@ mod privacy;
 mod slider;
 mod system;
 mod texts;
+mod theme_colors;
 mod vpn;
 mod wallpapers;
 
@@ -86,6 +87,8 @@ enum Screen {
     },
     /// The wallpapers to pick from.
     Wallpapers,
+    /// Android 17 "Colors" picker + Evolver Monet customization.
+    Colors,
     /// The wallpapers to pick from for the monitor beside the phone.
     MonitorWallpapers,
     /// The files to pick a wallpaper from, for the phone or the monitor.
@@ -129,6 +132,7 @@ impl PartialEq for Screen {
             (Screen::Home, Screen::Home)
             | (Screen::SavedNetworks, Screen::SavedNetworks)
             | (Screen::Wallpapers, Screen::Wallpapers)
+            | (Screen::Colors, Screen::Colors)
             | (Screen::MonitorWallpapers, Screen::MonitorWallpapers)
             | (Screen::Fingers, Screen::Fingers)
             | (Screen::LogoFiles, Screen::LogoFiles)
@@ -163,6 +167,7 @@ impl Screen {
             Screen::Network { .. } => "network",
             Screen::Device { .. } => "device",
             Screen::Wallpapers => "wallpapers",
+            Screen::Colors => "colors",
             Screen::MonitorWallpapers => "monitor-wallpapers",
             Screen::WallpaperFiles { .. } => "wallpaper-files",
             Screen::LogoFiles => "logo-files",
@@ -677,6 +682,7 @@ pub struct Settings {
     storage: Storage,
     installed: Installed,
     wallpapers: Wallpapers,
+    theme_colors: theme_colors::ThemeColors,
     bluetooth: Bluetooth,
     hotspot: hotspot::State,
     vpn: vpn::State,
@@ -914,6 +920,7 @@ impl Settings {
                 lock: wallpaper::own_lock(),
                 ..Wallpapers::default()
             },
+            theme_colors: theme_colors::ThemeColors::default(),
             _display: cx.spawn(async move |this, cx| Self::follow_display(this, cx).await),
             reading_panel: None,
             reading_volume: None,
@@ -1173,6 +1180,7 @@ impl Settings {
             self.read_densities(cx);
         }
         match self.screen {
+            Screen::Colors => self.read_theme_colors(),
             Screen::Wallpapers => {
                 let target = match self.wallpapers.target {
                     wallpaper::Target::Lock => wallpaper::Target::Lock,
@@ -1310,7 +1318,9 @@ impl Settings {
             } => Screen::SavedNetworks,
             Screen::Network { .. } | Screen::SavedNetworks => wifi,
             Screen::Device { .. } => catalog::page("bluetooth").map_or(Screen::Home, Screen::Page),
-            Screen::Wallpapers => catalog::page("style").map_or(Screen::Home, Screen::Page),
+            Screen::Wallpapers | Screen::Colors => {
+                catalog::page("style").map_or(Screen::Home, Screen::Page)
+            }
             Screen::MonitorWallpapers => {
                 catalog::page("monitor").map_or(Screen::Home, Screen::Page)
             }
@@ -1534,6 +1544,7 @@ impl Settings {
             Screen::Wallpapers | Screen::MonitorWallpapers => {
                 self.wallpapers_screen(width, layer, cx)
             }
+            Screen::Colors => self.colors_screen(layer, cx),
             Screen::WallpaperFiles { .. } | Screen::LogoFiles | Screen::QsHeaderFiles => {
                 self.files_screen(width, layer, cx)
             }
@@ -1694,6 +1705,7 @@ impl Settings {
                 .map(|device| device.name.clone().into())
                 .unwrap_or_default(),
             Screen::Wallpapers => "Wallpaper".into(),
+            Screen::Colors => "Colors".into(),
             Screen::MonitorWallpapers => "Monitor wallpaper".into(),
             Screen::WallpaperFiles { .. } | Screen::LogoFiles | Screen::QsHeaderFiles => {
                 "Pick a file".into()
