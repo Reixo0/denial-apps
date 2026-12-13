@@ -227,6 +227,14 @@ pub static FINGERPRINT_UNLOCK: Item = item(
 .icon(Icon::Fingerprint)
 .denial("lockScreen.fingerprintUnlock");
 
+pub static FINGERPRINT_SCREEN_OFF: Item = item(
+    "fingerprint.screenoff",
+    "Screen-off fingerprint unlock",
+    Kind::Toggle(true),
+)
+.detail("Unlock using fingerprint when the screen is off")
+.denial("lockScreen.screenOffFingerprintUnlock");
+
 /// The accent colours to pick besides the wallpaper's, as Denial keeps
 /// them: ARGB.
 pub const ACCENTS: [(&str, u32); 6] = [
@@ -689,18 +697,38 @@ pub static GROUPS: &[Group] = &[
                 id: "themes",
                 title: "Themes",
                 icon: Icon::Palette,
-                summary: "Visual effects, screen off animation",
+                summary: "Visual effects, UDFPS, screen off animation",
                 content: Content::Settings(&[section(
                     "Visual effects",
-                    &[item(
-                        "themes.screenoff",
-                        "Screen off animation",
-                        Kind::Choice(&["Default", "CRT", "Scale"], 0),
-                    )
-                    .from(Source::Words(
-                        "animations.screenOffAnimation",
-                        &["default", "crt", "scale"],
-                    ))],
+                    &[
+                        item(
+                            "themes.screenoff",
+                            "Screen off animation",
+                            Kind::Choice(&["Default", "CRT", "Scale"], 0),
+                        )
+                        .from(Source::Words(
+                            "animations.screenOffAnimation",
+                            &["default", "crt", "scale"],
+                        )),
+                        item(
+                            "themes.udfpsicon",
+                            "UDFPS icon",
+                            Kind::Choice(&["Android 16", "Outline", "Minimal", "Ring"], 0),
+                        )
+                        .from(Source::Words(
+                            "lockScreen.udfpsIcon",
+                            &["default", "outline", "minimal", "ring"],
+                        )),
+                        item(
+                            "themes.udfpsanim",
+                            "UDFPS animation",
+                            Kind::Choice(&["None", "Pulse", "Ripple", "Orbit", "Glow"], 1),
+                        )
+                        .from(Source::Words(
+                            "lockScreen.udfpsAnimation",
+                            &["none", "pulse", "ripple", "orbit", "glow"],
+                        )),
+                    ],
                 )]),
             },
             Page {
@@ -805,13 +833,13 @@ pub static GROUPS: &[Group] = &[
                     &[
                         item("lockscreen.ripple", "Ripple animation", Kind::Toggle(true))
                             .detail("Show ripple animation when unlocked with fingerprint")
-                            .fixed(),
+                            .denial("lockScreen.fingerprintRipple"),
                         item("lockscreen.fpsuccess", "Authentication success vibration", Kind::Toggle(true))
                             .detail("Vibrate when fingerprint authentication is successful")
-                            .fixed(),
+                            .denial("lockScreen.fingerprintSuccessVibrate"),
                         item("lockscreen.fperror", "Authentication error vibration", Kind::Toggle(true))
                             .detail("Vibrate when fingerprint authentication fails")
-                            .fixed(),
+                            .denial("lockScreen.fingerprintErrorVibrate"),
                     ],
                 ),
                 section(

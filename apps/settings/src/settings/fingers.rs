@@ -18,7 +18,7 @@ use gpui::{
 
 use super::parts::{Fill, ROW_PAD};
 use super::{Adding, Dialog, Layer, Settings};
-use crate::catalog::FINGERPRINT_UNLOCK;
+use crate::catalog::{FINGERPRINT_SCREEN_OFF, FINGERPRINT_UNLOCK};
 use crate::fingerprint::{self, Event, Progress, SLOTS, Session};
 
 impl Settings {
@@ -27,7 +27,9 @@ impl Settings {
             return vec![self.adding_island(adding, layer, cx)];
         }
         let mut parts = vec![
-            island(&self.look).child(self.setting(&FINGERPRINT_UNLOCK, true, true, layer, cx)),
+            island(&self.look)
+                .child(self.setting(&FINGERPRINT_UNLOCK, true, false, layer, cx))
+                .child(self.setting(&FINGERPRINT_SCREEN_OFF, false, true, layer, cx)),
             self.chip_row("Fingerprints"),
         ];
         let Some(enrolled) = &self.fingers.enrolled else {
