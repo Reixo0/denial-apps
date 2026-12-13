@@ -607,6 +607,30 @@ pub static GROUPS: &[Group] = &[
                             item("security.pin", "Change PIN", Kind::Opens)
                                 .from(Source::Own)
                                 .only("security.lock", &[0]),
+                            item(
+                                "security.pin.autoconfirm",
+                                "Auto-confirm unlock",
+                                Kind::Toggle(false),
+                            )
+                            .detail("Unlock automatically if you input a correct PIN. This is slightly less secure than tapping Enter to confirm.")
+                            .denial("lockScreen.autoPinConfirm")
+                            .only("security.lock", &[0]),
+                            item(
+                                "security.pin.privacy",
+                                "Enhanced PIN privacy",
+                                Kind::Toggle(false),
+                            )
+                            .detail("Disable animations while entering PIN")
+                            .denial("lockScreen.enhancedPinPrivacy")
+                            .only("security.lock", &[0]),
+                            item(
+                                "security.pin.scramble",
+                                "Scramble PIN layout",
+                                Kind::Toggle(false),
+                            )
+                            .detail("Randomize keypad numbers each time")
+                            .denial("lockScreen.scramblePinLayout")
+                            .only("security.lock", &[0]),
                             item("security.fingerprint", "Fingerprint", Kind::Opens)
                                 .icon(Icon::Fingerprint)
                                 .from(Source::Own),
