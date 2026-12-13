@@ -660,7 +660,26 @@ pub static GROUPS: &[Group] = &[
     // ranges and defaults (Evolution-X/packages_apps_Settings).
     Group {
         title: "Evolver",
-        pages: &[Page {
+        pages: &[
+            Page {
+                id: "themes",
+                title: "Themes",
+                icon: Icon::Palette,
+                summary: "Visual effects, screen off animation",
+                content: Content::Settings(&[section(
+                    "Visual effects",
+                    &[item(
+                        "themes.screenoff",
+                        "Screen off animation",
+                        Kind::Choice(&["Default", "CRT", "Scale"], 0),
+                    )
+                    .from(Source::Words(
+                        "animations.screenOffAnimation",
+                        &["default", "crt", "scale"],
+                    ))],
+                )]),
+            },
+            Page {
             id: "lockscreen",
             title: "Lock screen",
             icon: Icon::Lock,
