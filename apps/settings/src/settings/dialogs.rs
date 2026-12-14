@@ -226,9 +226,9 @@ impl Settings {
             Dialog::LockPin { error, fingers } => {
                 let ready = !self.password.read(cx).text().is_empty() && self.new_pin_typed(cx);
                 let said = error.unwrap_or(if *fingers {
-                    "Fingerprints need a PIN. Your account password, then 6 digits twice"
+                    "Fingerprints need a PIN. Your account password, then 4 to 16 digits twice"
                 } else {
-                    "Your account password, then 6 digits twice"
+                    "Your account password, then 4 to 16 digits twice"
                 });
                 self.form(island)
                     .child(self.dialog_title("Set a PIN"))
@@ -241,7 +241,7 @@ impl Settings {
             Dialog::ChangePin { error } => {
                 let ready =
                     lock::may_be_pin(self.current_pin.read(cx).text()) && self.new_pin_typed(cx);
-                let said = error.unwrap_or("The PIN set now, then 6 new digits twice");
+                let said = error.unwrap_or("The PIN set now, then 4 to 16 new digits twice");
                 self.form(island)
                     .child(self.dialog_title("Change the PIN"))
                     .child(self.said(said, error.is_some()))
@@ -687,7 +687,7 @@ impl Settings {
         window.focus(&self.hidden_name.focus_handle(cx), cx);
     }
 
-    /// Both new PIN fields hold 6 digits.
+    /// Both new PIN fields hold 4 to 16 digits.
     fn new_pin_typed(&self, cx: &Context<Self>) -> bool {
         lock::valid_pin(self.new_pin.read(cx).text())
             && lock::valid_pin(self.pin_again.read(cx).text())

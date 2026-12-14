@@ -12,18 +12,18 @@
 use std::io::{BufRead, BufReader, Write};
 use std::process::{Command, Stdio};
 
-/// Digits a new lock PIN has; deniald holds the same. A PIN set before with
-/// 4 to 12 still opens the lock and proves itself here until it is changed.
-pub const PIN_DIGITS: usize = 6;
+/// Digits a lock PIN may have, as on Android (4 to 16); deniald holds the
+/// same bounds.
+pub const PIN_DIGITS: std::ops::RangeInclusive<usize> = 4..=16;
 
 /// A PIN to set.
 pub fn valid_pin(pin: &str) -> bool {
-    pin.len() == PIN_DIGITS && pin.bytes().all(|b| b.is_ascii_digit())
+    PIN_DIGITS.contains(&pin.len()) && pin.bytes().all(|b| b.is_ascii_digit())
 }
 
 /// A PIN as one already set may be.
 pub fn may_be_pin(pin: &str) -> bool {
-    (4..=12).contains(&pin.len()) && pin.bytes().all(|b| b.is_ascii_digit())
+    valid_pin(pin)
 }
 
 /// What the helper made of a change.
@@ -118,10 +118,12 @@ mod tests {
     use super::*;
 
     #[test]
-    fn new_pins_are_six_digits() {
+    fn pins_have_android_lengths() {
         assert!(valid_pin("482916"));
-        assert!(!valid_pin("1234"));
-        assert!(!valid_pin("1234567"));
+        assert!(valid_pin("1234"));
+        assert!(valid_pin("1234567890123456"));
+        assert!(!valid_pin("123"));
+        assert!(!valid_pin("12345678901234567"));
         assert!(!valid_pin("48a916"));
         assert!(may_be_pin("1234"));
         assert!(may_be_pin("123456789012"));

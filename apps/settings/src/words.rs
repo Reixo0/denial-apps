@@ -188,11 +188,11 @@ pub static CHINESE: &[(&str, &str)] = &[
         "锁屏将要求输入密码",
     ),
     ("Wrong password", "密码错误"),
-    ("Use 4 to 12 digits", "请使用 4 到 12 位数字"),
+    ("Use 4 to 16 digits", "请使用 4 到 16 位数字"),
     ("Could not change the screen lock", "无法更改屏幕锁定"),
     (
-        "Your account password, then 4 to 12 digits",
-        "先输入账户密码，再输入 4 到 12 位数字",
+        "Your account password, then 4 to 16 digits twice",
+        "先输入账户密码，再输入两次 4 到 16 位数字",
     ),
     ("Set a PIN", "设置 PIN 码"),
     (
