@@ -392,6 +392,19 @@ pub static GROUPS: &[Group] = &[
                                 .from(Source::SameAsVolume),
                             item("sound.alarm", "Alarms", Kind::Slider(0.8))
                                 .from(Source::SameAsVolume),
+                            item(
+                                "sound.alarmOutput",
+                                "Alarm output",
+                                Kind::Choice(
+                                    &["Speaker and headphones", "Speaker only", "Current output"],
+                                    0,
+                                ),
+                            )
+                            .detail("Where alarms play when headphones are connected")
+                            .from(Source::Words(
+                                "sound.alarmOutput",
+                                &["both", "speaker", "output"],
+                            )),
                             item("sound.appvolume", "Per-app volume", Kind::Toggle(true))
                                 .detail("Show per-app volume control in the volume dialog when apps play audio")
                                 .denial("sound.appVolume"),

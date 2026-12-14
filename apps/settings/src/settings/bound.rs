@@ -262,6 +262,11 @@ impl Settings {
                     move |document| denial::put(document, path, json!(word)),
                     cx,
                 );
+                if path == "sound.alarmOutput" {
+                    let _ = std::process::Command::new("pw-metadata")
+                        .args(["-n", "nx809j-audio", "0", "alarm.output", word])
+                        .spawn();
+                }
             }
             Source::Numbers(path, numbers) => {
                 let number = numbers[option];
@@ -627,7 +632,7 @@ impl Settings {
         let wrong = match outcome {
             Outcome::WrongPassword => "Wrong password",
             Outcome::WrongPin => "Wrong PIN",
-            Outcome::InvalidPin => "Use 6 digits",
+            Outcome::InvalidPin => "Use 4 to 16 digits",
             Outcome::Failed => {
                 self.dismiss(window, cx);
                 self.note("Could not change the screen lock", cx);
