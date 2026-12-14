@@ -1,5 +1,5 @@
 //! The Sensors window: one island per sensor steinerd offers, drawn to
-//! Denial's mobile materials (Islands, denial/docs/MOBILE_APP_MATERIALS.md).
+//! Larks's mobile materials (Islands, larks/docs/MOBILE_APP_MATERIALS.md).
 //! Orientation shows the phone turned as it is held; the compass, a dial
 //! turned to north; the accelerometer, a bubble level; the gyroscope, how
 //! fast the phone turns about each axis; ambient light, the lux on a meter
@@ -10,10 +10,10 @@ use std::collections::VecDeque;
 use std::time::{Duration, Instant};
 
 use async_channel::Sender;
-use denial_look::mobile::{GROUP_HEIGHT, content_bottom, content_top, dp as dp_lp};
-use denial_look::words::fill;
-use denial_look::{INSET, Look, SettingsWatch, Tween, decelerate, ease_out_cubic, motion, stagger};
-use denial_look_gpui::{backing, control_fill, dp, glass_group, island, say, solid};
+use larks_look::mobile::{GROUP_HEIGHT, content_bottom, content_top, dp as dp_lp};
+use larks_look::words::fill;
+use larks_look::{INSET, Look, SettingsWatch, Tween, decelerate, ease_out_cubic, motion, stagger};
+use larks_look_gpui::{backing, control_fill, dp, glass_group, island, say, solid};
 use gpui::{
     App, AsyncApp, Context, Div, FocusHandle, Focusable, Font, FontWeight, SharedString,
     Subscription, Task, WeakEntity, Window, actions, canvas, div, prelude::*, px, relative,
@@ -58,7 +58,7 @@ impl Glide {
     }
 
     fn at(&self, now: Instant) -> f32 {
-        denial_look::lerp(self.from, self.to, decelerate(self.motion.progress(now)))
+        larks_look::lerp(self.from, self.to, decelerate(self.motion.progress(now)))
     }
 
     fn set(&mut self, to: f32, millis: u64, look: &Look, now: Instant) {
@@ -158,15 +158,15 @@ impl Sensors {
         }
     }
 
-    /// Takes Denial's look afresh whenever its settings change.
+    /// Takes Larks's look afresh whenever its settings change.
     async fn follow_settings(this: WeakEntity<Self>, cx: &mut AsyncApp) {
         let mut watch = match SettingsWatch::new() {
             Ok(watch) => watch,
-            Err(error) => return eprintln!("sensors: following Denial's settings: {error}"),
+            Err(error) => return eprintln!("sensors: following Larks's settings: {error}"),
         };
         loop {
             if let Err(error) = watch.changed().await {
-                return eprintln!("sensors: following Denial's settings: {error}");
+                return eprintln!("sensors: following Larks's settings: {error}");
             }
             let look = cx.background_spawn(async { Look::load() }).await;
             let taken = this.update(cx, |view, cx| {
@@ -241,7 +241,7 @@ impl Sensors {
         cx.notify();
     }
 
-    /// Denial's Back gesture and Escape: Sensors has one screen, so the
+    /// Larks's Back gesture and Escape: Sensors has one screen, so the
     /// window closes.
     fn back(&mut self, _: &Back, window: &mut Window, _: &mut Context<Self>) {
         window.remove_window();
@@ -698,7 +698,7 @@ impl Render for Sensors {
             .font(self.font.clone())
             .text_color(solid(self.look.palette.foreground))
             // Above the top group the gutter stays on the backing, which
-            // Denial paints the status strip with.
+            // Larks paints the status strip with.
             .child(
                 div()
                     .absolute()
@@ -714,7 +714,7 @@ impl Render for Sensors {
 
 /// Where the screen's top faces, in degrees clockwise from magnetic north.
 /// steinerd's heading follows the phone's top edge while it lies nearer
-/// flat, and Denial turns the screen with the phone, so the edge on top of
+/// flat, and Larks turns the screen with the phone, so the edge on top of
 /// the screen is the one to follow then; standing up, the back faces the
 /// same way whichever edge is up.
 fn facing(state: &State) -> Option<f64> {

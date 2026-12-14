@@ -1,17 +1,17 @@
 //! Android's screens: the page with the switch, how Android runs, and its
 //! apps; and one app, which opens, stops, clears and uninstalls there.
-//! Everything goes through droidloomd (`crate::droidloom`), whose calls
+//! Everything goes through larksdroidd (`crate::larksdroid`), whose calls
 //! block, so they run in the background. While a screen shows, or the home
 //! screen with Android's line, the page reads how Android runs every two
-//! seconds, and Droidloom's unit with it; when the unit failed, its last
+//! seconds, and LarksDroid's unit with it; when the unit failed, its last
 //! words in the journal say why.
 
 use std::collections::HashMap;
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use denial_look::words::{fill, tr};
-use denial_look_gpui::{Icon, dp, island, solid};
+use larks_look::words::{fill, tr};
+use larks_look_gpui::{Icon, dp, island, solid};
 use gpui::{
     Context, Div, FontWeight, ObjectFit, SharedString, Stateful, StyledImage, Task, div, img,
     prelude::*,
@@ -23,7 +23,7 @@ use super::system::APP_ICON;
 use super::{Dialog, Layer, Screen, Settings};
 use crate::apps::{self, App};
 use crate::catalog::Section;
-use crate::droidloom::{self, Action, Cell, Density, Details, GamesDriver, Stats, Unit, UnitState};
+use crate::larksdroid::{self, Action, Cell, Density, Details, GamesDriver, Stats, Unit, UnitState};
 use crate::{about, clock};
 
 /// How often the page reads how Android runs.
@@ -33,9 +33,9 @@ const READ_EVERY: Duration = Duration::from_secs(2);
 pub(super) const SIZES: [&str; 4] = ["Small", "Default", "Large", "Larger"];
 pub(super) const SIZE_SCALES: [f32; 4] = [0.85, 1.0, 1.15, 1.3];
 
-/// Android's density for the default size, per unit of the scale Denial
+/// Android's density for the default size, per unit of the scale Larks
 /// gives windows: 460 dpi at scale 2, which matches a stock Android phone
-/// side by side. Android's own 160 drew its apps smaller than Denial's.
+/// side by side. Android's own 160 drew its apps smaller than Larks's.
 pub(super) const DEFAULT_DPI: f32 = 230.0;
 
 /// The OpenGL drivers games can start with, in the order `DRIVERS` names
@@ -56,7 +56,7 @@ pub(super) struct Android {
     stats: Option<Stats>,
     /// Why it ended, while it does not run.
     ended: Option<String>,
-    /// Droidloom's unit; None while the service manager does not answer.
+    /// LarksDroid's unit; None while the service manager does not answer.
     unit: Option<UnitState>,
     /// Why the unit failed, for the failure it describes.
     failure: Option<(UnitState, Option<String>)>,
@@ -100,16 +100,16 @@ impl Settings {
     /// Reads Android's apps when its page opens, an app's details when its
     /// screen does, and how Android runs while either shows.
     pub(super) fn follow_android(&mut self, cx: &mut Context<Self>) {
-        if !self.screen.follows_android() || !droidloom::installed() {
+        if !self.screen.follows_android() || !larksdroid::installed() {
             self.android.reading = None;
             self.android.read = false;
             return;
         }
         if self.screen.follows_android() {
-            self.installed.droidloom = droidloom::starts();
+            self.installed.larksdroid = larksdroid::starts();
         }
         if self.screen.is_page("android") {
-            self.android.release = droidloom::release();
+            self.android.release = larksdroid::release();
             self.android.density = None;
             self.android.games = None;
             self.read_android_apps(cx);
@@ -122,8 +122,8 @@ impl Settings {
         }
         self.android.reading = Some(cx.spawn(async move |this, cx| {
             loop {
-                let unit = cx.background_spawn(droidloom::unit()).await.ok();
-                let cell = cx.background_spawn(async { droidloom::cell() }).await;
+                let unit = cx.background_spawn(larksdroid::unit()).await.ok();
+                let cell = cx.background_spawn(async { larksdroid::cell() }).await;
                 if this
                     .update(cx, |view, cx| view.take_reading(unit, cell, cx))
                     .is_err()
@@ -153,7 +153,7 @@ impl Settings {
             android.failure = Some((state, None));
             cx.spawn(async move |this, cx| {
                 let why = cx
-                    .background_spawn(async move { droidloom::failure(state) })
+                    .background_spawn(async move { larksdroid::failure(state) })
                     .await;
                 let _ = this.update(cx, |view, cx| {
                     if let Some((known, said)) = &mut view.android.failure
@@ -203,7 +203,7 @@ impl Settings {
         self.android.reading_games = true;
         cx.spawn(async move |this, cx| {
             let driver = cx
-                .background_spawn(async { droidloom::games_driver() })
+                .background_spawn(async { larksdroid::games_driver() })
                 .await;
             let _ = this.update(cx, |view, cx| {
                 view.android.reading_games = false;
@@ -223,7 +223,7 @@ impl Settings {
         cx.notify();
         cx.spawn(async move |this, cx| {
             let set = cx
-                .background_spawn(async move { droidloom::set_games_driver(driver) })
+                .background_spawn(async move { larksdroid::set_games_driver(driver) })
                 .await;
             let _ = this.update(cx, |view, cx| {
                 if let Err(why) = set {
@@ -239,7 +239,7 @@ impl Settings {
     fn read_density(&mut self, cx: &mut Context<Self>) {
         self.android.reading_density = true;
         cx.spawn(async move |this, cx| {
-            let density = cx.background_spawn(async { droidloom::density() }).await;
+            let density = cx.background_spawn(async { larksdroid::density() }).await;
             let _ = this.update(cx, |view, cx| {
                 view.android.reading_density = false;
                 view.android.density = density.ok();
@@ -264,8 +264,8 @@ impl Settings {
         cx.spawn(async move |this, cx| {
             let set = cx
                 .background_spawn(async move {
-                    droidloom::set_density(dpi)?;
-                    droidloom::set_densities(None, Some(per_scale))
+                    larksdroid::set_density(dpi)?;
+                    larksdroid::set_densities(None, Some(per_scale))
                         .map_err(|error| error.to_string())
                 })
                 .await;
@@ -300,7 +300,7 @@ impl Settings {
         cx.spawn(async move |this, cx| {
             let asked = package.clone();
             let details = cx
-                .background_spawn(async move { droidloom::details(&asked) })
+                .background_spawn(async move { larksdroid::details(&asked) })
                 .await;
             let _ = this.update(cx, |view, cx| {
                 view.android.details.insert(package, details);
@@ -310,7 +310,7 @@ impl Settings {
         .detach();
     }
 
-    /// Droidloom failed to start or stopped on an error.
+    /// LarksDroid failed to start or stopped on an error.
     fn android_failed(&self) -> bool {
         let android = &self.android;
         !android.restarting
@@ -344,7 +344,7 @@ impl Settings {
             Some(_) => "Starting…",
             None if unit == Some(Unit::Starting) => "Starting…",
             None if unit == Some(Unit::Stopping) => "Stopping…",
-            None if self.installed.droidloom => "Stopped",
+            None if self.installed.larksdroid => "Stopped",
             None => "Off",
         }
     }
@@ -356,12 +356,12 @@ impl Settings {
         layer: Layer,
         cx: &mut Context<Self>,
     ) -> Vec<Div> {
-        if !droidloom::installed() {
+        if !larksdroid::installed() {
             return vec![island(&self.look).child(self.row(
                 "android-missing",
                 Some(Icon::Android),
-                "Droidloom is not installed",
-                Some("Android apps run through Droidloom; install it to run them".into()),
+                "LarksDroid is not installed",
+                Some("Android apps run through LarksDroid; install it to run them".into()),
                 (true, true),
             ))];
         }
@@ -372,7 +372,7 @@ impl Settings {
         let android = &self.android;
         let live = layer.live();
         let running = android.stats.is_some();
-        if running || self.installed.droidloom {
+        if running || self.installed.larksdroid {
             let version = android
                 .stats
                 .as_ref()
@@ -450,7 +450,7 @@ impl Settings {
             );
         }
         {
-            // Faint until Droidloom tells the driver.
+            // Faint until LarksDroid tells the driver.
             let games = android.games;
             let picked = games
                 .and_then(|games| GAMES_DRIVERS.iter().position(|driver| *driver == games))
@@ -520,7 +520,7 @@ impl Settings {
                 rows.push(("Device name", name.clone()));
             }
             if let Some(release) = &android.release {
-                rows.push(("Droidloom", release.clone()));
+                rows.push(("LarksDroid", release.clone()));
             }
             if !rows.is_empty() {
                 parts.push(self.chip_row("Shown to apps"));
@@ -562,11 +562,11 @@ impl Settings {
     /// Android's line under its title on the home screen.
     pub(super) fn android_summary(&self) -> SharedString {
         let summary = match (
-            droidloom::installed(),
-            self.installed.droidloom,
+            larksdroid::installed(),
+            self.installed.larksdroid,
             self.android_failed(),
         ) {
-            (false, _, _) => "Droidloom is not installed",
+            (false, _, _) => "LarksDroid is not installed",
             (true, false, _) => "Off",
             (true, true, false) => "On",
             (true, true, true) => "On – failed",
@@ -788,7 +788,7 @@ impl Settings {
         cx.notify();
         cx.spawn(async move |this, cx| {
             let opened = cx
-                .background_spawn(async move { droidloom::open(&android) })
+                .background_spawn(async move { larksdroid::open(&android) })
                 .await;
             let _ = this.update(cx, |view, cx| {
                 view.android.busy = None;
@@ -821,7 +821,7 @@ impl Settings {
         cx.spawn(async move |this, cx| {
             let asked = package.clone();
             let done = cx
-                .background_spawn(async move { droidloom::act(&asked, action) })
+                .background_spawn(async move { larksdroid::act(&asked, action) })
                 .await;
             let _ = this.update(cx, |view, cx| {
                 view.android.busy = None;
@@ -900,7 +900,7 @@ impl Settings {
         self.android.restarting = true;
         cx.notify();
         cx.spawn(async move |this, cx| {
-            let restarted = droidloom::restart().await;
+            let restarted = larksdroid::restart().await;
             let _ = this.update(cx, |view, cx| {
                 if let Err(why) = restarted {
                     view.android.restarting = false;

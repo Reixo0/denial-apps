@@ -7,9 +7,9 @@ use std::collections::{HashMap, HashSet};
 use std::rc::Rc;
 use std::time::{Duration, Instant};
 
-use denial_look::mobile::TOUCH;
-use denial_look::{Tween, decelerate, lerp, lerp_rgb, motion, stagger};
-use denial_look_gpui::{Icon, control_fill, dp, island, solid};
+use larks_look::mobile::TOUCH;
+use larks_look::{Tween, decelerate, lerp, lerp_rgb, motion, stagger};
+use larks_look_gpui::{Icon, control_fill, dp, island, solid};
 use gpui::{
     Context, DispatchPhase, Div, ElementId, HitboxBehavior, Hsla, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, Pixels, Stateful, TouchDragEvent, TouchPhase, Transformation,

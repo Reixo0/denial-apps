@@ -4,14 +4,14 @@
 //! first. While one is added the screen holds only its progress, at the
 //! top, leaving the sensor near the bottom clear.
 //!
-//! Adding and removing go through Denial's fingerprint session, which the
+//! Adding and removing go through Larks's fingerprint session, which the
 //! PIN opened; once it ends, the next change asks for the PIN again.
 
-use denial_look::words::fill;
-use denial_look_gpui::say;
+use larks_look::words::fill;
+use larks_look_gpui::say;
 use std::rc::Rc;
 
-use denial_look_gpui::{Icon, dp, island, solid};
+use larks_look_gpui::{Icon, dp, island, solid};
 use gpui::{
     AppContext, Context, Div, Focusable, FontWeight, SharedString, Window, div, prelude::*, px,
 };
@@ -124,7 +124,7 @@ impl Settings {
             .mt(dp(8.))
             .h(dp(6.))
             .rounded_full()
-            .bg(denial_look_gpui::control_fill(&self.look))
+            .bg(larks_look_gpui::control_fill(&self.look))
             .child(
                 div()
                     .h_full()

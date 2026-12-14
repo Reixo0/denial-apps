@@ -1,6 +1,6 @@
 //! Text field that wraps its text and grows to a number of lines, then
 //! scrolls inside itself. It registers an IME input handler while focused,
-//! which enables Wayland text-input-v3 and so Denial's on-screen keyboard.
+//! which enables Wayland text-input-v3 and so Larks's on-screen keyboard.
 //!
 //! Adapted from zed's crates/gpui/examples/input.rs (Apache-2.0). An app binds
 //! its keys once, with `bind_keys`.
@@ -8,7 +8,7 @@
 use std::ops::Range;
 use std::time::{Duration, Instant};
 
-use denial_look::Look;
+use larks_look::Look;
 use gpui::{
     App, AvailableSpace, Bounds, ClipboardItem, Context, CursorStyle, ElementId,
     ElementInputHandler, EntityInputHandler, EventEmitter, FocusHandle, Focusable, GlobalElementId,

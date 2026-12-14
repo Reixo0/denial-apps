@@ -1,5 +1,5 @@
 //! The Camera window. A camera is judged on its picture, so it keeps to
-//! Denial's mobile materials (denial/docs/MOBILE_APP_MATERIALS.md) as an
+//! Larks's mobile materials (larks/docs/MOBILE_APP_MATERIALS.md) as an
 //! opaque window: always the dark palette on black, raised islands for the
 //! controls, glass only over its own picture. The preview is centred, the
 //! top pill holds the timer and the grid, the lenses sit on the preview, and
@@ -8,15 +8,15 @@
 
 mod gallery;
 
-use denial_look::words::{fill, tr};
+use larks_look::words::{fill, tr};
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 
-use denial_look::mobile::GESTURE_INSET;
-use denial_look::{Appearance, INSET, Look, SettingsWatch, Tween, decelerate, floating, motion, palette};
-use denial_look_gpui::{Icon, chip, color, dp, icon, island, solid};
+use larks_look::mobile::GESTURE_INSET;
+use larks_look::{Appearance, INSET, Look, SettingsWatch, Tween, decelerate, floating, motion, palette};
+use larks_look_gpui::{Icon, chip, color, dp, icon, island, solid};
 use gpui::{
     App, AsyncApp, AsyncWindowContext, ClickEvent, Context, FocusHandle, Focusable, Font, FontWeight, ObjectFit,
     RenderImage, SharedString, Stateful, Subscription, Task, Transformation, WeakEntity, Window, actions, div, img,
@@ -100,7 +100,7 @@ pub struct Camera {
     screen: Screen,
     /// The screen fading in.
     entered: Option<Tween>,
-    /// The window can be seen; Denial suspends it otherwise.
+    /// The window can be seen; Larks suspends it otherwise.
     shown: bool,
     /// What the camera was last told: closed (true) or open.
     closed: bool,
@@ -160,7 +160,7 @@ impl Focusable for Camera {
     }
 }
 
-/// Denial's look as the camera wears it: dark and opaque whatever the
+/// Larks's look as the camera wears it: dark and opaque whatever the
 /// appearance, so nothing but the picture colours what is seen.
 fn camera_look() -> Look {
     let mut look = Look::load();
@@ -221,7 +221,7 @@ impl Camera {
             _events: cx.spawn_in(window, async move |this, cx| Self::follow(this, events, cx).await),
             _loaded: cx.spawn_in(window, async move |this, cx| Self::follow_library(this, loaded, cx).await),
             _settings: cx.spawn(async move |this, cx| Self::follow_settings(this, cx).await),
-            // Denial suspends a window no one can see; the camera closes
+            // Larks suspends a window no one can see; the camera closes
             // with it.
             _visibility: cx.observe_window_visibility(window, |this, visibility, _, _| {
                 this.shown = visibility.is_visible();
@@ -260,15 +260,15 @@ impl Camera {
         }
     }
 
-    /// Takes Denial's look afresh whenever its settings change.
+    /// Takes Larks's look afresh whenever its settings change.
     async fn follow_settings(this: WeakEntity<Self>, cx: &mut AsyncApp) {
         let mut watch = match SettingsWatch::new() {
             Ok(watch) => watch,
-            Err(error) => return eprintln!("camera: following Denial's settings: {error}"),
+            Err(error) => return eprintln!("camera: following Larks's settings: {error}"),
         };
         loop {
             if let Err(error) = watch.changed().await {
-                return eprintln!("camera: following Denial's settings: {error}");
+                return eprintln!("camera: following Larks's settings: {error}");
             }
             let look = cx.background_spawn(async { camera_look() }).await;
             let taken = this.update(cx, |view, cx| {

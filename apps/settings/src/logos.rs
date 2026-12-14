@@ -1,13 +1,13 @@
 //! Generated from EvolutionX SystemUI's ic_*.xml status bar logos (LogoImage
 //! styles 0-33): each logo's name, size in dp and path data, in a 24 x 24
 //! viewport, filled in one colour. [Assets] serves them to GPUI as
-//! `logos/<name>.svg`, beside Denial's icons.
+//! `logos/<name>.svg`, beside Larks's icons.
 
 use std::borrow::Cow;
 
 use gpui::{AssetSource, Result, SharedString};
 
-/// Denial's icons, and the logos under `logos/`.
+/// Larks's icons, and the logos under `logos/`.
 pub struct Assets;
 
 impl AssetSource for Assets {
@@ -16,7 +16,7 @@ impl AssetSource for Assets {
             .strip_prefix("logos/")
             .and_then(|file| file.strip_suffix(".svg"))
         else {
-            return denial_look_gpui::Assets.load(path);
+            return larks_look_gpui::Assets.load(path);
         };
         Ok(LOGOS.iter().find(|(each, ..)| *each == name).map(|(_, _, paths)| {
             let shapes: String = paths.iter().map(|d| format!(r#"<path d="{d}"/>"#)).collect();
@@ -30,7 +30,7 @@ impl AssetSource for Assets {
     }
 
     fn list(&self, path: &str) -> Result<Vec<SharedString>> {
-        let mut all = denial_look_gpui::Assets.list(path)?;
+        let mut all = larks_look_gpui::Assets.list(path)?;
         all.extend(
             LOGOS
                 .iter()

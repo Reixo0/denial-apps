@@ -16,7 +16,7 @@ use crate::instance::{InstanceProxy, Opener};
 use crate::sensors::{Back, Sensors};
 
 fn main() {
-    denial_look::words::register_chinese(words::CHINESE);
+    larks_look::words::register_chinese(words::CHINESE);
     let (opener, opens) = async_channel::unbounded();
     // The bus name is held for as long as this connection lives.
     let bus = match future::block_on(claim(opener)) {
@@ -28,9 +28,9 @@ fn main() {
         }
     };
     application()
-        .with_assets(denial_look_gpui::Assets)
+        .with_assets(larks_look_gpui::Assets)
         .run(move |cx: &mut App| {
-            // Denial's Back gesture arrives as KEY_BACK, which GPUI names `back`.
+            // Larks's Back gesture arrives as KEY_BACK, which GPUI names `back`.
             cx.bind_keys([
                 KeyBinding::new("back", Back, None),
                 KeyBinding::new("escape", Back, None),
@@ -65,7 +65,7 @@ fn main() {
                     window
                         .update(cx, |view, window, cx| {
                             // Default text and rem spacing follow the dp layout too.
-                            window.set_rem_size(denial_look_gpui::dp(16.));
+                            window.set_rem_size(larks_look_gpui::dp(16.));
                             window.focus(&view.focus_handle(cx), cx);
                         })
                         .unwrap();

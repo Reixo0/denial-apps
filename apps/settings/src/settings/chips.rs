@@ -4,10 +4,10 @@
 //! applies one and closes the list. Its logo style picker
 //! (StatusBarLogoStylePreference) is the same list with each logo at 24 dp
 //! in the tile, tinted as the dialog's icons; the custom image has none.
-//! A picture picked for the custom image is copied to Denial's data folder,
+//! A picture picked for the custom image is copied to Larks's data folder,
 //! as EvolutionX copies it into Settings' own.
 
-use denial_look_gpui::{control_radius, dp, say, solid};
+use larks_look_gpui::{control_radius, dp, say, solid};
 use gpui::{
     AnyElement, Context, Div, Stateful, Window, div, linear_color_stop, linear_gradient,
     prelude::*, px,
@@ -161,7 +161,7 @@ impl Settings {
                         view.change(
                             "Select custom logo image",
                             move |document| {
-                                crate::denial::put(
+                                crate::larks::put(
                                     document,
                                     "statusBar.logoImage",
                                     serde_json::json!(path),
@@ -189,7 +189,7 @@ impl Settings {
     ) {
         cx.spawn_in(window, async move |this, cx| {
             let copied = cx
-                .background_spawn(async move { copy_image(&file, "denial/qs-header") })
+                .background_spawn(async move { copy_image(&file, "larks/qs-header") })
                 .await;
             let _ = this.update_in(cx, |view, window, cx| {
                 match copied {
@@ -198,7 +198,7 @@ impl Settings {
                         view.change(
                             "Select custom QS header image",
                             move |document| {
-                                crate::denial::put(
+                                crate::larks::put(
                                     document,
                                     "quickSettings.headerImagePath",
                                     serde_json::json!(path),
@@ -232,7 +232,7 @@ impl Settings {
     }
 
     fn dark(&self) -> bool {
-        matches!(self.look.appearance, denial_look::Appearance::Dark)
+        matches!(self.look.appearance, larks_look::Appearance::Dark)
     }
 
     /// sb_date_bg`style`'s layers.
@@ -425,11 +425,11 @@ impl Settings {
     }
 }
 
-/// Copies `file` into `~/.local/share/denial/statusbar-logo/` (under
+/// Copies `file` into `~/.local/share/larks/statusbar-logo/` (under
 /// `$XDG_DATA_HOME` when set), keeping its name; the folder holds the
 /// latest picture only.
 fn copy_logo(file: &std::path::Path) -> Result<std::path::PathBuf, String> {
-    copy_image(file, "denial/statusbar-logo")
+    copy_image(file, "larks/statusbar-logo")
 }
 
 fn copy_image(file: &std::path::Path, subdir: &str) -> Result<std::path::PathBuf, String> {

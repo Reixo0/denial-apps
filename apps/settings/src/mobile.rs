@@ -1,5 +1,5 @@
-//! The mobile network through dmail, Phonewave's modem service (`org.dmail`
-//! on the system bus, phonewave/services/modem/dmail/DESIGN.md). Its modem
+//! The mobile network through dmail, LarksPhone's modem service (`org.dmail`
+//! on the system bus, larks-phone/services/modem/dmail/DESIGN.md). Its modem
 //! and data are read whole at start and again after every change it
 //! signals; what the user does goes to it through a `Link`.
 

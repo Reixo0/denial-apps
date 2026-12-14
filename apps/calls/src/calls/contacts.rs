@@ -2,14 +2,14 @@
 //! the letter inside it; the search bar at the top of Recents and Contacts;
 //! and the detail of a contact, or of a number no one has.
 
-use denial_look::words::{fill, tr};
+use larks_look::words::{fill, tr};
 use std::ops::Range;
 use std::time::Instant;
 
-use denial_contacts::{dialable, same_number};
-use denial_look::mobile::{AVATAR, GROUP_HEIGHT, TOUCH, content_top};
-use denial_look::{INSET, floating};
-use denial_look_gpui::{
+use larks_contacts::{dialable, same_number};
+use larks_look::mobile::{AVATAR, GROUP_HEIGHT, TOUCH, content_top};
+use larks_look::{INSET, floating};
+use larks_look_gpui::{
     Icon, chip, color, control_fill, control_radius, dp, glass_group, icon, island, shadow, solid,
 };
 use gpui::{

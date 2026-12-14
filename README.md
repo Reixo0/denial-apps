@@ -1,10 +1,10 @@
-# denial-apps
+# larks-apps
 
-Native apps for Denial devices, and the libraries they share. Written in Rust
+Native apps for Larks devices, and the libraries they share. Written in Rust
 with GPUI.
 
 Device services and per-device configuration are in
-[Phonewave](https://github.com/denialwm/phonewave).
+[LarksPhone](https://github.com/Reixo0/larks-phone).
 
 ## Layout
 
@@ -21,19 +21,19 @@ profile and the `[patch.crates-io]` entries GPUI needs (zed's `async-process`,
 
 | Name | Purpose |
 |---|---|
-| [`messages`](apps/messages) | SMS app, on Phonewave's dmail, and its notifier |
+| [`messages`](apps/messages) | SMS app, on LarksPhone's dmail, and its notifier |
 | [`calls`](apps/calls) | Phone and contacts app; calls are mocked until dmail's Voice1 works |
 | [`camera`](apps/camera) | Camera app: our own raw pipeline, burst photos, front and back cameras |
 | [`settings`](apps/settings) | Phone settings: pages in groups, search, Islands controls; the settings are made up for now |
-| [`sensors`](apps/sensors) | What the phone's sensors read, from Phonewave's steinerd: orientation, compass, level, gyroscope, ambient light, proximity |
+| [`sensors`](apps/sensors) | What the phone's sensors read, from LarksPhone's steinerd: orientation, compass, level, gyroscope, ambient light, proximity |
 
 ## Libraries
 
 | Name | Purpose |
 |---|---|
-| [`denial-contacts`](libraries/denial-contacts) | The contacts folder of vCard files, number matching as dmail does, inotify following |
-| [`denial-look`](libraries/denial-look) | Denial's application look: dark and light palettes, floors, radii, motion, mobile layout tokens, live settings |
-| [`denial-look-gpui`](libraries/denial-look-gpui) | The mobile materials as GPUI elements: island, glass group, chip, the text field, shared icons |
+| [`larks-contacts`](libraries/larks-contacts) | The contacts folder of vCard files, number matching as dmail does, inotify following |
+| [`larks-look`](libraries/larks-look) | Larks's application look: dark and light palettes, floors, radii, motion, mobile layout tokens, live settings |
+| [`larks-look-gpui`](libraries/larks-look-gpui) | The mobile materials as GPUI elements: island, glass group, chip, the text field, shared icons |
 
 ## Build
 
@@ -42,7 +42,7 @@ covers device builds. Output goes to `target/` here.
 
 ## Icons
 
-Each app's launcher icon, `apps/<name>/org.denialwm.<Name>.png`, comes from
+Each app's launcher icon, `apps/<name>/org.larks.<Name>.png`, comes from
 the [Yaru](https://github.com/ubuntu/yaru) icon theme (commit `7f18973e`),
 whose icons are under
 [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). They keep
@@ -62,7 +62,7 @@ names it.
 
 ## License
 
-denial-apps is source-available, not open source. It uses the
+larks-apps is source-available, not open source. It uses the
 [Sustainable Use License](LICENSE.md), the license n8n uses:
 
 - Anyone may use and change it, including inside a company.
@@ -71,6 +71,10 @@ denial-apps is source-available, not open source. It uses the
   paid apps and services, needs a separate license:
   doctor.logix@gmail.com.
 
-[Denial](https://github.com/denialwm/denial),
+[Larks](https://github.com/Reixo0/larks),
 [linux-perpetua](https://github.com/denialwm/linux-perpetua) and
-[Phonewave](https://github.com/denialwm/phonewave) are open source.
+[LarksPhone](https://github.com/Reixo0/larks-phone) are open source.
+
+## Origin
+
+Larks's apps started as a fork of [denial-apps](https://github.com/denialwm/denial-apps) by Doctor Logix; see LICENSE.

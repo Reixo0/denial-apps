@@ -1,9 +1,9 @@
 //! Pieces every screen is built from: the placing of islands, presses and
 //! buttons, icon tiles, rows, section chips and the top group's contents.
 
-use denial_look::mobile::TOUCH;
-use denial_look::{CONTROL_FILL, PRESSED_FILL, lerp_rgb, on, palette};
-use denial_look_gpui::{
+use larks_look::mobile::TOUCH;
+use larks_look::{CONTROL_FILL, PRESSED_FILL, lerp_rgb, on, palette};
+use larks_look_gpui::{
     Icon, chip, color, control_fill, control_radius, dp, icon, island, say, solid,
 };
 use gpui::{
@@ -12,7 +12,7 @@ use gpui::{
 };
 
 use super::{Back, Layer, Motion, Settings};
-use denial_look_gpui::input::TextInput;
+use larks_look_gpui::input::TextInput;
 
 /// Size of an icon in a button, in dp.
 pub(super) const ICON: f32 = 22.0;

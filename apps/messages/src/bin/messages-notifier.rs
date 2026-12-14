@@ -6,11 +6,11 @@
 //! or deleted anywhere takes its notification away. Started at login by
 //! messages-notifier.service.
 
-use denial_look::words::tr;
+use larks_look::words::tr;
 use std::collections::HashMap;
 use std::process::{Command, ExitCode};
 
-use denial_contacts::Contacts;
+use larks_contacts::Contacts;
 use futures_lite::{StreamExt, future};
 use messages::app::AppProxy;
 use messages::dmail::Messages1Proxy;
@@ -59,7 +59,7 @@ enum Event {
 }
 
 fn main() -> ExitCode {
-    denial_look::words::register_chinese(messages::words::CHINESE);
+    larks_look::words::register_chinese(messages::words::CHINESE);
     match future::block_on(run()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
@@ -146,9 +146,9 @@ async fn run() -> zbus::Result<()> {
                     eprintln!("messages-notifier: closing a notification: {error}");
                 }
             }
-            // Denial sends the token just before the action.
+            // Larks sends the token just before the action.
             Some(Event::Token(id, value)) => token = Some((id, value)),
-            // Denial closes the notification after an action.
+            // Larks closes the notification after an action.
             Some(Event::Invoked(id, action)) => {
                 let Some(peer) = posted.remove(&id) else {
                     continue;
@@ -193,7 +193,7 @@ async fn post(
         .as_ref()
         .and_then(|contacts| Some(contacts.all()[contacts.find(peer)?].name.as_str()));
     // The language too: the user may have changed it since.
-    denial_look::words::load();
+    larks_look::words::load();
     let hints = HashMap::from([
         ("desktop-entry", Value::from(messages::app::NAME)),
         ("category", Value::from("im.received")),

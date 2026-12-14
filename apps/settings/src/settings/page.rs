@@ -4,9 +4,9 @@
 
 use std::rc::Rc;
 
-use denial_look::mobile::TOUCH;
-use denial_look::nested_radius;
-use denial_look_gpui::{Icon, control_fill, control_radius, dp, icon, island, say, solid};
+use larks_look::mobile::TOUCH;
+use larks_look::nested_radius;
+use larks_look_gpui::{Icon, control_fill, control_radius, dp, icon, island, say, solid};
 use gpui::{
     Context, DispatchPhase, Div, FontWeight, HitboxBehavior, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, Pixels, SharedString, Stateful, TouchDragEvent, TouchPhase,

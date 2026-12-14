@@ -16,7 +16,7 @@ use std::time::{Duration, Instant, SystemTime};
 
 use braun::client::{self as braun_client, Session};
 use braun::proto::{Reply, Request};
-use denial_look_gpui::{Icon, color, dp, island, solid};
+use larks_look_gpui::{Icon, color, dp, island, solid};
 use gpui::{Context, Div, ObjectFit, RenderImage, SharedString, Task, Window, div, img, prelude::*, px};
 use image::{Frame, RgbaImage};
 

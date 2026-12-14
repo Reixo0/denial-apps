@@ -1,5 +1,5 @@
 //! Whether the session is locked: logind's `LockedHint` on the user's
-//! graphical session, which Denial keeps. Calls is not in that session
+//! graphical session, which Larks keeps. Calls is not in that session
 //! itself when calls-ringer starts it, so it asks for the user's.
 
 use zbus::Connection;

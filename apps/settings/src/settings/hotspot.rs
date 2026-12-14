@@ -9,7 +9,7 @@ use std::os::unix::fs::PermissionsExt;
 use std::path::PathBuf;
 use std::process::Command;
 
-use denial_look_gpui::{Icon, island};
+use larks_look_gpui::{Icon, island};
 use gpui::{Context, Div, Focusable, SharedString, Task, Window, prelude::*};
 
 use super::parts::Fill;
@@ -355,7 +355,7 @@ impl Settings {
 
 fn psk_cache_path() -> Option<PathBuf> {
     let home = std::env::var_os("HOME")?;
-    Some(PathBuf::from(home).join(".config/denial/hotspot.psk"))
+    Some(PathBuf::from(home).join(".config/larks/hotspot.psk"))
 }
 
 fn load_cached_password() -> Option<String> {

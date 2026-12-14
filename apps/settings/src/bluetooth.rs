@@ -5,7 +5,7 @@
 //! Settings serves its own pairing agent and registers it without asking to
 //! be the default one: BlueZ asks the agent of whoever started a pairing, so
 //! pairings started here are answered here, in a dialog, and pairings a
-//! remote device starts go to Denial's shell, the default agent.
+//! remote device starts go to Larks's shell, the default agent.
 
 use std::time::Duration;
 
@@ -21,7 +21,7 @@ const NAME: &str = "org.bluez";
 const ADAPTER: &str = "org.bluez.Adapter1";
 const DEVICE: &str = "org.bluez.Device1";
 const BATTERY: &str = "org.bluez.Battery1";
-const AGENT_PATH: &str = "/org/denialwm/Settings/BluetoothAgent";
+const AGENT_PATH: &str = "/org/larks/Settings/BluetoothAgent";
 /// A burst of changes is read once, this long after the first. Discovery
 /// sends a signal strength change for every advertisement.
 const SETTLE: Duration = Duration::from_millis(250);

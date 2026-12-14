@@ -1,4 +1,4 @@
-# denial-contacts
+# larks-contacts
 
 The phone's contacts, read from a folder of vCard files:
 `$XDG_DATA_HOME/contacts`, else `~/.local/share/contacts`. Messages names its

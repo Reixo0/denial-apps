@@ -1,10 +1,10 @@
-//! The About phone page: the phone's model and Denial's version at the top,
+//! The About phone page: the phone's model and Larks's version at the top,
 //! then the phone's name and addresses, its storage, its hardware and its
 //! software. The name is the one nearby devices and Android see, renamed
 //! here or on the Bluetooth page; everything else is read, not set.
 
-use denial_look::words::{fill, tr};
-use denial_look_gpui::{Icon, control_fill, dp, island, solid};
+use larks_look::words::{fill, tr};
+use larks_look_gpui::{Icon, control_fill, dp, island, solid};
 use gpui::{Context, Div, FontWeight, SharedString, div, prelude::*};
 
 use super::parts::ROW_PAD;
@@ -12,10 +12,10 @@ use super::{Layer, Settings};
 use crate::about;
 
 impl Settings {
-    /// Reads the phone's facts again, and Denial's version once.
+    /// Reads the phone's facts again, and Larks's version once.
     pub(super) fn read_about(&mut self, cx: &mut Context<Self>) {
-        let link = self.denial.link.clone();
-        let ask_version = self.about.denial.is_none();
+        let link = self.larks.link.clone();
+        let ask_version = self.about.larks.is_none();
         cx.spawn(async move |this, cx| {
             let facts = cx.background_spawn(async { about::read() }).await;
             let version = if ask_version {
@@ -26,7 +26,7 @@ impl Settings {
             let _ = this.update(cx, |view, cx| {
                 view.about.facts = Some(facts);
                 if version.is_some() {
-                    view.about.denial = version;
+                    view.about.larks = version;
                 }
                 cx.notify();
             });
@@ -130,8 +130,8 @@ impl Settings {
         }
 
         let mut software: Vec<(&str, String, Option<SharedString>)> = Vec::new();
-        if let Some(denial) = &self.about.denial {
-            software.push(("Denial", denial.clone(), None));
+        if let Some(larks) = &self.about.larks {
+            software.push(("Larks", larks.clone(), None));
         }
         if let Some(system) = &facts.system {
             software.push(("System", system.clone(), None));
@@ -160,15 +160,15 @@ impl Settings {
         parts
     }
 
-    /// The phone's model, large, over Denial's version.
+    /// The phone's model, large, over Larks's version.
     fn about_hero(&self, facts: &about::Facts) -> Div {
         let model = facts
             .model
             .clone()
             .unwrap_or_else(|| "This phone".to_owned());
-        let under = match &self.about.denial {
-            Some(version) => format!("Denial {version}"),
-            None => "Denial".to_owned(),
+        let under = match &self.about.larks {
+            Some(version) => format!("Larks {version}"),
+            None => "Larks".to_owned(),
         };
         island(&self.look)
             .flex()

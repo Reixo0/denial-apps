@@ -4,12 +4,12 @@
 //! goes to the manager through `wifi::Link`; what changes comes back as a
 //! fresh `wifi::State`.
 
-use denial_look::words::fill;
-use denial_look_gpui::say;
+use larks_look::words::fill;
+use larks_look_gpui::say;
 use std::future::Future;
 use std::rc::Rc;
 
-use denial_look_gpui::{Icon, dp, icon, island, solid};
+use larks_look_gpui::{Icon, dp, icon, island, solid};
 use gpui::{Context, Div, FontWeight, SharedString, Window, div, prelude::*};
 
 use super::parts::{Fill, ROW_GAP, ROW_PAD, TILE};

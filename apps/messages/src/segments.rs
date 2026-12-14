@@ -1,4 +1,4 @@
-//! How many SMS a text takes, split the way dmail splits it (Phonewave's
+//! How many SMS a text takes, split the way dmail splits it (LarksPhone's
 //! services/modem/dmail/src/sms/pdu.rs): GSM 7-bit when every character is in
 //! the default alphabet or its extension, else UCS-2. A part never ends inside
 //! an extension character's escape pair or a surrogate pair.

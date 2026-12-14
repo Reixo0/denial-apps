@@ -1,6 +1,6 @@
 //! The apps' words in the user's language. Apps are written in English;
 //! each registers its translations, from the English, and passes what it
-//! shows through `tr`. Denial's `localization.locale` picks the language,
+//! shows through `tr`. Larks's `localization.locale` picks the language,
 //! as it does the shell's: English, Simplified Chinese, or the system's,
 //! from `LC_ALL`, `LC_MESSAGES` or `LANG`. Words with no translation stay
 //! English.
@@ -28,7 +28,7 @@ pub fn register_chinese(words: &'static [(&'static str, &'static str)]) {
     let _ = CHINESE.set(words.iter().copied().collect());
 }
 
-/// The language the app shows, as Denial's settings last said.
+/// The language the app shows, as Larks's settings last said.
 pub fn language() -> Language {
     match LANGUAGE.load(Ordering::Relaxed) {
         1 => Language::Chinese,
@@ -36,7 +36,7 @@ pub fn language() -> Language {
     }
 }
 
-/// Takes the language from Denial's settings, for a program that shows
+/// Takes the language from Larks's settings, for a program that shows
 /// words without a look; `Look::load` does this too.
 pub fn load() {
     follow(&crate::settings());

@@ -1,12 +1,12 @@
-//! Calls' own name on the session bus, `org.denialwm.Calls`. The running
+//! Calls' own name on the session bus, `org.larks.Calls`. The running
 //! Calls owns it; a second `calls <number>` asks it to show the number on the
 //! keypad instead of opening another window.
 
 use async_channel::Sender;
 use zbus::proxy;
 
-pub const NAME: &str = "org.denialwm.Calls";
-pub const PATH: &str = "/org/denialwm/Calls";
+pub const NAME: &str = "org.larks.Calls";
+pub const PATH: &str = "/org/larks/Calls";
 
 /// A number the running Calls is asked to show, or none for the window as it
 /// is, with the activation token to raise the window with.
@@ -19,10 +19,10 @@ pub enum Request {
     Decline,
 }
 
-/// `org.denialwm.Calls1` on Calls' bus name.
+/// `org.larks.Calls1` on Calls' bus name.
 pub struct Opener(pub Sender<Request>);
 
-#[zbus::interface(name = "org.denialwm.Calls1")]
+#[zbus::interface(name = "org.larks.Calls1")]
 impl Opener {
     async fn open(&self, number: String, activation_token: String) {
         // Closed only once the app is quitting.
@@ -35,9 +35,9 @@ impl Opener {
 }
 
 #[proxy(
-    interface = "org.denialwm.Calls1",
-    default_service = "org.denialwm.Calls",
-    default_path = "/org/denialwm/Calls"
+    interface = "org.larks.Calls1",
+    default_service = "org.larks.Calls",
+    default_path = "/org/larks/Calls"
 )]
 pub trait Instance {
     /// Shows `number` on the keypad, or the window as it is when `number` is

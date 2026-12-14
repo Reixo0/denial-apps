@@ -1,18 +1,18 @@
 //! The fingers fprintd knows for this user on its default reader: listing
 //! them, adding one and removing one.
 //!
-//! Listing asks fprintd. Adding and removing go through Denial's fingerprint
-//! session, `deniald --fingerprint-settings`, which sudo starts as root for
+//! Listing asks fprintd. Adding and removing go through Larks's fingerprint
+//! session, `larksd --fingerprint-settings`, which sudo starts as root for
 //! this one command without a password: the lock PIN opens it, since
 //! fingerprints never unlock without one, and the session keeps the PIN for
 //! readers that want it proven again for each finger added. The PIN goes
 //! on the session's input, never in its arguments, environment or logs.
-//! While the phone is locked Denial holds the reader to unlock it, and it
+//! While the phone is locked Larks holds the reader to unlock it, and it
 //! is busy here.
 //!
 //! An optical reader under the screen lights itself for each touch, but
 //! nothing marks it while the phone is unlocked: Settings rings it, where
-//! Denial's `/etc/denial/fingerprint.json` places it on the panel.
+//! Larks's `/etc/larks/fingerprint.json` places it on the panel.
 
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Lines, Write};
@@ -49,7 +49,7 @@ fn names_file() -> Option<PathBuf> {
     std::env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/state")))
-        .map(|state| state.join("denial/settings/fingerprints.json"))
+        .map(|state| state.join("larks/settings/fingerprints.json"))
 }
 
 /// The names given to fingerprints, by fprintd's slot.
@@ -75,7 +75,7 @@ pub fn save_names(names: &HashMap<String, String>) -> std::io::Result<()> {
 /// left, top, width, height. None for a reader not under the screen.
 pub fn sensor() -> Option<[f32; 4]> {
     let place: serde_json::Value =
-        serde_json::from_slice(&std::fs::read("/etc/denial/fingerprint.json").ok()?).ok()?;
+        serde_json::from_slice(&std::fs::read("/etc/larks/fingerprint.json").ok()?).ok()?;
     let number = |key: &str| place[key].as_f64().map(|value| value as f32);
     let (panel_width, panel_height) = (number("panel_width")?, number("panel_height")?);
     (panel_width > 0.0 && panel_height > 0.0).then_some([
@@ -148,7 +148,7 @@ fn fprint_error(error: &zbus::Error) -> Option<&str> {
     }
 }
 
-/// What Denial's fingerprint session says once it is open.
+/// What Larks's fingerprint session says once it is open.
 #[derive(Debug, PartialEq)]
 pub enum Event {
     /// The fingers on the reader, after each change.
@@ -174,7 +174,7 @@ pub enum Opened {
     Failed,
 }
 
-/// Denial's fingerprint session, open while this lives.
+/// Larks's fingerprint session, open while this lives.
 pub struct Session {
     input: ChildStdin,
     /// What the session says, until it ends.
@@ -188,10 +188,10 @@ impl Session {
             return Opened::WrongPin;
         }
         // The compositor that started Settings names itself, and sudo's
-        // rule allows only Denial's own binary.
-        let binary = std::env::var_os("DENIAL_COMPOSITOR_BINARY")
+        // rule allows only Larks's own binary.
+        let binary = std::env::var_os("LARKS_COMPOSITOR_BINARY")
             .filter(|binary| !binary.is_empty())
-            .unwrap_or_else(|| "deniald".into());
+            .unwrap_or_else(|| "larksd".into());
         let Ok(mut child) = Command::new("sudo")
             .args(["-n", "--"])
             .arg(binary)

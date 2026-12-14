@@ -1,5 +1,5 @@
 //! What Messages keeps on the phone itself rather than in dmail, across
-//! restarts, in `$XDG_STATE_HOME/denial/messages/`: unsent text per
+//! restarts, in `$XDG_STATE_HOME/larks/messages/`: unsent text per
 //! conversation in `drafts`, pinned conversations in `pins`, those marked
 //! unread in `unread`, and `samples`, there while the sample conversations
 //! are shown. Each file is strings ended by a NUL: peer and text
@@ -14,7 +14,7 @@ fn path(name: &str) -> Option<PathBuf> {
     std::env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/state")))
-        .map(|dir| dir.join("denial/messages").join(name))
+        .map(|dir| dir.join("larks/messages").join(name))
 }
 
 /// The NUL-ended strings saved at `path`.

@@ -1,10 +1,10 @@
 //! The folder's contacts, with their photos ready to draw.
 
-use denial_look::words::tr;
+use larks_look::words::tr;
 use std::path::Path;
 use std::sync::Arc;
 
-use denial_contacts::{Contact, Contacts, Kind, same_number};
+use larks_contacts::{Contact, Contacts, Kind, same_number};
 use gpui::{Image, ImageFormat, ImageSource};
 
 #[derive(Default)]

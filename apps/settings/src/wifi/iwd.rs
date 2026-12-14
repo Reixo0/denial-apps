@@ -23,7 +23,7 @@ const STATION: &str = "net.connman.iwd.Station";
 const DIAGNOSTIC: &str = "net.connman.iwd.StationDiagnostic";
 const NETWORK: &str = "net.connman.iwd.Network";
 const KNOWN: &str = "net.connman.iwd.KnownNetwork";
-const AGENT_PATH: &str = "/org/denialwm/Settings/WifiAgent";
+const AGENT_PATH: &str = "/org/larks/Settings/WifiAgent";
 /// iwd answers Connect once joined or failed; this is in case it never does.
 const JOIN_LIMIT: Duration = Duration::from_secs(45);
 

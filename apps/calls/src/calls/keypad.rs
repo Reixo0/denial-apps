@@ -4,12 +4,12 @@
 //! round green Call, with backspace beside it. The digits find contacts by
 //! number and by name, spelled on the letters of the keys.
 
-use denial_look::words::tr;
+use larks_look::words::tr;
 use std::ops::Range;
 
-use denial_contacts::same_number;
-use denial_look::INSET;
-use denial_look_gpui::{Icon, dp, island, island_run, solid};
+use larks_contacts::same_number;
+use larks_look::INSET;
+use larks_look_gpui::{Icon, dp, island, island_run, solid};
 use gpui::{
     Context, Div, FontWeight, SharedString, StyledText, Window, div, prelude::*, px, relative,
 };
@@ -346,7 +346,7 @@ impl Calls {
                 .max_w_full()
                 .truncate()
                 .px(dp(8.))
-                .rounded(denial_look_gpui::control_radius(&self.look))
+                .rounded(larks_look_gpui::control_radius(&self.look))
                 .font_weight(FontWeight::SEMIBOLD)
                 .text_color(solid(self.look.accent_text))
                 .child(format!("{}{kind}", contact.name));

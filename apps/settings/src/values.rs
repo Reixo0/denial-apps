@@ -1,5 +1,5 @@
 //! The values the user gave the settings, kept on the phone in
-//! `$XDG_STATE_HOME/denial/settings/values.json`, one entry per changed
+//! `$XDG_STATE_HOME/larks/settings/values.json`, one entry per changed
 //! setting by its key. A setting never changed keeps the catalog's start.
 
 use std::path::PathBuf;
@@ -12,7 +12,7 @@ fn path() -> Option<PathBuf> {
     std::env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/state")))
-        .map(|dir| dir.join("denial/settings/values.json"))
+        .map(|dir| dir.join("larks/settings/values.json"))
 }
 
 pub struct Values {

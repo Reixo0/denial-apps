@@ -35,7 +35,7 @@ impl log::Log for FileLogger {
 
 /// A launcher may discard stderr. Keep renderer diagnostics opt-in and private.
 pub fn init() {
-    let Some(path) = std::env::var_os("DENIAL_SETTINGS_LOG") else {
+    let Some(path) = std::env::var_os("LARKS_SETTINGS_LOG") else {
         return;
     };
     let file = match OpenOptions::new()

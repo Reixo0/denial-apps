@@ -1,10 +1,10 @@
-//! The settings on the made-up and Denial-backed pages, where their values
+//! The settings on the made-up and Larks-backed pages, where their values
 //! live (`catalog::Source`): reading each for its row and changing it, the
 //! media volume, and the settings Settings works out itself: the screen
 //! lock, the lock's delay and the accent.
 
-use denial_look::words::fill;
-use denial_look_gpui::say;
+use larks_look::words::fill;
+use larks_look_gpui::say;
 use std::rc::Rc;
 use std::time::Duration;
 
@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 
 use super::{Dialog, Screen, Settings};
 use crate::catalog::{self, Item, Kind, LOCK_DELAYS, Source};
-use crate::denial::{self, Refusal};
+use crate::larks::{self, Refusal};
 use crate::fingerprint::{self, Opened};
 use crate::lock::{self, Outcome};
 use crate::wallpaper;
@@ -22,10 +22,10 @@ use crate::wallpaper;
 const MEDIA: &str = "sound.media";
 
 impl Settings {
-    /// The value at `path` in Denial's document, when it is there.
+    /// The value at `path` in Larks's document, when it is there.
     pub(super) fn kept(&self, path: &str) -> Option<&Value> {
-        let document = self.denial.document.as_ref()?;
-        Some(denial::at(document, path)).filter(|value| !value.is_null())
+        let document = self.larks.document.as_ref()?;
+        Some(larks::at(document, path)).filter(|value| !value.is_null())
     }
 
     /// Whether a toggle is on.
@@ -34,7 +34,7 @@ impl Settings {
             return false;
         };
         match item.source {
-            Source::Denial(path) => self.kept(path).and_then(Value::as_bool).unwrap_or(start),
+            Source::Larks(path) => self.kept(path).and_then(Value::as_bool).unwrap_or(start),
             Source::Own => self.own_on(item),
             Source::Made => self.values.on(item),
             _ => start,
@@ -53,7 +53,7 @@ impl Settings {
                 .map_or(start, |value| {
                     ((value as f32 - low) / (high - low)).clamp(0.0, 1.0)
                 }),
-            Source::Volume | Source::SameAsVolume => self.denial.volume.unwrap_or(0.0),
+            Source::Volume | Source::SameAsVolume => self.larks.volume.unwrap_or(0.0),
             Source::Made => self.values.level(item),
             _ => start,
         }
@@ -142,7 +142,7 @@ impl Settings {
                 self.wallpapers
                     .current
                     .as_deref()
-                    .unwrap_or(wallpaper::DENIAL),
+                    .unwrap_or(wallpaper::LARKS),
             );
             return match &self.wallpapers.lock {
                 Some(lock) => format!("{home} · {}", wallpaper::name(lock)).into(),
@@ -154,7 +154,7 @@ impl Settings {
                 self.wallpapers
                     .monitor
                     .as_deref()
-                    .unwrap_or(wallpaper::DENIAL),
+                    .unwrap_or(wallpaper::LARKS),
             )
             .into();
         }
@@ -196,9 +196,9 @@ impl Settings {
     pub(super) fn flip(&mut self, item: &'static Item, cx: &mut Context<Self>) {
         let on = !self.on(item);
         match item.source {
-            Source::Denial(path) => self.change(
+            Source::Larks(path) => self.change(
                 item.title,
-                move |document| denial::put(document, path, json!(on)),
+                move |document| larks::put(document, path, json!(on)),
                 cx,
             ),
             Source::Own => self.own_flip(item, cx),
@@ -210,7 +210,7 @@ impl Settings {
         }
     }
 
-    /// Moves a slider to `level` while it is held; `done` keeps it. Denial's
+    /// Moves a slider to `level` while it is held; `done` keeps it. Larks's
     /// settings change when the finger lets go; the volume follows it.
     pub(super) fn slide(
         &mut self,
@@ -227,10 +227,10 @@ impl Settings {
                 } else {
                     json!(((low + level * (high - low)) * 1000.0).round() / 1000.0)
                 };
-                let edit = move |document: &mut Value| denial::put(document, path, value.clone());
+                let edit = move |document: &mut Value| larks::put(document, path, value.clone());
                 if done {
                     self.change(item.title, edit, cx);
-                } else if let Some(document) = self.denial.document.as_mut() {
+                } else if let Some(document) = self.larks.document.as_mut() {
                     edit(document);
                     cx.notify();
                 }
@@ -259,7 +259,7 @@ impl Settings {
                 let word = words[option];
                 self.change(
                     item.title,
-                    move |document| denial::put(document, path, json!(word)),
+                    move |document| larks::put(document, path, json!(word)),
                     cx,
                 );
                 if path == "sound.alarmOutput" {
@@ -272,7 +272,7 @@ impl Settings {
                 let number = numbers[option];
                 self.change(
                     item.title,
-                    move |document| denial::put(document, path, json!(number)),
+                    move |document| larks::put(document, path, json!(number)),
                     cx,
                 );
             }
@@ -293,13 +293,13 @@ impl Settings {
                     self.change(
                         item.title,
                         move |document| {
-                            denial::put(
+                            larks::put(
                                 document,
                                 "power.idleLockEnabled",
                                 json!(seconds.is_some()),
                             );
                             if let Some(seconds) = seconds {
-                                denial::put(
+                                larks::put(
                                     document,
                                     "power.screenOffLockDelaySeconds",
                                     json!(seconds),
@@ -369,20 +369,20 @@ impl Settings {
         }
     }
 
-    /// Changes Denial's settings document with `edit`: here at once, then in
-    /// Denial, which streams the document back.
+    /// Changes Larks's settings document with `edit`: here at once, then in
+    /// Larks, which streams the document back.
     pub(super) fn change(
         &mut self,
         what: &'static str,
         edit: impl Fn(&mut Value) + 'static,
         cx: &mut Context<Self>,
     ) {
-        let Some(document) = self.denial.document.as_mut() else {
-            return self.note("Denial does not answer", cx);
+        let Some(document) = self.larks.document.as_mut() else {
+            return self.note("Larks does not answer", cx);
         };
         edit(document);
         cx.notify();
-        let link = self.denial.link.clone();
+        let link = self.larks.link.clone();
         cx.spawn(async move |this, cx| {
             if let Err(Refusal(said)) = link.edit(&edit).await {
                 let _ = this.update(cx, |view, cx| {
@@ -402,30 +402,30 @@ impl Settings {
         .detach();
     }
 
-    /// Moves the media volume to `level`; Denial follows, one request at a
+    /// Moves the media volume to `level`; Larks follows, one request at a
     /// time, ending on the last level asked.
     fn set_volume(&mut self, level: f32, cx: &mut Context<Self>) {
-        self.denial.volume = Some(level);
-        self.denial.volume_wanted = Some((level * 100.0).round() as u8);
+        self.larks.volume = Some(level);
+        self.larks.volume_wanted = Some((level * 100.0).round() as u8);
         cx.notify();
-        if self.denial.volume_sending {
+        if self.larks.volume_sending {
             return;
         }
-        self.denial.volume_sending = true;
-        let link = self.denial.link.clone();
+        self.larks.volume_sending = true;
+        let link = self.larks.link.clone();
         cx.spawn(async move |this, cx| {
             let mut sent = None;
             loop {
                 let asked = this
                     .update(cx, |view, _| {
-                        let wanted = view.denial.volume_wanted;
+                        let wanted = view.larks.volume_wanted;
                         if wanted.is_none() || wanted == sent {
-                            view.denial.volume_sending = false;
+                            view.larks.volume_sending = false;
                             return None;
                         }
-                        view.denial.volume_serial =
-                            view.denial.volume_serial.wrapping_add(1).max(1);
-                        wanted.map(|percent| (percent, view.denial.volume_serial))
+                        view.larks.volume_serial =
+                            view.larks.volume_serial.wrapping_add(1).max(1);
+                        wanted.map(|percent| (percent, view.larks.volume_serial))
                     })
                     .ok()
                     .flatten();
@@ -453,14 +453,14 @@ impl Settings {
         }
         self.reading_volume = Some(cx.spawn(async move |this, cx| {
             loop {
-                let Ok(link) = this.update(cx, |view, _| view.denial.link.clone()) else {
+                let Ok(link) = this.update(cx, |view, _| view.larks.link.clone()) else {
                     return;
                 };
                 let volume = link.volume().await.ok();
                 let taken = this.update(cx, |view, cx| {
                     // The finger's level stands until it lets go.
-                    if view.sliding != Some(MEDIA) && !view.denial.volume_sending {
-                        view.denial.volume = volume;
+                    if view.sliding != Some(MEDIA) && !view.larks.volume_sending {
+                        view.larks.volume = volume;
                         cx.notify();
                     }
                 });
@@ -487,7 +487,7 @@ impl Settings {
 
     /// The fingerprints, behind the PIN: asked for, or set first when there
     /// is none, since fingerprints never unlock without one. The PIN opens
-    /// Denial's fingerprint session; the password only sets a first PIN.
+    /// Larks's fingerprint session; the password only sets a first PIN.
     pub(super) fn open_fingers(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         match self.lock.pin_length {
             Some(0) => self.ask_lock_pin(None, true, window, cx),
@@ -537,7 +537,7 @@ impl Settings {
         window.focus(&self.password.focus_handle(cx), cx);
     }
 
-    /// Hands `request` to Denial's PIN helper, then does what follows it, or
+    /// Hands `request` to Larks's PIN helper, then does what follows it, or
     /// asks again after a wrong password or PIN.
     pub(super) fn send_pin(
         &mut self,
@@ -564,7 +564,7 @@ impl Settings {
         .detach();
     }
 
-    /// Opens Denial's fingerprint session with `pin`, then the fingerprints.
+    /// Opens Larks's fingerprint session with `pin`, then the fingerprints.
     pub(super) fn open_session(
         &mut self,
         pin: String,
@@ -680,7 +680,7 @@ impl Settings {
     }
 }
 
-/// What goes to Denial's PIN helper.
+/// What goes to Larks's PIN helper.
 pub(super) enum PinRequest {
     /// A first PIN, or one forgotten, behind the account password.
     Set {

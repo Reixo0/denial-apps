@@ -1,6 +1,6 @@
 //! The Privacy page: the camera, the microphone and location, each on or
 //! off for every app, then for each app that has used it. The switches are
-//! kept in `~/.config/denial/privacy.json`,
+//! kept in `~/.config/larks/privacy.json`,
 //!
 //! ```json
 //! {"camera": true, "microphone": true, "location": true,
@@ -8,10 +8,10 @@
 //! ```
 //!
 //! which the phone's privacy service (nx809j-privacy) hands to PipeWire,
-//! the camera service and geoclue, and Denial's location agent reads. The
+//! the camera service and geoclue, and Larks's location agent reads. The
 //! apps come from the service's record of every app that used each,
-//! `$XDG_STATE_HOME/denial/privacy-seen.json`, and what uses each now from
-//! `$XDG_RUNTIME_DIR/denial/privacy-usage.json`. Apps are known as the
+//! `$XDG_STATE_HOME/larks/privacy-seen.json`, and what uses each now from
+//! `$XDG_RUNTIME_DIR/larks/privacy-usage.json`. Apps are known as the
 //! service knows them: the microphone's and the camera's by the program
 //! they run, location's by their desktop id. Without the service the page
 //! shows the switches faint.
@@ -20,8 +20,8 @@ use std::fs;
 use std::io;
 use std::path::PathBuf;
 
-use denial_look::words::fill;
-use denial_look_gpui::Icon;
+use larks_look::words::fill;
+use larks_look_gpui::Icon;
 use gpui::{Context, Div, SharedString, prelude::*};
 use serde_json::{Map, Value};
 
@@ -70,7 +70,7 @@ fn config_dir(variable: &str, fallback: &str) -> PathBuf {
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(fallback)))
         .unwrap_or_else(|| PathBuf::from("/nonexistent"))
-        .join("denial")
+        .join("larks")
 }
 
 fn switches_file() -> PathBuf {
@@ -84,7 +84,7 @@ fn seen_file() -> PathBuf {
 fn usage_file() -> PathBuf {
     std::env::var_os("XDG_RUNTIME_DIR")
         .map_or_else(|| PathBuf::from("/nonexistent"), PathBuf::from)
-        .join("denial/privacy-usage.json")
+        .join("larks/privacy-usage.json")
 }
 
 fn read_json(path: PathBuf) -> Map<String, Value> {

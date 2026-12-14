@@ -1,23 +1,23 @@
 # Calls
 
-Phone and contacts app for Denial phones, written with GPUI. Calls go through
+Phone and contacts app for Larks phones, written with GPUI. Calls go through
 dmail's `org.dmail.Voice1`: the app places, answers and ends them there and
 follows its `Calls`. Mute is callaudio's. `calls-ringer`, a small user service
 (`packaging/calls-ringer.service`), plays the ringtone with `pw-play` while a
 call comes in and opens the app on it, and turns the screen off while a call on
 the earpiece is near a face (steinerd's proximity sensor, wlr output power). While
 the session is locked it also posts the call as a notification, category
-`call.incoming` or `call.ongoing`, whose actions Denial's lock screen offers
+`call.incoming` or `call.ongoing`, whose actions Larks's lock screen offers
 without the PIN. The
 call screen's controls ignore touch while near; the app tells of missed calls. Speaker
 moves a call from the earpiece through callaudio, and Hold is off, as dmail has
 no request for it. A second call waits unseen until the first
 ends.
 
-It is drawn to Denial's mobile materials, Islands
-(denial/docs/MOBILE_APP_MATERIALS.md), as Messages is, and shares its
+It is drawn to Larks's mobile materials, Islands
+(larks/docs/MOBILE_APP_MATERIALS.md), as Messages is, and shares its
 structure: one screen stack with the same motion, the keyboard inset, and
-one Back action for Denial's Back gesture (`back`) and Escape. Content
+one Back action for Larks's Back gesture (`back`) and Escape. Content
 scrolls under the bars, the gesture zone and the keyboard, never faded; no
 bar moves for the keyboard, which only rises over them. A tab bar anchored
 at the bottom, opaque and the window's full width, switches between three
@@ -59,22 +59,22 @@ other screens show it as a bar, over the tab bar on the tabs, with End, and a
 tap on the bar goes back to it. One call at a time.
 
 Contacts come from the contacts folder, `~/.local/share/contacts`, through
-`libraries/denial-contacts`, and follow its changes. Favourites are kept on the phone, in
-`$XDG_STATE_HOME/denial/calls/favourites`, and the calls in `log` beside it.
+`libraries/larks-contacts`, and follow its changes. Favourites are kept on the phone, in
+`$XDG_STATE_HOME/larks/calls/favourites`, and the calls in `log` beside it.
 
 Message opens Messages on the number: `messages <number>`, from beside the
 Calls binary, else from the PATH. A running Messages takes it.
 
 `calls <number>` opens the keypad with the number on it. One Calls runs at a
-time: it owns `org.denialwm.Calls` on the session bus, and a second `calls
+time: it owns `org.larks.Calls` on the session bus, and a second `calls
 <number>` hands the number and its activation token to it through `Open` and
 exits.
 
 ## Dependencies
 
-- `libraries/denial-look`, `libraries/denial-look-gpui` and
-  `libraries/denial-contacts`, as in Messages.
-- The local gpui-touch checkout, as in Messages (see its README).
+- `libraries/larks-look`, `libraries/larks-look-gpui` and
+  `libraries/larks-contacts`, as in Messages.
+- The local larks-gpui checkout, as in Messages (see its README).
 
 ## Build
 
@@ -85,10 +85,10 @@ cargo run --release
 ```
 
 For the Ace 3, cross-built against its sysroot in
-`/mnt/development/denial-os/cross/sysroot`:
+`/mnt/development/larks-os/cross/sysroot`:
 
 ```sh
 ./build-aston.sh
 ```
 
-Both write to `target/` at the denial-apps root.
+Both write to `target/` at the larks-apps root.

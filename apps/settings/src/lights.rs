@@ -1,7 +1,7 @@
 //! The phone's RGB lights: multicolor LEDs named `rgb:<name>` (on the
 //! RedMagic 11 Pro the logo, the "game mode" light, the shoulder trigger
 //! lights and four fan zones). Settings writes them as they change and keeps
-//! the choice in `~/.config/denial/rgb-lights.json`, which Denial's shell
+//! the choice in `~/.config/larks/rgb-lights.json`, which Larks's shell
 //! puts back when it starts.
 
 use std::collections::BTreeMap;
@@ -20,7 +20,7 @@ const PREFIX: &str = "rgb:";
 pub const FAN: &str = "fan";
 
 /// Event effects are named `event.<event>`: every light shows one while its
-/// event goes on (Denial's shell plays them).
+/// event goes on (Larks's shell plays them).
 pub const EVENT: &str = "event.";
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -219,7 +219,7 @@ fn file() -> PathBuf {
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))
         .unwrap_or_else(|| PathBuf::from("/nonexistent"));
-    config.join("denial").join("rgb-lights.json")
+    config.join("larks").join("rgb-lights.json")
 }
 
 /// The LEDs present, without the `rgb:` prefix, sorted.

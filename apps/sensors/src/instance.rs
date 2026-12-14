@@ -1,18 +1,18 @@
-//! Sensors' own name on the session bus, `org.denialwm.Sensors`. The running
+//! Sensors' own name on the session bus, `org.larks.Sensors`. The running
 //! Sensors owns it; a second `sensors` raises its window instead of opening
 //! another.
 
 use async_channel::Sender;
 use zbus::proxy;
 
-pub const NAME: &str = "org.denialwm.Sensors";
-pub const PATH: &str = "/org/denialwm/Sensors";
+pub const NAME: &str = "org.larks.Sensors";
+pub const PATH: &str = "/org/larks/Sensors";
 
-/// `org.denialwm.Sensors1` on Sensors' bus name; it passes on the
+/// `org.larks.Sensors1` on Sensors' bus name; it passes on the
 /// activation token to raise the window with.
 pub struct Opener(pub Sender<String>);
 
-#[zbus::interface(name = "org.denialwm.Sensors1")]
+#[zbus::interface(name = "org.larks.Sensors1")]
 impl Opener {
     async fn open(&self, activation_token: String) {
         // Closed only once the app is quitting.
@@ -21,9 +21,9 @@ impl Opener {
 }
 
 #[proxy(
-    interface = "org.denialwm.Sensors1",
-    default_service = "org.denialwm.Sensors",
-    default_path = "/org/denialwm/Sensors"
+    interface = "org.larks.Sensors1",
+    default_service = "org.larks.Sensors",
+    default_path = "/org/larks/Sensors"
 )]
 pub trait Instance {
     /// Raises the window with `activation_token` (an xdg-activation token;

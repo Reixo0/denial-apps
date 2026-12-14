@@ -1,5 +1,5 @@
 //! The phone's name: systemd's pretty hostname (`org.freedesktop.hostname1`
-//! on the system bus). Android under Droidloom takes it as its device name;
+//! on the system bus). Android under LarksDroid takes it as its device name;
 //! Settings gives Bluetooth the same name.
 
 use zbus::Connection;
@@ -36,7 +36,7 @@ fn pretty_hostname(info: &str) -> Option<String> {
     (!name.is_empty()).then(|| name.to_owned())
 }
 
-/// Renames the phone. Denial's polkit agent asks for a password where the
+/// Renames the phone. Larks's polkit agent asks for a password where the
 /// phone's rules do not allow the change outright.
 pub async fn set(name: &str) -> Result<(), String> {
     let bus = Connection::system()

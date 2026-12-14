@@ -1,9 +1,9 @@
-//! Android through Droidloom. Whether it runs is Droidloom's user unit,
+//! Android through LarksDroid. Whether it runs is LarksDroid's user unit,
 //! which starts with the session while the user's
 //! `graphical-session.target.wants` links it. The link points at the unit
-//! in /usr/lib, as Droidloom's updater expects; `systemctl enable` would pin
+//! in /usr/lib, as LarksDroid's updater expects; `systemctl enable` would pin
 //! the release the unit comes from. How it runs, and its apps, come from
-//! droidloomd's control socket: one JSON request, one JSON answer.
+//! larksdroidd's control socket: one JSON request, one JSON answer.
 
 use std::io::{Read, Write};
 use std::os::unix::net::UnixStream;
@@ -13,12 +13,12 @@ use std::time::Duration;
 use serde_json::{Value, json};
 use zbus::Connection;
 
-const UNIT: &str = "droidloom.service";
-const INSTALLED: &str = "/usr/lib/systemd/user/droidloom.service";
-const SOCKET: &str = "/run/droidloom/control.sock";
-const SPEC: &str = "/etc/droidloom/cell.json";
-const RELEASE: &str = "/usr/lib/droidloom/last-update.json";
-/// droidloomd answers one request at a time, and opening an app may wait
+const UNIT: &str = "larksdroid.service";
+const INSTALLED: &str = "/usr/lib/systemd/user/larksdroid.service";
+const SOCKET: &str = "/run/larksdroid/control.sock";
+const SPEC: &str = "/etc/larksdroid/cell.json";
+const RELEASE: &str = "/usr/lib/larksdroid/last-update.json";
+/// larksdroidd answers one request at a time, and opening an app may wait
 /// for Android to start.
 const ANSWER: Duration = Duration::from_secs(150);
 const MAX_ANSWER: u64 = 8 << 20;
@@ -46,17 +46,17 @@ pub struct Stats {
     pub name: Option<String>,
 }
 
-/// Android, as droidloomd sees it.
+/// Android, as larksdroidd sees it.
 #[derive(Clone, Debug)]
 pub enum Cell {
     Running(Stats),
     /// Not running; why it ended, when it did not end on request.
     Stopped(Option<String>),
-    /// droidloomd does not run.
+    /// larksdroidd does not run.
     Absent,
 }
 
-/// Droidloom's user unit, as the user's service manager sees it.
+/// LarksDroid's user unit, as the user's service manager sees it.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum Unit {
     #[default]
@@ -113,10 +113,10 @@ impl Action {
     }
 }
 
-/// Asks droidloomd, and waits for its answer; blocks.
+/// Asks larksdroidd, and waits for its answer; blocks.
 fn ask(request: Value) -> Result<Value, String> {
     let mut stream =
-        UnixStream::connect(SOCKET).map_err(|_| "Droidloom does not run".to_owned())?;
+        UnixStream::connect(SOCKET).map_err(|_| "LarksDroid does not run".to_owned())?;
     let answer = (|| {
         stream.set_read_timeout(Some(ANSWER))?;
         stream.write_all(&serde_json::to_vec(&request)?)?;
@@ -132,12 +132,12 @@ fn ask(request: Value) -> Result<Value, String> {
     } else {
         Err(answer["message"]
             .as_str()
-            .unwrap_or("Droidloom did not answer")
+            .unwrap_or("LarksDroid did not answer")
             .to_owned())
     }
 }
 
-/// How Android runs, or why it does not. Cheap: droidloomd only reads files
+/// How Android runs, or why it does not. Cheap: larksdroidd only reads files
 /// for it.
 pub fn cell() -> Cell {
     let answer = match ask(json!({"command": "stats"})) {
@@ -145,7 +145,7 @@ pub fn cell() -> Cell {
         Err(_) => return Cell::Absent,
     };
     let Some(stats) = answer.get("stats") else {
-        // droidloomd says "cell is stopped" when nothing ended it.
+        // larksdroidd says "cell is stopped" when nothing ended it.
         let why = answer["message"]
             .as_str()
             .filter(|message| *message != "cell is stopped")
@@ -170,7 +170,7 @@ pub fn cell() -> Cell {
     })
 }
 
-/// The state of Droidloom's unit; Stopped while the manager has not
+/// The state of LarksDroid's unit; Stopped while the manager has not
 /// loaded it.
 pub async fn unit() -> Result<UnitState, String> {
     let bus = Connection::session()
@@ -218,7 +218,7 @@ pub async fn unit() -> Result<UnitState, String> {
     })
 }
 
-/// What Droidloom said last in the run of `state`: why it failed. Blocks.
+/// What LarksDroid said last in the run of `state`: why it failed. Blocks.
 pub fn failure(state: UnitState) -> Option<String> {
     let invocation: String = state
         .invocation
@@ -239,9 +239,9 @@ pub fn failure(state: UnitState) -> Option<String> {
         .output()
         .ok()?;
     let line = String::from_utf8_lossy(&output.stdout).trim().to_owned();
-    // Droidloom's tools name themselves first: "droidloomctl: …".
+    // LarksDroid's tools name themselves first: "larksdroidctl: …".
     let said = match line.split_once(": ") {
-        Some((tool, said)) if tool.starts_with("droidloom") && !tool.contains(' ') => said,
+        Some((tool, said)) if tool.starts_with("larksdroid") && !tool.contains(' ') => said,
         _ => &line,
     };
     (!said.is_empty()).then(|| said.to_owned())
@@ -263,7 +263,7 @@ pub fn density() -> Result<Density, String> {
         display[key]
             .as_u64()
             .and_then(|dpi| u32::try_from(dpi).ok())
-            .ok_or_else(|| "Droidloom did not say the density".to_owned())
+            .ok_or_else(|| "LarksDroid did not say the density".to_owned())
     };
     Ok(Density {
         dpi: dpi("dpi")?,
@@ -285,14 +285,14 @@ pub enum GamesDriver {
     Mesa,
 }
 
-/// Asks Droidloom which OpenGL driver games start with; Android must be
+/// Asks LarksDroid which OpenGL driver games start with; Android must be
 /// running.
 pub fn games_driver() -> Result<GamesDriver, String> {
     let answer = ask(json!({"command": "games_driver"}))?;
     match answer["games_driver"].as_str() {
         Some("angle") => Ok(GamesDriver::Angle),
         Some("mesa") => Ok(GamesDriver::Mesa),
-        _ => Err("Droidloom did not say the driver".to_owned()),
+        _ => Err("LarksDroid did not say the driver".to_owned()),
     }
 }
 
@@ -306,7 +306,7 @@ pub fn set_games_driver(driver: GamesDriver) -> Result<(), String> {
     ask(json!({"command": "set_games_driver", "driver": driver})).map(drop)
 }
 
-/// The release Droidloom runs, as its updater recorded it.
+/// The release LarksDroid runs, as its updater recorded it.
 pub fn release() -> Option<String> {
     let record: Value = serde_json::from_str(&std::fs::read_to_string(RELEASE).ok()?).ok()?;
     record["release"].as_str().map(str::to_owned)
@@ -366,7 +366,7 @@ pub async fn restart() -> Result<(), String> {
     manager(&bus, "RestartUnit", &(UNIT, "replace")).await
 }
 
-/// The link that starts Droidloom with the session.
+/// The link that starts LarksDroid with the session.
 fn link() -> Option<PathBuf> {
     std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
@@ -382,10 +382,10 @@ pub fn installed() -> bool {
     std::path::Path::new(INSTALLED).exists()
 }
 
-/// The densities Droidloom gives Android apps by the screen they are on, in
+/// The densities LarksDroid gives Android apps by the screen they are on, in
 /// dots per inch per unit of the screen's scale: one for every screen, and
-/// one for some screens by connector. Droidloom watches the file
-/// (`$XDG_CONFIG_HOME/droidloom/density-v1.json`), so open apps follow.
+/// one for some screens by connector. LarksDroid watches the file
+/// (`$XDG_CONFIG_HOME/larksdroid/density-v1.json`), so open apps follow.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct Densities {
     pub every: Option<f32>,
@@ -397,7 +397,7 @@ fn densities_file() -> Option<PathBuf> {
         .map(PathBuf::from)
         .filter(|path| path.is_absolute())
         .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))
-        .map(|config| config.join("droidloom/density-v1.json"))
+        .map(|config| config.join("larksdroid/density-v1.json"))
 }
 
 fn read_densities() -> Value {
@@ -449,12 +449,12 @@ pub fn set_densities(output: Option<&str>, per_scale: Option<f32>) -> std::io::R
     std::fs::rename(&temporary, &file)
 }
 
-/// Whether Droidloom starts with the session.
+/// Whether LarksDroid starts with the session.
 pub fn starts() -> bool {
     link().is_some_and(|link| link.symlink_metadata().is_ok())
 }
 
-/// Starts Droidloom now and with each session, or stops it and leaves it
+/// Starts LarksDroid now and with each session, or stops it and leaves it
 /// stopped.
 pub async fn set(on: bool) -> Result<(), String> {
     let link = link().ok_or("No home folder")?;

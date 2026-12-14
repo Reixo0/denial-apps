@@ -4,12 +4,12 @@
 //! back as a fresh `bluetooth::State`. Pairing questions from Settings'
 //! agent arrive as `bluetooth::Request`s and are answered in a dialog.
 
-use denial_look::words::fill;
-use denial_look_gpui::say;
+use larks_look::words::fill;
+use larks_look_gpui::say;
 use std::future::Future;
 use std::rc::Rc;
 
-use denial_look_gpui::{Icon, dp, island, solid};
+use larks_look_gpui::{Icon, dp, island, solid};
 use gpui::{Context, Div, Focusable, FontWeight, SharedString, Stateful, Window, div, prelude::*};
 
 use super::parts::{Fill, ROW_GAP, ROW_PAD, TILE};

@@ -6,7 +6,7 @@
 //! the other languages its word suggestions also come from (multilingual
 //! typing).
 //!
-//! What is added lives in Denial's settings document: `osk.languages` (in
+//! What is added lives in Larks's settings document: `osk.languages` (in
 //! order), `osk.layout` (the one typed now, which the keyboard's language
 //! key changes) and `osk.multilingual` (per language, the others it
 //! suggests from; a language it does not name suggests from all of them).
@@ -15,8 +15,8 @@
 
 use std::rc::Rc;
 
-use denial_look::mobile::TOUCH;
-use denial_look_gpui::{Icon, color, control_fill, control_radius, dp, icon, island, say, solid};
+use larks_look::mobile::TOUCH;
+use larks_look_gpui::{Icon, color, control_fill, control_radius, dp, icon, island, say, solid};
 use gpui::{
     Context, DispatchPhase, Div, FontWeight, HitboxBehavior, MouseButton, MouseDownEvent,
     MouseMoveEvent, MouseUpEvent, Pixels, SharedString, Stateful, TouchDragEvent, TouchPhase,
@@ -27,7 +27,7 @@ use serde_json::{Map, Value, json};
 use super::parts::{Fill, ROW_GAP, ROW_PAD};
 use super::{Dialog, Layer, Screen, Settings};
 use crate::catalog;
-use crate::denial;
+use crate::larks;
 use crate::keyboard::{self, Installed, Offered, layout_name};
 
 /// A row while the list is edited, in dp: rows of one height let a drag
@@ -126,8 +126,8 @@ impl Settings {
         self.change(
             "Keyboard languages",
             move |document| {
-                denial::put(document, "osk.languages", json!(on));
-                denial::put(document, "osk.layout", json!(layout));
+                larks::put(document, "osk.languages", json!(on));
+                larks::put(document, "osk.layout", json!(layout));
             },
             cx,
         );
@@ -161,7 +161,7 @@ impl Settings {
         all.insert(id, json!(others));
         self.change(
             "Multilingual typing",
-            move |document| denial::put(document, "osk.multilingual", Value::Object(all.clone())),
+            move |document| larks::put(document, "osk.multilingual", Value::Object(all.clone())),
             cx,
         );
     }

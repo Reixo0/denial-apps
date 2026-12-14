@@ -1,22 +1,22 @@
 //! The apps on the phone, as their desktop entries list them, with their
-//! icons found as Denial's launcher finds them: a picture in `pixmaps`, then
+//! icons found as Larks's launcher finds them: a picture in `pixmaps`, then
 //! the icon themes, hicolor and Adwaita first, the largest size first.
 
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
-use denial_look::words::{Language, language};
+use larks_look::words::{Language, language};
 
 #[derive(Clone, Debug)]
 pub struct App {
-    /// The desktop entry's id: "dev.denial.Settings.desktop".
+    /// The desktop entry's id: "dev.larks.Settings.desktop".
     pub id: String,
     pub name: String,
     pub icon: Option<PathBuf>,
     /// The file name of the program it runs: "firefox". Privacy knows the
     /// apps that used the microphone or camera by it.
     pub binary: Option<String>,
-    /// For an Android app Droidloom put in the launcher: its package and
+    /// For an Android app LarksDroid put in the launcher: its package and
     /// launcher activity.
     pub android: Option<Android>,
 }
@@ -99,16 +99,16 @@ fn entry(id: &str, path: &Path, dirs: &[PathBuf]) -> Option<App> {
         }
     }
     let yes = |key| fields.get(key).is_some_and(|value| *value == "true");
-    let lists_denial = |key| {
+    let lists_larks = |key| {
         fields
             .get(key)
-            .map(|list| list.split(';').any(|desktop| desktop == "Denial"))
+            .map(|list| list.split(';').any(|desktop| desktop == "Larks"))
     };
     if fields.get("Type") != Some(&"Application")
         || yes("NoDisplay")
         || yes("Hidden")
-        || lists_denial("OnlyShowIn") == Some(false)
-        || lists_denial("NotShowIn") == Some(true)
+        || lists_larks("OnlyShowIn") == Some(false)
+        || lists_larks("NotShowIn") == Some(true)
     {
         return None;
     }
@@ -128,12 +128,12 @@ fn entry(id: &str, path: &Path, dirs: &[PathBuf]) -> Option<App> {
             .filter(|icon| !icon.is_empty())
             .and_then(|icon| icon_path(icon, dirs)),
         android: fields
-            .get("X-Droidloom-Package")
-            .filter(|_| yes("X-Droidloom-Managed"))
+            .get("X-LarksDroid-Package")
+            .filter(|_| yes("X-LarksDroid-Managed"))
             .map(|package| Android {
                 package: (*package).to_owned(),
                 component: fields
-                    .get("X-Droidloom-Component")
+                    .get("X-LarksDroid-Component")
                     .map(|component| (*component).to_owned()),
             }),
     })

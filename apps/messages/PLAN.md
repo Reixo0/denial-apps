@@ -15,7 +15,7 @@ limit)` paged by time, `Send`, `MarkRead(peer)`, `Delete(id)`, and the two
 signals. No search, no conversation delete, no read signal, no own number, no
 delivery reports, slot 1 only.
 
-dmail itself was untracked in Phonewave and edited this morning by the PIN
+dmail itself was untracked in LarksPhone and edited this morning by the PIN
 unlock session, so this round changes the app only. Every dmail change below
 is a proposal.
 
@@ -24,7 +24,7 @@ opens threads against the live dmail; sending is untested there because dmail
 reported the modem `failed` all session (QMI error 0x004a on the operating
 mode, since the 09:59 UTC boot).
 
-Done in round 2, the same day: contacts (`libraries/denial-contacts`, names
+Done in round 2, the same day: contacts (`libraries/larks-contacts`, names
 and photos everywhere, recipients picked by name or number), the growing
 composer, one window over the session bus, and colour emoji on aston. The
 app's side of the dmail rows below waits for dmail's API, which a separate
@@ -55,15 +55,15 @@ Size is at our pace. P1 is this round, P2 next, P3 when it is asked for.
 | No reply box for alphanumeric senders (dmail refuses them) | app | small | P1 |
 | Notification: open the conversation it is about; "Mark as read" action | app + notifier | ¼ day | P1 |
 | Multi-line composer that grows to 6 lines, then scrolls | app (`input.rs`) | done, round 2 | P2 |
-| One window: `org.denialwm.Messages`, `Open(peer, token)` | app; gpui-touch `activate_window_with_token` | done, round 2 | P2 |
+| One window: `org.larks.Messages`, `Open(peer, token)` | app; larks-gpui `activate_window_with_token` | done, round 2 | P2 |
 | Unread state right everywhere: reading in the app leaves the notification up | dmail: signal `ConversationRead(s peer)`; notifier closes it | ¼ day | P2 |
 | Delete a conversation in one call, with a signal other clients follow | dmail: `DeleteConversation(s peer)`, signal `ConversationDeleted` | ¼ day | P2 |
 | Search in dmail (SQLite `LIKE` or FTS5) instead of reading every thread | dmail: `Search(s text, u limit) → a(stsxs)` | ¼ day | P2 |
 | Archive conversations | dmail flag (decision 5), then app | ½ day | P2 |
-| Emoji in colour | aston: `noto-fonts-emoji`; gpui-touch: fallback fonts need no 'm'; app names the font | done, round 2 | P2 |
-| Contact names and avatars | `libraries/denial-contacts` on the vCard folder | done, round 2 | P2 |
-| Contacts app that writes the cards; vdirsyncer sync | new app; Phonewave or user setup | later | P3 |
-| Inline reply from the notification | Denial's notification server has no `inline-reply`; shell work first | 1–2 days | P3 |
+| Emoji in colour | aston: `noto-fonts-emoji`; larks-gpui: fallback fonts need no 'm'; app names the font | done, round 2 | P2 |
+| Contact names and avatars | `libraries/larks-contacts` on the vCard folder | done, round 2 | P2 |
+| Contacts app that writes the cards; vdirsyncer sync | new app; LarksPhone or user setup | later | P3 |
+| Inline reply from the notification | Larks's notification server has no `inline-reply`; shell work first | 1–2 days | P3 |
 | Delivery reports, off by default, a setting turns them on | dmail, then app setting | 1 day | P2 |
 | Blocking numbers, kept in a hidden blocked folder | dmail, then app | ½ day dmail + ¼ app | P3 |
 | Dual SIM: slot 1 by default, set once in settings | dmail, then app setting; per-conversation picker later | 1–2 days | P3 |
@@ -90,7 +90,7 @@ dmail, a few days in the app, plus carrier testing. Not started.
 
 1. Contacts are a folder of vCard files, `~/.local/share/contacts`.
    vdirsyncer syncs it later. A native Contacts app comes later and owns
-   writing the cards; Messages and `denial-contacts` only read them. Since
+   writing the cards; Messages and `larks-contacts` only read them. Since
    round 3, vdirsyncer's collection subfolders are read one level deep, and
    a card in more than one counts once, by its UID.
 2. MMS: not now. Messages stays SMS only.
@@ -100,9 +100,9 @@ dmail, a few days in the app, plus carrier testing. Not started.
 5. Archive: the flag lives in dmail's store, so every client sees it.
 6. Blocking: dmail keeps a blocked sender's messages in a hidden blocked
    folder instead of dropping them.
-7. Emoji font: `noto-fonts-emoji` on aston, recorded in Phonewave's aston
+7. Emoji font: `noto-fonts-emoji` on aston, recorded in LarksPhone's aston
    README. Installed 2026-10-21.
-8. Inline reply from notifications: later, once Denial's notification server
+8. Inline reply from notifications: later, once Larks's notification server
    has the capability.
 
 ## dmail API

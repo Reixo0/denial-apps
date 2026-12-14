@@ -1,6 +1,6 @@
 //! The call log, and how its numbers, times and lengths read.
 
-use denial_look::words::{fill, tr};
+use larks_look::words::{fill, tr};
 
 /// What happened to a call.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

@@ -1,6 +1,6 @@
-//! Following Denial's settings.json, and the accent it takes from the
+//! Following Larks's settings.json, and the accent it takes from the
 //! wallpaper, with inotify, so a change reaches the app without a restart.
-//! Denial replaces the files atomically, writing beside them and renaming
+//! Larks replaces the files atomically, writing beside them and renaming
 //! over them, which a watch on a file itself would lose; the folders are
 //! watched for the names instead.
 
@@ -38,7 +38,7 @@ impl SettingsWatch {
         let fd = unsafe { OwnedFd::from_raw_fd(fd) };
         let mut names = vec![watch(&fd, &path)?];
         if let Some(accent) = crate::wallpaper_accent_path() {
-            // Denial makes the folder once it has taken an accent; until
+            // Larks makes the folder once it has taken an accent; until
             // then there is none to follow.
             names.extend(watch(&fd, &accent).ok());
         }

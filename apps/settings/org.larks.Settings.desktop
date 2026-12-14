@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Settings
-Comment=Settings for Denial phones
+Comment=Settings for Larks phones
 Exec=/home/logix/.local/bin/settings
-Icon=org.denialwm.Settings
+Icon=org.larks.Settings
 Terminal=false
 Categories=Settings;

@@ -2,8 +2,8 @@
 Type=Application
 Name=Markup
 Comment=Crop and draw on screenshots
-Exec=denial-markup %f
-Icon=org.denialwm.Markup
+Exec=larks-markup %f
+Icon=org.larks.Markup
 Terminal=false
 NoDisplay=true
 MimeType=image/png;

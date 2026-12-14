@@ -5,8 +5,8 @@
 
 use std::time::Duration;
 
-use denial_look::words::{self, tr};
-use denial_look_gpui::{Icon, dp};
+use larks_look::words::{self, tr};
+use larks_look_gpui::{Icon, dp};
 use gpui::{
     Context, Div, Focusable, ObjectFit, SharedString, Stateful, StyledImage, Window, div, img,
     prelude::*, px,
@@ -16,7 +16,7 @@ use serde_json::{Value, json};
 use super::parts::{ROW_GAP, ROW_PAD};
 use super::{Dialog, Layer, Screen, Settings};
 use crate::catalog::{self, Item, Section};
-use crate::{about, apps, clock, denial, droidloom, language};
+use crate::{about, apps, clock, larks, larksdroid, language};
 
 /// An app's icon in the installed apps, in dp.
 pub(super) const APP_ICON: f32 = 36.0;
@@ -81,7 +81,7 @@ impl Settings {
     pub(super) fn own_on(&self, item: &Item) -> bool {
         match item.key {
             "time.auto" => self.clock.as_ref().is_some_and(|clock| clock.network),
-            "android.run" => self.installed.droidloom,
+            "android.run" => self.installed.larksdroid,
             _ => false,
         }
     }
@@ -111,16 +111,16 @@ impl Settings {
                 .detach();
             }
             "android.run" => {
-                if !droidloom::installed() {
-                    return self.note(tr("Droidloom is not installed"), cx);
+                if !larksdroid::installed() {
+                    return self.note(tr("LarksDroid is not installed"), cx);
                 }
-                let on = !self.installed.droidloom;
-                self.installed.droidloom = on;
+                let on = !self.installed.larksdroid;
+                self.installed.larksdroid = on;
                 cx.notify();
                 cx.spawn(async move |this, cx| {
-                    let set = cx.background_spawn(droidloom::set(on)).await;
+                    let set = cx.background_spawn(larksdroid::set(on)).await;
                     let _ = this.update(cx, |view, cx| {
-                        view.installed.droidloom = droidloom::starts();
+                        view.installed.larksdroid = larksdroid::starts();
                         if let Err(said) = set {
                             view.note(
                                 tr("Could not change Android apps: {why}").replace("{why}", &said),
@@ -136,31 +136,31 @@ impl Settings {
         }
     }
 
-    /// The language picked: Denial's, else the one the app shows.
+    /// The language picked: Larks's, else the one the app shows.
     pub(super) fn language_picked(&self) -> usize {
         let kept = self.kept("localization.locale").and_then(Value::as_str);
         match kept.and_then(|word| {
             language::LANGUAGES
                 .iter()
-                .position(|language| language.denial == word)
+                .position(|language| language.larks == word)
         }) {
             Some(ix) => ix,
             None => usize::from(words::language() == words::Language::Chinese),
         }
     }
 
-    /// Changes the language of Denial, of the apps it starts and of the
-    /// system. Settings changes with Denial's settings document.
+    /// Changes the language of Larks, of the apps it starts and of the
+    /// system. Settings changes with Larks's settings document.
     pub(super) fn set_language(&mut self, option: usize, cx: &mut Context<Self>) {
         let Some(language) = language::LANGUAGES.get(option) else {
             return;
         };
-        let (word, locale) = (language.denial, language.locale);
+        let (word, locale) = (language.larks, language.locale);
         self.change(
             "Language",
             move |document| {
-                denial::put(document, "localization.locale", json!(word));
-                denial::put(
+                larks::put(document, "localization.locale", json!(word));
+                larks::put(
                     document,
                     "applicationEnvironment.default.LANG",
                     json!(locale),

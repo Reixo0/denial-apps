@@ -69,7 +69,7 @@ impl Face {
 pub fn register(cx: &mut App) {
     let fonts = FACES.iter().map(|face| Cow::Borrowed(face.data)).collect();
     if let Err(error) = cx.text_system().add_fonts(fonts) {
-        eprintln!("denial-markup: fonts: {error}");
+        eprintln!("larks-markup: fonts: {error}");
     }
 }
 

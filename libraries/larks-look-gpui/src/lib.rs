@@ -1,21 +1,21 @@
-//! Denial's mobile materials as GPUI elements: islands, glass groups and
+//! Larks's mobile materials as GPUI elements: islands, glass groups and
 //! chips with the fills, edges and shadows of docs/MOBILE_APP_MATERIALS.md,
 //! the text field and the icons the apps share. The values come from
-//! `denial-look`; this crate only builds elements from them.
+//! `larks-look`; this crate only builds elements from them.
 
 mod icons;
 pub mod input;
 
-use denial_look::{CONTROL_FILL, INSET, Look, floating, mobile, nested_radius};
+use larks_look::{CONTROL_FILL, INSET, Look, floating, mobile, nested_radius};
 use gpui::{BoxShadow, Div, Hsla, Pixels, Styled, div, point, prelude::*, px, relative, rgba};
 
 pub use icons::{Assets, Icon, icon};
 
 /// `text` in the app's language, when the app translates it
-/// (`denial_look::words`); other text, as a network's name, as it is.
+/// (`larks_look::words`); other text, as a network's name, as it is.
 pub fn say(text: impl Into<gpui::SharedString>) -> gpui::SharedString {
     let text = text.into();
-    match denial_look::words::translate(&text) {
+    match larks_look::words::translate(&text) {
         Some(translated) => translated.into(),
         None => text,
     }

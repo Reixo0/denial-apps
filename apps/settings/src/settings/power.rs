@@ -2,10 +2,10 @@
 //! it is. Everything comes from UPower as a fresh `battery::State`; nothing
 //! here changes the phone.
 
-use denial_look::words::{fill, tr};
+use larks_look::words::{fill, tr};
 use std::time::Duration;
 
-use denial_look_gpui::{Icon, island};
+use larks_look_gpui::{Icon, island};
 use gpui::{Context, Div, SharedString, prelude::*};
 
 use super::{Layer, Settings};

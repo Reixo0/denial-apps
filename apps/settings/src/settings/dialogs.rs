@@ -2,13 +2,13 @@
 //! on the keyboard while it is up: picking one option, confirming what
 //! cannot be undone, and the passwords and names Wi-Fi asks for.
 
-use denial_look::words::fill;
+use larks_look::words::fill;
 use std::time::Instant;
 
-use denial_look::mobile::TOUCH;
-use denial_look::{Tween, decelerate, floating, motion};
-use denial_look_gpui::input::TextInput;
-use denial_look_gpui::{Icon, color, control_radius, dp, icon, island, say, solid};
+use larks_look::mobile::TOUCH;
+use larks_look::{Tween, decelerate, floating, motion};
+use larks_look_gpui::input::TextInput;
+use larks_look_gpui::{Icon, color, control_radius, dp, icon, island, say, solid};
 use gpui::{
     Context, Div, Entity, Focusable, FontWeight, SharedString, Stateful, Window, div, prelude::*,
     px,
@@ -18,7 +18,7 @@ use super::bound::PinRequest;
 use super::parts::{Fill, ROW_GAP};
 use super::{Dialog, Settings};
 use crate::bluetooth::Ask;
-use crate::denial;
+use crate::larks;
 use crate::lock;
 use crate::wifi::{self, Security};
 
@@ -217,7 +217,7 @@ impl Settings {
                         "Goes back to {rate} in {count} seconds",
                         &[
                             ("rate", back.as_ref()),
-                            ("count", &denial::KEEP.as_secs().to_string()),
+                            ("count", &larks::KEEP.as_secs().to_string()),
                         ],
                     ),
                     false,
@@ -444,7 +444,7 @@ impl Settings {
             .rounded(control_radius(&self.look))
             .bg(color(
                 self.look.palette.foreground,
-                denial_look::CONTROL_FILL,
+                larks_look::CONTROL_FILL,
             ))
             .child(div().flex_1().min_w_0().child(input.clone()))
             .children(reveal)

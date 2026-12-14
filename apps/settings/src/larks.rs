@@ -1,7 +1,7 @@
-//! Denial through its control socket (deniald, Denial's
+//! Larks through its control socket (larksd, Larks's
 //! docs/protocol/control-v1.md): the panel's brightness and refresh rate,
-//! the media volume, and Denial's settings document, which holds the
-//! appearance, the screen timeout and the other settings Denial keeps. One
+//! the media volume, and Larks's settings document, which holds the
+//! appearance, the screen timeout and the other settings Larks keeps. One
 //! request per connection; the document is followed by a subscription that
 //! streams it on every change.
 
@@ -15,7 +15,7 @@ use serde_json::{Value, json};
 use std::os::unix::net::UnixStream;
 
 const RETRY: Duration = Duration::from_secs(2);
-/// How long a new refresh rate waits to be kept before Denial undoes it.
+/// How long a new refresh rate waits to be kept before Larks undoes it.
 pub const KEEP: Duration = Duration::from_secs(15);
 
 /// The phone's panel.
@@ -29,7 +29,7 @@ pub struct Output {
     pub rates: Vec<u32>,
 }
 
-/// A monitor beside the phone, as Denial shows it.
+/// A monitor beside the phone, as Larks shows it.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Monitor {
     /// Its connector: `DP-1`.
@@ -85,7 +85,7 @@ pub fn internal(name: &str) -> bool {
         .any(|prefix| name.starts_with(prefix))
 }
 
-/// What Denial's settings document says about the display.
+/// What Larks's settings document says about the display.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Prefs {
     pub dark: bool,
@@ -107,7 +107,7 @@ impl Prefs {
     }
 }
 
-/// The value at `path` in Denial's settings document, its keys joined by
+/// The value at `path` in Larks's settings document, its keys joined by
 /// dots: `notifications.doNotDisturb`. Null when it is not there.
 pub fn at<'a>(document: &'a Value, path: &str) -> &'a Value {
     path.split('.').fold(document, |value, key| &value[key])
@@ -124,7 +124,7 @@ pub fn put(document: &mut Value, path: &str, value: Value) {
     *target = value;
 }
 
-/// Why Denial said no, as it put it.
+/// Why Larks said no, as it put it.
 pub struct Refusal(pub String);
 
 impl From<std::io::Error> for Refusal {
@@ -139,20 +139,20 @@ impl From<serde_json::Error> for Refusal {
     }
 }
 
-/// The way to deniald.
+/// The way to larksd.
 #[derive(Clone)]
 pub struct Link {
     socket: PathBuf,
 }
 
 impl Link {
-    /// Denial's control socket, as deniald exports it to what it starts.
+    /// Larks's control socket, as larksd exports it to what it starts.
     pub fn new() -> Self {
-        let socket = std::env::var_os("DENIAL_SOCKET")
+        let socket = std::env::var_os("LARKS_SOCKET")
             .map(PathBuf::from)
             .unwrap_or_else(|| {
                 let runtime = std::env::var_os("XDG_RUNTIME_DIR").unwrap_or_default();
-                PathBuf::from(runtime).join("denial/control.sock")
+                PathBuf::from(runtime).join("larks/control.sock")
             });
         Link { socket }
     }
@@ -252,23 +252,23 @@ impl Link {
         Ok(())
     }
 
-    /// Denial's version: the release installed, or the build's identity.
+    /// Larks's version: the release installed, or the build's identity.
     pub async fn version(&self) -> Result<String, Refusal> {
-        let version = self.call("denial.version", None).await?;
+        let version = self.call("larks.version", None).await?;
         version["version"]
             .as_str()
             .map(str::to_owned)
-            .ok_or_else(|| Refusal("Denial did not say its version".to_owned()))
+            .ok_or_else(|| Refusal("Larks did not say its version".to_owned()))
     }
 
-    /// The media volume, 0 to 1. Answered with Denial's level rather than
+    /// The media volume, 0 to 1. Answered with Larks's level rather than
     /// asked of PipeWire, as the shade's slider is.
     pub async fn volume(&self) -> Result<f32, Refusal> {
         let audio = self.call("audio.get", None).await?;
         audio["level"]
             .as_f64()
             .map(|level| (level as f32).clamp(0.0, 1.0))
-            .ok_or_else(|| Refusal("Denial has no volume".to_owned()))
+            .ok_or_else(|| Refusal("Larks has no volume".to_owned()))
     }
 
     /// Sets the media volume; `serial` tells this request's answer apart.
@@ -281,7 +281,7 @@ impl Link {
         .map(drop)
     }
 
-    /// Changes Denial's settings document with `edit`, again on a fresh copy
+    /// Changes Larks's settings document with `edit`, again on a fresh copy
     /// when another change got there first.
     pub async fn edit(&self, edit: impl Fn(&mut Value)) -> Result<(), Refusal> {
         let mut tries = 3;
@@ -307,7 +307,7 @@ impl Link {
         }
     }
 
-    /// Moves the screen named `name` to `rate` until it is kept: Denial goes back by itself
+    /// Moves the screen named `name` to `rate` until it is kept: Larks goes back by itself
     /// after `KEEP`. Answers the change's token.
     pub async fn try_rate(&self, name: &str, rate: u32) -> Result<u64, Refusal> {
         self.try_outputs(name, |mode, _| mode["refresh_millihz"] = json!(rate))
@@ -322,7 +322,7 @@ impl Link {
     }
 
     /// Applies every connected screen as it is, but for the one named
-    /// `name`, whose mode and scale `change` edits; Denial goes back by
+    /// `name`, whose mode and scale `change` edits; Larks goes back by
     /// itself unless the change is kept within `KEEP`.
     async fn try_outputs(
         &self,
@@ -371,7 +371,7 @@ impl Link {
             .await?;
         applied["pending_confirmation"]["token"]
             .as_u64()
-            .ok_or_else(|| Refusal("Denial kept no way back".to_owned()))
+            .ok_or_else(|| Refusal("Larks kept no way back".to_owned()))
     }
 
     pub async fn keep(&self, token: u64) -> Result<(), Refusal> {
@@ -388,8 +388,8 @@ impl Link {
 }
 
 /// The panel's brightness, 0 to 1, as its backlight reads now: the level
-/// deniald works in. Read here rather than through `brightness.get`, which
-/// Denial's shell takes for a change and answers with its brightness popup.
+/// larksd works in. Read here rather than through `brightness.get`, which
+/// Larks's shell takes for a change and answers with its brightness popup.
 pub fn backlight() -> Option<f32> {
     let priority = |kind: &str| match kind.trim() {
         "raw" => 3,
@@ -417,7 +417,7 @@ pub fn backlight() -> Option<f32> {
 async fn answer(answers: &mut BufReader<Async<UnixStream>>) -> Result<Value, Refusal> {
     let mut line = String::new();
     if answers.read_line(&mut line).await? == 0 {
-        return Err(Refusal("deniald closed the connection".to_owned()));
+        return Err(Refusal("larksd closed the connection".to_owned()));
     }
     let mut answer: Value = serde_json::from_str(&line)?;
     if answer["ok"] == true {
@@ -425,14 +425,14 @@ async fn answer(answers: &mut BufReader<Async<UnixStream>>) -> Result<Value, Ref
     } else {
         let code = answer["error"]["code"].as_str().unwrap_or("unknown");
         eprintln!(
-            "settings: deniald said {code}: {}",
+            "settings: larksd said {code}: {}",
             answer["error"]["message"]
         );
         Err(Refusal(code.to_owned()))
     }
 }
 
-/// Denial's own timeout when its settings name none: 15 minutes.
+/// Larks's own timeout when its settings name none: 15 minutes.
 const SCREEN_OFF: u64 = 15 * 60;
 
 /// The dark or light appearance. The shell takes it from the glass
@@ -461,8 +461,8 @@ fn document(snapshot: &Value) -> Result<Value, Refusal> {
     )?)
 }
 
-/// Follows Denial's settings document for as long as `updates` is heard,
-/// or None while deniald does not answer.
+/// Follows Larks's settings document for as long as `updates` is heard,
+/// or None while larksd does not answer.
 pub async fn follow(link: Link, updates: Sender<Option<Value>>) {
     loop {
         let followed = async {
@@ -486,19 +486,19 @@ pub async fn follow(link: Link, updates: Sender<Option<Value>>) {
             return;
         }
         if let Err(Refusal(error)) = followed {
-            eprintln!("settings: following Denial's settings: {error}");
+            eprintln!("settings: following Larks's settings: {error}");
         }
         let _ = updates.send(None).await;
         async_io::Timer::after(RETRY).await;
     }
 }
 
-/// Reads the display through deniald on a phone and prints it: `cargo test
-/// -- --ignored --nocapture reads_denial`.
+/// Reads the display through larksd on a phone and prints it: `cargo test
+/// -- --ignored --nocapture reads_larks`.
 #[cfg(test)]
 #[test]
 #[ignore]
-fn reads_denial() {
+fn reads_larks() {
     futures_lite::future::block_on(async {
         let link = Link::new();
         let output = link.output().await.ok().flatten().unwrap();
@@ -514,12 +514,12 @@ fn reads_denial() {
     });
 }
 
-/// Writes the display's settings back as they are, through deniald on a
-/// phone: `cargo test -- --ignored --nocapture writes_denial`.
+/// Writes the display's settings back as they are, through larksd on a
+/// phone: `cargo test -- --ignored --nocapture writes_larks`.
 #[cfg(test)]
 #[test]
 #[ignore]
-fn writes_denial() {
+fn writes_larks() {
     futures_lite::future::block_on(async {
         let link = Link::new();
         let output = link.output().await.ok().flatten().unwrap();

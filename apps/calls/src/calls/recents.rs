@@ -1,12 +1,12 @@
 //! The tab bar and Recents: the call log in day islands,
 //! Today, Yesterday and Earlier, each with its label inside.
 
-use denial_look::words::tr;
+use larks_look::words::tr;
 use std::time::Instant;
 
-use denial_look::mobile::{GESTURE_INSET, TAB_BAR, content_top};
-use denial_look::{INSET, floating};
-use denial_look_gpui::{Icon, color, dp, icon, island_fill, solid};
+use larks_look::mobile::{GESTURE_INSET, TAB_BAR, content_top};
+use larks_look::{INSET, floating};
+use larks_look_gpui::{Icon, color, dp, icon, island_fill, solid};
 use gpui::{AnyElement, Context, Div, FontWeight, div, list, prelude::*, px, relative};
 
 use super::parts::{Face, Fill, ROW_AVATAR, SMALL_ICON, Segment, place};
@@ -262,7 +262,7 @@ impl Calls {
         let at = match (&self.arrival.leaving, self.arrival.gone(now)) {
             (Some(from), Some(slid)) if self.arrival.slide.is_some() => {
                 let from = from.tab_index().unwrap_or(0) as f32;
-                denial_look::lerp(from, to, slid)
+                larks_look::lerp(from, to, slid)
             }
             _ => to,
         };

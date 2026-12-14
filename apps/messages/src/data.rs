@@ -1,10 +1,10 @@
 //! Conversations as dmail keeps them, how their peers and times read.
 
-use denial_look::words::{fill, tr};
+use larks_look::words::{fill, tr};
 use std::ops::Range;
 
 use ::messages::dmail::{ConversationRow, MessageRow};
-use denial_look::Tween;
+use larks_look::Tween;
 
 use crate::detect::{self, Span};
 
@@ -158,7 +158,7 @@ pub fn initials(peer: &str) -> String {
 /// Whether dmail can send to `peer`: a number as dmail takes it. Sender
 /// names such as a carrier's take no replies.
 pub fn replyable(peer: &str) -> bool {
-    denial_contacts::dialable(peer).is_some_and(|number| number == peer)
+    larks_contacts::dialable(peer).is_some_and(|number| number == peer)
 }
 
 /// Where each word of `query` starts a word of `text`, case ignored, as

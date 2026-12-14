@@ -215,7 +215,7 @@ mod tests {
     #[test]
     fn sees_the_folder_made_and_cards_changed() {
         let root =
-            std::env::temp_dir().join(format!("denial-contacts-watch-{}", std::process::id()));
+            std::env::temp_dir().join(format!("larks-contacts-watch-{}", std::process::id()));
         let folder = root.join("contacts");
         std::fs::create_dir_all(&root).unwrap();
         let mut watch = Watch::new(&folder).unwrap();

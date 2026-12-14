@@ -1,9 +1,9 @@
 //! Keyboard languages, as Gboard's Languages settings have them: English
 //! and Spanish come with the phone, others are language packs downloaded
 //! from the project's list (`index.json`, then `<id>.dkl` beside it) into
-//! `$XDG_DATA_HOME/denial/keyboard/languages/`, where deniald and the
+//! `$XDG_DATA_HOME/larks/keyboard/languages/`, where larksd and the
 //! shell's keyboard find them. Each pack carries its layout, word list,
-//! next words and credits (Denial's compositor/text-prediction/src/pack.rs).
+//! next words and credits (Larks's compositor/text-prediction/src/pack.rs).
 //!
 //! Every call here blocks; Settings runs them in the background.
 
@@ -12,7 +12,7 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use std::time::Duration;
 
-use denial_text_prediction::pack::{self, Header, Pack};
+use larks_text_prediction::pack::{self, Header, Pack};
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
@@ -20,12 +20,12 @@ use sha2::{Digest, Sha256};
 const INDEX: &str =
     "https://github.com/Reixo0/denial-keyboard-languages/releases/download/keyboard-languages/index.json";
 /// A file naming another list, for trying packs before they are published.
-const INDEX_OVERRIDE: &str = "denial/keyboard-languages-url";
-const USER_AGENT: &str = "denial-settings/1.0";
+const INDEX_OVERRIDE: &str = "larks/keyboard-languages-url";
+const USER_AGENT: &str = "larks-settings/1.0";
 const MAX_INDEX: u64 = 1 << 20;
 const MAX_PACK: u64 = 64 << 20;
-const PACKS: &str = "denial/keyboard/languages";
-const DICTIONARIES: &str = "denial/dictionaries";
+const PACKS: &str = "larks/keyboard/languages";
+const DICTIONARIES: &str = "larks/dictionaries";
 
 static AGENT: LazyLock<ureq::Agent> = LazyLock::new(|| {
     ureq::Agent::config_builder()

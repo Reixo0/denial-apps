@@ -5,14 +5,14 @@
 use std::collections::HashMap;
 use std::path::PathBuf;
 
-use denial_look_gpui::{Icon, dp, island, say, solid};
+use larks_look_gpui::{Icon, dp, island, say, solid};
 use gpui::{Context, Div, FontWeight, Stateful, div, prelude::*};
 use serde::Deserialize;
 use serde_json::{Value, json};
 
 use super::{Layer, Settings};
 use crate::catalog::{Item, Kind, Source};
-use crate::denial;
+use crate::larks;
 
 /// Android's GOOGLE_BLUE fallback when no wallpaper seed is available yet.
 const GOOGLE_BLUE: u32 = 0xff1b_6ef3;
@@ -197,11 +197,11 @@ const CONTRAST_STEPS: &[(f64, &str)] = &[
 fn seeds_state_path() -> Option<PathBuf> {
     if let Ok(xdg) = std::env::var("XDG_STATE_HOME") {
         if !xdg.is_empty() {
-            return Some(PathBuf::from(xdg).join("denial/wallpaper-seeds-v1.json"));
+            return Some(PathBuf::from(xdg).join("larks/wallpaper-seeds-v1.json"));
         }
     }
     std::env::var_os("HOME")
-        .map(|home| PathBuf::from(home).join(".local/state/denial/wallpaper-seeds-v1.json"))
+        .map(|home| PathBuf::from(home).join(".local/state/larks/wallpaper-seeds-v1.json"))
 }
 
 fn read_wallpaper_seeds() -> WallpaperSeeds {
@@ -327,12 +327,12 @@ impl Settings {
         self.change(
             "Colors",
             move |document| {
-                denial::put(document, "appearance.accentSource", json!(source));
+                larks::put(document, "appearance.accentSource", json!(source));
                 if let Some(argb) = seed {
-                    denial::put(document, "appearance.customAccentColor", json!(argb as i64));
+                    larks::put(document, "appearance.customAccentColor", json!(argb as i64));
                 }
-                denial::put(document, "appearance.paletteStyle", json!(style));
-                denial::put(document, "appearance.paletteFidelity", json!(false));
+                larks::put(document, "appearance.paletteStyle", json!(style));
+                larks::put(document, "appearance.paletteFidelity", json!(false));
             },
             cx,
         );
@@ -610,7 +610,7 @@ impl Settings {
             this.change(
                 "Dark theme",
                 move |document| {
-                    denial::put(document, "appearance.colorSchemePreference", json!(next));
+                    larks::put(document, "appearance.colorSchemePreference", json!(next));
                 },
                 cx,
             );
@@ -658,8 +658,8 @@ impl Settings {
                     this.change(
                         "Theme style",
                         move |document| {
-                            denial::put(document, "appearance.paletteStyle", json!(id));
-                            denial::put(document, "appearance.paletteFidelity", json!(false));
+                            larks::put(document, "appearance.paletteStyle", json!(id));
+                            larks::put(document, "appearance.paletteFidelity", json!(false));
                         },
                         cx,
                     );
@@ -697,7 +697,7 @@ impl Settings {
             this.change(
                 "Color fidelity",
                 move |document| {
-                    denial::put(document, "appearance.paletteFidelity", json!(next));
+                    larks::put(document, "appearance.paletteFidelity", json!(next));
                 },
                 cx,
             );
@@ -735,7 +735,7 @@ impl Settings {
                     this.change(
                         "Contrast level",
                         move |document| {
-                            denial::put(document, "appearance.paletteContrast", json!(value));
+                            larks::put(document, "appearance.paletteContrast", json!(value));
                         },
                         cx,
                     );

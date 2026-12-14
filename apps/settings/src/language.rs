@@ -1,6 +1,6 @@
-//! The phone's language. Denial's shell and the native apps take it from
-//! Denial's settings document, `localization.locale`; the apps Denial
-//! starts get it as `LANG`, from Denial's application environment; the
+//! The phone's language. Larks's shell and the native apps take it from
+//! Larks's settings document, `localization.locale`; the apps Larks
+//! starts get it as `LANG`, from Larks's application environment; the
 //! system keeps it through systemd's localed, for the next session.
 
 use zbus::Connection;
@@ -8,23 +8,23 @@ use zbus::Connection;
 /// The languages in the order the Language row offers them, each named in
 /// itself there.
 pub struct Language {
-    /// The word Denial keeps it as.
-    pub denial: &'static str,
+    /// The word Larks keeps it as.
+    pub larks: &'static str,
     pub locale: &'static str,
 }
 
 pub const LANGUAGES: [Language; 2] = [
     Language {
-        denial: "english",
+        larks: "english",
         locale: "en_US.UTF-8",
     },
     Language {
-        denial: "simplifiedChinese",
+        larks: "simplifiedChinese",
         locale: "zh_CN.UTF-8",
     },
 ];
 
-/// Sets the system's language. Denial's polkit agent asks for a password
+/// Sets the system's language. Larks's polkit agent asks for a password
 /// where the phone's rules do not allow the change outright.
 pub async fn set_system(locale: &str) -> Result<(), String> {
     let bus = Connection::system()

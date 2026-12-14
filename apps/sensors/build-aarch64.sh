@@ -4,7 +4,7 @@
 # so no newer glibc symbols from the host leak in.
 set -eu
 cd "$(dirname "$0")"
-sysroot=/mnt/development/denial-os/cross/sysroot
+sysroot=/mnt/development/larks-os/cross/sysroot
 target=aarch64-unknown-linux-gnu
 
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc

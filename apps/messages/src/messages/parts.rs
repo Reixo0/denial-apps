@@ -2,12 +2,12 @@
 //! placing of content islands, section chips, blocking states, the action
 //! group under a lifted island and the delete or block dialog.
 
-use denial_look::words::{fill, tr};
+use larks_look::words::{fill, tr};
 use std::time::Instant;
 
-use denial_look::mobile::{AVATAR, TOUCH};
-use denial_look::{INSET, PRESSED_FILL, lerp_rgb, motion, on, palette};
-use denial_look_gpui::{
+use larks_look::mobile::{AVATAR, TOUCH};
+use larks_look::{INSET, PRESSED_FILL, lerp_rgb, motion, on, palette};
+use larks_look_gpui::{
     Icon, color, control_fill, control_radius, dp, glass_group, icon, island, solid,
 };
 use gpui::{
@@ -189,7 +189,7 @@ impl Messages {
     pub(super) fn lift(&self, held: &Held, now: Instant) -> Option<f32> {
         match &self.overlay {
             Some((super::Overlay::Held(shown), lift)) if shown == held => Some(
-                denial_look::ease_out_cubic(lift.segment(0, motion::LIFT).progress(now)),
+                larks_look::ease_out_cubic(lift.segment(0, motion::LIFT).progress(now)),
             ),
             _ => None,
         }
@@ -214,7 +214,7 @@ impl Messages {
             .pt(dp(10.))
             .pl(dp(AVATAR) + px(INSET))
             .flex()
-            .child(denial_look_gpui::chip(&self.look).child(label.into()))
+            .child(larks_look_gpui::chip(&self.look).child(label.into()))
     }
 
     /// A chip that says what blocks something, with its icon; an error reads
@@ -230,7 +230,7 @@ impl Messages {
         } else {
             self.look.palette.foreground
         };
-        denial_look_gpui::chip(&self.look)
+        larks_look_gpui::chip(&self.look)
             .text_color(solid(ink))
             .child(icon(glyph, dp(CHIP_ICON), solid(ink)))
             .child(text.into())
@@ -283,7 +283,7 @@ impl Messages {
     pub(super) fn dialog(
         &self,
         confirm: &Confirm,
-        lift: denial_look::Tween,
+        lift: larks_look::Tween,
         now: Instant,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
@@ -315,7 +315,7 @@ impl Messages {
             ),
         };
         let shown = confirm.clone();
-        let appear = denial_look::decelerate(lift.segment(0, motion::DIM).progress(now));
+        let appear = larks_look::decelerate(lift.segment(0, motion::DIM).progress(now));
         island(&self.look)
             .id("dialog")
             .relative()
@@ -390,7 +390,7 @@ pub(super) fn place(element: impl IntoElement, motion: Motion) -> Div {
 }
 
 /// Text on `fill`: the accent's own, else readable on it.
-pub(super) fn on_fill(look: &denial_look::Look, fill: u32) -> u32 {
+pub(super) fn on_fill(look: &larks_look::Look, fill: u32) -> u32 {
     if fill == look.accent {
         look.on_accent
     } else {

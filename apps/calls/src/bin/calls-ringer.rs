@@ -2,7 +2,7 @@
 //! on it; dmail itself never rings. Turns the screen off while a call on the
 //! earpiece is held to the ear. While the session is locked, posts the call as
 //! a notification of Calls, whose actions the lock screen offers without the
-//! PIN; while it stands, Denial shows Calls' window over the lock screen.
+//! PIN; while it stands, Larks shows Calls' window over the lock screen.
 //! Sleeps on D-Bus, needs no window, and is started at login by
 //! calls-ringer.service. callaudio leaves the sound card on its normal profile
 //! while a call rings here, so the ringtone plays.
@@ -20,7 +20,7 @@ use wayland_protocols_wlr::output_power_management::v1::client::{
     zwlr_output_power_manager_v1::ZwlrOutputPowerManagerV1,
     zwlr_output_power_v1::{Mode, ZwlrOutputPowerV1},
 };
-use denial_contacts::Contacts;
+use larks_contacts::Contacts;
 use std::collections::HashMap;
 use zbus::zvariant::{OwnedObjectPath, Value};
 use zbus::proxy::{CacheProperties, PropertyStream};
@@ -46,9 +46,9 @@ trait Voice1 {
 type Call = (u8, String, String, String, i64);
 
 #[proxy(
-    interface = "org.denialwm.Calls1",
-    default_service = "org.denialwm.Calls",
-    default_path = "/org/denialwm/Calls"
+    interface = "org.larks.Calls1",
+    default_service = "org.larks.Calls",
+    default_path = "/org/larks/Calls"
 )]
 trait App {
     fn decline(&self) -> zbus::Result<()>;
@@ -178,7 +178,7 @@ async fn run() -> zbus::Result<()> {
     loop {
         match event {
             Event::Calls(list) => {
-                // Denial restarting makes a new session; read the lock from
+                // Larks restarting makes a new session; read the lock from
                 // the one there now, and follow that one from here on.
                 if let Some(current) = self::seat_session(&system).await {
                     if seat_session.as_ref().map(|session| session.inner().path())
@@ -306,7 +306,7 @@ async fn run() -> zbus::Result<()> {
     }
 }
 
-/// The session on the phone's seat, whose lock state deniald keeps in logind.
+/// The session on the phone's seat, whose lock state larksd keeps in logind.
 async fn seat_session(system: &Connection) -> Option<SessionProxy<'static>> {
     let uid = unsafe { libc::getuid() };
     let sessions = LogindProxy::new(system).await.ok()?.list_sessions().await.ok()?;
@@ -378,11 +378,11 @@ async fn show_card(
     };
     let hints = HashMap::from([
         ("category", Value::from(category)),
-        ("desktop-entry", Value::from("org.denialwm.Calls")),
+        ("desktop-entry", Value::from("org.larks.Calls")),
         ("urgency", Value::from(2u8)),
         ("resident", Value::from(true)),
         ("suppress-sound", Value::from(true)),
-        ("x-denial-clearable", Value::from(false)),
+        ("x-larks-clearable", Value::from(false)),
     ]);
     match notifications
         .notify("Calls", replaces, "call-start", &card.name(), body, actions, hints, 0)
@@ -487,7 +487,7 @@ fn follow(calls: Vec<Call>, ringing: &mut Option<Arc<AtomicBool>>) {
         (true, false) => {
             open_calls();
             let stop = Arc::new(AtomicBool::new(false));
-            // Android's ringer mode, set in Denial's volume dialog: silent
+            // Android's ringer mode, set in Larks's volume dialog: silent
             // neither rings nor vibrates, vibrate only vibrates.
             let mode = ringer_mode();
             if mode == "normal" {
@@ -511,7 +511,7 @@ fn follow(calls: Vec<Call>, ringing: &mut Option<Arc<AtomicBool>>) {
 
 /// Plays the ringtone over and over until told to stop, as the Ringtone role
 /// so that it follows the ringtone volume rather than the media one.
-/// `sound.ringerMode` from Denial's settings: "normal", "vibrate" or
+/// `sound.ringerMode` from Larks's settings: "normal", "vibrate" or
 /// "silent"; "normal" when it cannot be read. Only this one key is needed,
 /// so it is looked up in the text rather than parsed.
 fn ringer_mode() -> String {
@@ -520,7 +520,7 @@ fn ringer_mode() -> String {
         .or_else(|| {
             std::env::var_os("HOME").map(|home| std::path::Path::new(&home).join(".config"))
         })
-        .map(|config| config.join("denial/settings.json"));
+        .map(|config| config.join("larks/settings.json"));
     let text = path
         .and_then(|path| std::fs::read_to_string(path).ok())
         .unwrap_or_default();
@@ -617,7 +617,7 @@ fn open_calls() {
         Ok(exe) => exe,
         Err(error) => return eprintln!("calls-ringer: {error}"),
     };
-    let app = ["denial-calls", "calls"]
+    let app = ["larks-calls", "calls"]
         .iter()
         .map(|name| exe.with_file_name(name))
         .find(|app| app.exists());

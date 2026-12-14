@@ -2,13 +2,13 @@
 //! buttons, long presses, rows of section islands, blocking states, the
 //! action group under a lifted island, the top group's rows and the dialog.
 
-use denial_look::words::tr;
+use larks_look::words::tr;
 use std::time::Instant;
 
-use denial_contacts::dialable;
-use denial_look::mobile::TOUCH;
-use denial_look::{INSET, PRESSED_FILL, floating, lerp_rgb, motion, on, palette};
-use denial_look_gpui::{
+use larks_contacts::dialable;
+use larks_look::mobile::TOUCH;
+use larks_look::{INSET, PRESSED_FILL, floating, lerp_rgb, motion, on, palette};
+use larks_look_gpui::{
     Icon, color, control_fill, control_radius, dp, glass_group, icon, island, island_edge,
     island_fill, lifted, solid,
 };
@@ -213,7 +213,7 @@ impl Calls {
         self.button(id, Face::Icon(glyph), fill, live, cx, action)
             .size(dp(diameter))
             .rounded_full()
-            .shadow(denial_look_gpui::shadow(&self.look))
+            .shadow(larks_look_gpui::shadow(&self.look))
     }
 
     /// Runs `action` on a long press of `element`, or on a right click with
@@ -274,7 +274,7 @@ impl Calls {
     pub(super) fn lift(&self, held: &Held, now: Instant) -> Option<f32> {
         match &self.overlay {
             Some((super::Overlay::Held(shown), lift)) if shown == held => Some(
-                denial_look::ease_out_cubic(lift.segment(0, motion::LIFT).progress(now)),
+                larks_look::ease_out_cubic(lift.segment(0, motion::LIFT).progress(now)),
             ),
             _ => None,
         }
@@ -464,7 +464,7 @@ impl Calls {
     pub(super) fn dialog(
         &self,
         confirm: &Confirm,
-        lift: denial_look::Tween,
+        lift: larks_look::Tween,
         now: Instant,
         cx: &mut Context<Self>,
     ) -> Stateful<Div> {
@@ -477,7 +477,7 @@ impl Calls {
             ),
         };
         let shown = confirm.clone();
-        let appear = denial_look::decelerate(lift.segment(0, motion::DIM).progress(now));
+        let appear = larks_look::decelerate(lift.segment(0, motion::DIM).progress(now));
         island(&self.look)
             .id("dialog")
             .relative()
@@ -594,7 +594,7 @@ pub(super) fn place(element: impl IntoElement, motion: Motion) -> Div {
 }
 
 /// Text on `fill`: the accent's own, else readable on it.
-pub(super) fn on_fill(look: &denial_look::Look, fill: u32) -> u32 {
+pub(super) fn on_fill(look: &larks_look::Look, fill: u32) -> u32 {
     if fill == look.accent {
         look.on_accent
     } else {

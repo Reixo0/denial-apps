@@ -118,7 +118,7 @@ impl AssetSource for Assets {
                 )
             }));
         }
-        denial_look_gpui::Assets.load(path)
+        larks_look_gpui::Assets.load(path)
     }
 
     fn list(&self, path: &str) -> Result<Vec<SharedString>> {
@@ -127,7 +127,7 @@ impl AssetSource for Assets {
             .map(|g| SharedString::from(g.path()))
             .filter(|p| p.starts_with(path))
             .collect();
-        all.extend(denial_look_gpui::Assets.list(path)?);
+        all.extend(larks_look_gpui::Assets.list(path)?);
         Ok(all)
     }
 }

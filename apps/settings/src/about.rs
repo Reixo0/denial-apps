@@ -1,8 +1,8 @@
 //! What the phone is: read from the kernel's and systemd's files when About
 //! opens. The phone's number and Bluetooth address come from dmail and
-//! BlueZ, which Settings follows anyway; Denial's version from deniald.
+//! BlueZ, which Settings follows anyway; Larks's version from larksd.
 
-use denial_look::words::fill;
+use larks_look::words::fill;
 use std::path::Path;
 use std::time::Duration;
 

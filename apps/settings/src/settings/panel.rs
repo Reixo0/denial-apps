@@ -1,16 +1,16 @@
 //! The Display page: the panel's brightness, the dark or light appearance,
 //! when the idle screen turns off, and the refresh rate. What the user
-//! does goes to deniald through `denial::Link`; the appearance and timeout
-//! come back through Denial's settings, the panel by reading it again.
+//! does goes to larksd through `larks::Link`; the appearance and timeout
+//! come back through Larks's settings, the panel by reading it again.
 
-use denial_look::words::fill;
+use larks_look::words::fill;
 use std::rc::Rc;
 
-use denial_look_gpui::{Icon, island};
+use larks_look_gpui::{Icon, island};
 use gpui::{Context, Div, SharedString, Window, prelude::*};
 
 use super::{Dialog, Layer, Settings};
-use crate::denial::{self, Output};
+use crate::larks::{self, Output};
 
 /// The slider's key while the finger holds it.
 const BRIGHTNESS: &str = "display.brightness";
@@ -29,7 +29,7 @@ impl Settings {
     /// The Display page's islands, top to bottom: brightness, appearance,
     /// then the screen's timeout and refresh rate.
     pub(super) fn display_page(&self, layer: Layer, cx: &mut Context<Self>) -> Vec<Div> {
-        let display = &self.denial;
+        let display = &self.larks;
         if !display.read {
             return Vec::new();
         }
@@ -37,7 +37,7 @@ impl Settings {
             return vec![self.missing(
                 Icon::Display,
                 "Display settings are not available",
-                "Denial, which runs the screen, does not answer",
+                "Larks, which runs the screen, does not answer",
             )];
         };
         let live = layer.live();
@@ -102,9 +102,9 @@ impl Settings {
 
     /// Reads the panel and its brightness again: on the Display page, every
     /// second, so the shade's slider shows here too.
-    pub(super) async fn read_panel(link: denial::Link) -> Option<(Output, Option<f32>)> {
+    pub(super) async fn read_panel(link: larks::Link) -> Option<(Output, Option<f32>)> {
         let output = link.output().await.ok().flatten()?;
-        Some((output, denial::backlight()))
+        Some((output, larks::backlight()))
     }
 
     pub(super) fn take_panel(
@@ -112,7 +112,7 @@ impl Settings {
         panel: Option<(Output, Option<f32>)>,
         cx: &mut Context<Self>,
     ) {
-        let display = &mut self.denial;
+        let display = &mut self.larks;
         let (output, level) = panel.unzip();
         display.output = output;
         // The finger's level stands until it lets go.
@@ -126,26 +126,26 @@ impl Settings {
     /// a time, ending on the last level asked.
     fn set_brightness(&mut self, level: f32, cx: &mut Context<Self>) {
         let level = level.clamp(0.0, 1.0);
-        self.denial.brightness = Some(level);
-        self.denial.wanted = Some((level * 100.0).round() as u8);
+        self.larks.brightness = Some(level);
+        self.larks.wanted = Some((level * 100.0).round() as u8);
         cx.notify();
-        if self.denial.sending {
+        if self.larks.sending {
             return;
         }
-        let (Some(output), link) = (self.denial.output.clone(), self.denial.link.clone()) else {
+        let (Some(output), link) = (self.larks.output.clone(), self.larks.link.clone()) else {
             return;
         };
-        self.denial.sending = true;
+        self.larks.sending = true;
         cx.spawn(async move |this, cx| {
             let mut sent = None;
             loop {
-                let wanted = this.update(cx, |view, _| view.denial.wanted).ok().flatten();
+                let wanted = this.update(cx, |view, _| view.larks.wanted).ok().flatten();
                 if wanted.is_none() || wanted == sent {
-                    let _ = this.update(cx, |view, _| view.denial.sending = false);
+                    let _ = this.update(cx, |view, _| view.larks.sending = false);
                     return;
                 }
                 let percent = wanted.unwrap_or_default();
-                if let Err(denial::Refusal(said)) = link.set_brightness(&output, percent).await {
+                if let Err(larks::Refusal(said)) = link.set_brightness(&output, percent).await {
                     eprintln!("settings: setting the brightness: {said}");
                 }
                 sent = wanted;
@@ -154,18 +154,18 @@ impl Settings {
         .detach();
     }
 
-    /// Switches Denial to the dark or light appearance; every app follows,
+    /// Switches Larks to the dark or light appearance; every app follows,
     /// this one too.
     fn set_dark(&mut self, dark: bool, cx: &mut Context<Self>) {
         self.change(
             "Appearance",
-            move |document| denial::set_dark(document, dark),
+            move |document| larks::set_dark(document, dark),
             cx,
         );
     }
 
     fn choose_screen_off(&mut self, cx: &mut Context<Self>) {
-        let Some(prefs) = self.denial.prefs() else {
+        let Some(prefs) = self.larks.prefs() else {
             return;
         };
         let mut options = SCREEN_OFF.to_vec();
@@ -191,13 +191,13 @@ impl Settings {
     fn set_screen_off(&mut self, seconds: Option<u32>, cx: &mut Context<Self>) {
         self.change(
             "Screen timeout",
-            move |document| denial::set_screen_off(document, seconds),
+            move |document| larks::set_screen_off(document, seconds),
             cx,
         );
     }
 
     fn choose_rate(&mut self, cx: &mut Context<Self>) {
-        let Some(output) = self.denial.output.clone() else {
+        let Some(output) = self.larks.output.clone() else {
             return;
         };
         let picked = output
@@ -217,19 +217,19 @@ impl Settings {
         );
     }
 
-    /// Moves the panel to `rate` and asks whether to keep it. Denial goes
+    /// Moves the panel to `rate` and asks whether to keep it. Larks goes
     /// back by itself if nobody answers, so a rate the panel cannot show
     /// does not leave the screen dark.
     fn try_rate(&mut self, output: &Output, rate: u32, cx: &mut Context<Self>) {
         if rate == output.rate {
             return;
         }
-        let (link, output, back) = (self.denial.link.clone(), output.clone(), output.rate);
+        let (link, output, back) = (self.larks.link.clone(), output.clone(), output.rate);
         cx.spawn(async move |this, cx| {
             let tried = link.try_rate(&output.name, rate).await;
             let _ = this.update(cx, |view, cx| match tried {
                 Ok(token) => view.ask_keep(token, hertz(rate), hertz(back), cx),
-                Err(denial::Refusal(said)) => view.note(
+                Err(larks::Refusal(said)) => view.note(
                     fill(
                         "Could not change the refresh rate: {why}",
                         &[("why", &said)],
@@ -250,8 +250,8 @@ impl Settings {
     ) {
         self.show(Dialog::Keep { token, value, back }, cx);
         cx.spawn(async move |this, cx| {
-            cx.background_executor().timer(denial::KEEP).await;
-            // Denial has gone back on its own; the question is moot.
+            cx.background_executor().timer(larks::KEEP).await;
+            // Larks has gone back on its own; the question is moot.
             let _ = this.update(cx, |view, cx| {
                 if matches!(view.dialog, Some((Dialog::Keep { token: asked, .. }, _)) if asked == token)
                 {
@@ -275,7 +275,7 @@ impl Settings {
         self.dialog = None;
         window.focus(&self.focus_handle, cx);
         cx.notify();
-        let link = self.denial.link.clone();
+        let link = self.larks.link.clone();
         cx.spawn(async move |this, cx| {
             let answered = if keep {
                 link.keep(token).await
@@ -283,9 +283,9 @@ impl Settings {
                 link.undo(token).await
             };
             let _ = this.update(cx, |view, cx| {
-                if let Err(denial::Refusal(said)) = answered {
+                if let Err(larks::Refusal(said)) = answered {
                     view.note(
-                        fill("Could not answer Denial: {why}", &[("why", &said)]),
+                        fill("Could not answer Larks: {why}", &[("why", &said)]),
                         cx,
                     );
                 }
@@ -297,7 +297,7 @@ impl Settings {
     }
 
     fn reread_panel(&mut self, cx: &mut Context<Self>) {
-        let link = self.denial.link.clone();
+        let link = self.larks.link.clone();
         cx.spawn(async move |this, cx| {
             let panel = Self::read_panel(link).await;
             let _ = this.update(cx, |view, cx| view.take_panel(panel, cx));

@@ -2,7 +2,7 @@
 //! name is on the system bus, since it may drive iwd itself, else iwd
 //! directly. Either one is read whole into a `State` at start and again
 //! after every change it signals; what the user does goes to it through a
-//! `Link`. Denial's shell chooses between the two the same way.
+//! `Link`. Larks's shell chooses between the two the same way.
 
 mod iwd;
 mod kernel;

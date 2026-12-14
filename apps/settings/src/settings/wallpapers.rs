@@ -1,5 +1,5 @@
 //! The wallpaper screen: where the shown wallpaper sits, in a preview of
-//! the screen with its zoom and position on sliders; Denial's own wallpaper
+//! the screen with its zoom and position on sliders; Larks's own wallpaper
 //! and the pictures in the wallpaper folder, three to a row in the screen's shape, the one shown
 //! ringed in the accent; under them, Wallhaven's, found as the shell's
 //! picker finds them, with a field to search and More for the next page. A
@@ -11,9 +11,9 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Duration;
 
-use denial_look::INSET;
-use denial_look::words::fill;
-use denial_look_gpui::{Icon, dp, icon, island, say, solid};
+use larks_look::INSET;
+use larks_look::words::fill;
+use larks_look_gpui::{Icon, dp, icon, island, say, solid};
 use gpui::{
     AnyElement, Context, Div, Focusable, ObjectFit, SharedString, Stateful, StyledImage, Task,
     Window, div, img, prelude::*, px,
@@ -245,8 +245,8 @@ impl Settings {
     /// Whether the lock screen draws a wallpaper with depth: the user may
     /// have told it otherwise.
     fn lock_has_depth(&self) -> bool {
-        self.denial.document.as_ref().is_none_or(|document| {
-            crate::denial::at(document, "lockScreen.useSystemWallpaper") != false
+        self.larks.document.as_ref().is_none_or(|document| {
+            crate::larks::at(document, "lockScreen.useSystemWallpaper") != false
         }) && wallpaper::depth_installed()
     }
 
@@ -493,7 +493,7 @@ impl Settings {
                 .h(px(height))
                 .rounded(radius)
                 .overflow_hidden()
-                .bg(denial_look_gpui::control_fill(&self.look))
+                .bg(larks_look_gpui::control_fill(&self.look))
                 .children(picture),
         );
         let along = |at: f32| format!("{:.0}%", (at + 1.0) * 50.0);
@@ -669,7 +669,7 @@ impl Settings {
             .h(px(tile_height))
             .rounded(radius)
             .overflow_hidden()
-            .bg(denial_look_gpui::control_fill(&self.look))
+            .bg(larks_look_gpui::control_fill(&self.look))
             .when(picked, |tile| {
                 tile.border(dp(3.)).border_color(solid(self.look.accent))
             })
@@ -719,7 +719,7 @@ impl Settings {
                             .flex()
                             .items_center()
                             .justify_center()
-                            .bg(denial_look_gpui::color(self.look.palette.canvas, 0.6))
+                            .bg(larks_look_gpui::color(self.look.palette.canvas, 0.6))
                             .font_weight(gpui::FontWeight::SEMIBOLD)
                             .child(format!("{:.0}%", share * 100.0))
                     }));

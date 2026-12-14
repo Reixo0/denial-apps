@@ -1,9 +1,9 @@
 //! The phone's clock, through systemd's timedated
 //! (`org.freedesktop.timedate1` on the system bus): its time zone, whether
 //! it keeps the time from the network, and the time itself when it does
-//! not. The 24-hour clock is Denial's, in its settings document.
+//! not. The 24-hour clock is Larks's, in its settings document.
 
-use denial_look::words::{fill, tr};
+use larks_look::words::{fill, tr};
 use std::time::{SystemTime, UNIX_EPOCH};
 
 use zbus::Connection;
@@ -96,7 +96,7 @@ pub async fn read() -> Option<State> {
     })
 }
 
-/// Calls one of timedated's methods. Denial's polkit agent asks for a
+/// Calls one of timedated's methods. Larks's polkit agent asks for a
 /// password where the phone's rules do not allow the change outright.
 async fn call<B>(method: &str, body: &B) -> Result<(), String>
 where

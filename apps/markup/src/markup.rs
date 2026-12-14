@@ -10,10 +10,10 @@ use std::path::{Path, PathBuf};
 use std::sync::Arc;
 use std::time::Instant;
 
-use denial_look::Look;
-use denial_look::mobile::GESTURE_INSET;
-use denial_look_gpui::input::TextInput;
-use denial_look_gpui::{Icon, color, dp, icon, solid};
+use larks_look::Look;
+use larks_look::mobile::GESTURE_INSET;
+use larks_look_gpui::input::TextInput;
+use larks_look_gpui::{Icon, color, dp, icon, solid};
 use gpui::{
     ClickEvent, Context, DispatchPhase, Entity, FocusHandle, Focusable, FontWeight, Hsla,
     PathBuilder, Pixels, RenderImage, Stateful, Subscription, TextRun, TouchEvent, TouchId,
@@ -28,7 +28,7 @@ use crate::text::{self, FACES, Text};
 
 actions!(markup, [Back]);
 
-/// The phone theme's Monet roles the editor wears, as Denial's shell passes
+/// The phone theme's Monet roles the editor wears, as Larks's shell passes
 /// them; the defaults are Markup's own dark colours on the emulator.
 #[derive(Clone, Copy, Debug)]
 pub struct Colors {
@@ -328,7 +328,7 @@ impl Markup {
             field
         });
         let mut subscriptions = Vec::new();
-        // Denial reports the keyboard instead of lifting the window.
+        // Larks reports the keyboard instead of lifting the window.
         if window.handle_keyboard_inset() {
             subscriptions.push(cx.observe_keyboard_inset(window, |this, window, cx| {
                 let height = f32::from(window.keyboard_inset().height);
@@ -1149,11 +1149,11 @@ impl Markup {
         match written {
             Some(Ok(())) => self.close(window, cx),
             Some(Err(error)) => {
-                eprintln!("denial-markup: saving failed: {error}");
+                eprintln!("larks-markup: saving failed: {error}");
                 self.saving = false;
             }
             None => {
-                eprintln!("denial-markup: saving failed: could not encode");
+                eprintln!("larks-markup: saving failed: could not encode");
                 self.saving = false;
             }
         }
@@ -1161,7 +1161,7 @@ impl Markup {
 
     fn delete(&mut self, window: &mut Window, cx: &mut Context<Self>) {
         if let Err(error) = std::fs::remove_file(&self.path) {
-            eprintln!("denial-markup: deleting failed: {error}");
+            eprintln!("larks-markup: deleting failed: {error}");
         }
         self.close(window, cx);
     }
@@ -1845,7 +1845,7 @@ impl Render for Markup {
                     this.delete(window, cx)
                 }),
             )
-            // Sharing a picture needs Droidloom to hand it to Android.
+            // Sharing a picture needs LarksDroid to hand it to Android.
             .child(self.icon_button("share", Glyph::Share, false, cx, |_, _, _| {}));
 
         let tools = div()

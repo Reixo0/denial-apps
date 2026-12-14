@@ -2,11 +2,11 @@
 //! settings on each page, in sections. Wi-Fi, the mobile network,
 //! Bluetooth, the display and the battery are real and have screens of
 //! their own. A setting on a page says where its value lives (`Source`):
-//! in Denial's settings document, in Denial's volume, worked out by
+//! in Larks's settings document, in Larks's volume, worked out by
 //! Settings itself, or made up for now, kept by the app (`values`) and
 //! reaching nothing on the phone.
 
-use denial_look_gpui::Icon;
+use larks_look_gpui::Icon;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 /// Pages of one kind, one island on the home screen.
@@ -40,7 +40,7 @@ pub enum Content {
     Vpn,
     /// The battery, through UPower.
     Battery,
-    /// The display, through deniald.
+    /// The display, through larksd.
     Display,
     /// The RGB lights, through their LEDs. Listed only on a phone with them.
     Lights,
@@ -51,7 +51,7 @@ pub enum Content {
     KeyboardLanguages,
     /// Gaming: controller emulation and custom performance profile.
     Gaming,
-    /// What the phone is, from the kernel, BlueZ, dmail and deniald.
+    /// What the phone is, from the kernel, BlueZ, dmail and larksd.
     About,
     /// The storage: used and free, and what uses it.
     Storage,
@@ -60,7 +60,7 @@ pub enum Content {
     Privacy(&'static [Section]),
     /// Settings in sections, then the apps installed.
     Apps(&'static [Section]),
-    /// Android through Droidloom: the switch in sections, then how it runs
+    /// Android through LarksDroid: the switch in sections, then how it runs
     /// and its apps.
     Android(&'static [Section]),
     /// The monitor beside the phone: its scale, then settings in sections.
@@ -103,20 +103,20 @@ pub enum Source {
     /// Not on the phone yet: the row shows faint on its kind's start and
     /// cannot be changed.
     Fixed,
-    /// A key in Denial's settings document, by its path
+    /// A key in Larks's settings document, by its path
     /// (`notifications.doNotDisturb`): a toggle's on or off.
-    Denial(&'static str),
-    /// A choice in Denial's document: the words its options are kept as.
+    Larks(&'static str),
+    /// A choice in Larks's document: the words its options are kept as.
     Words(&'static str, &'static [&'static str]),
-    /// A number in Denial's document, from the first to the second, on a
+    /// A number in Larks's document, from the first to the second, on a
     /// slider.
     Range(&'static str, f32, f32),
-    /// A choice in Denial's document kept as a whole number: the numbers
+    /// A choice in Larks's document kept as a whole number: the numbers
     /// its options are kept as.
     Numbers(&'static str, &'static [i64]),
-    /// A colour in Denial's document, kept as the whole number 0xAARRGGBB.
+    /// A colour in Larks's document, kept as the whole number 0xAARRGGBB.
     Color(&'static str),
-    /// The media volume, through Denial.
+    /// The media volume, through Larks.
     Volume,
     /// Faint, showing the media volume: the phone has one volume for now.
     SameAsVolume,
@@ -184,8 +184,8 @@ impl Item {
         self.from(Source::Fixed)
     }
 
-    const fn denial(self, path: &'static str) -> Self {
-        self.from(Source::Denial(path))
+    const fn larks(self, path: &'static str) -> Self {
+        self.from(Source::Larks(path))
     }
 
     const fn only(mut self, key: &'static str, options: &'static [usize]) -> Self {
@@ -225,7 +225,7 @@ pub static FINGERPRINT_UNLOCK: Item = item(
     Kind::Toggle(true),
 )
 .icon(Icon::Fingerprint)
-.denial("lockScreen.fingerprintUnlock");
+.larks("lockScreen.fingerprintUnlock");
 
 pub static FINGERPRINT_SCREEN_OFF: Item = item(
     "fingerprint.screenoff",
@@ -233,9 +233,9 @@ pub static FINGERPRINT_SCREEN_OFF: Item = item(
     Kind::Toggle(true),
 )
 .detail("Unlock using fingerprint when the screen is off")
-.denial("lockScreen.screenOffFingerprintUnlock");
+.larks("lockScreen.screenOffFingerprintUnlock");
 
-/// The accent colours to pick besides the wallpaper's, as Denial keeps
+/// The accent colours to pick besides the wallpaper's, as Larks keeps
 /// them: ARGB.
 pub const ACCENTS: [(&str, u32); 6] = [
     ("Lavender", 0xFFD0BCFF),
@@ -407,7 +407,7 @@ pub static GROUPS: &[Group] = &[
                             )),
                             item("sound.appvolume", "Per-app volume", Kind::Toggle(true))
                                 .detail("Show per-app volume control in the volume dialog when apps play audio")
-                                .denial("sound.appVolume"),
+                                .larks("sound.appVolume"),
                         ],
                     ),
                     section(
@@ -416,7 +416,7 @@ pub static GROUPS: &[Group] = &[
                             item(
                                 "sound.ringtone",
                                 "Ringtone",
-                                Kind::Choice(&["Denial", "Glass", "Pulse", "Morning", "Silent"], 0),
+                                Kind::Choice(&["Larks", "Glass", "Pulse", "Morning", "Silent"], 0),
                             )
                             .fixed(),
                             item("sound.vibrate", "Vibrate for calls", Kind::Toggle(true))
@@ -429,7 +429,7 @@ pub static GROUPS: &[Group] = &[
                         &[
                             item("sound.touch", "Touch sounds", Kind::Toggle(false)).fixed(),
                             item("sound.keys", "Keyboard vibration", Kind::Toggle(true))
-                                .denial("sound.keyboardVibration"),
+                                .larks("sound.keyboardVibration"),
                         ],
                     ),
                 ]),
@@ -444,7 +444,7 @@ pub static GROUPS: &[Group] = &[
                         item("notifications.dnd", "Do not disturb", Kind::Toggle(false))
                             .detail("No popups, sounds or vibration")
                             .icon(Icon::Moon)
-                            .denial("notifications.doNotDisturb"),
+                            .larks("notifications.doNotDisturb"),
                     ]),
                     section(
                         "Lock screen",
@@ -460,7 +460,7 @@ pub static GROUPS: &[Group] = &[
                             )),
                             item("notifications.wake", "Wake the screen", Kind::Toggle(true))
                                 .detail("When a notification arrives")
-                                .denial("notifications.wakeScreen"),
+                                .larks("notifications.wakeScreen"),
                         ],
                     ),
                     section(
@@ -521,7 +521,7 @@ pub static GROUPS: &[Group] = &[
                                 "Allow window-level blurs",
                                 Kind::Toggle(true),
                             )
-                            .denial("home.windowBlurs"),
+                            .larks("home.windowBlurs"),
                             item("style.blurstrength", "Blur strength", Kind::Slider(1.0))
                                 .from(Source::Range("home.blurStrength", 0.0, 1.0))
                                 .only("style.blurs", &[1]),
@@ -557,7 +557,7 @@ pub static GROUPS: &[Group] = &[
                         Kind::Toggle(true),
                     )
                     .detail("Turn with the phone when auto-rotate is on; apps always do")
-                    .denial("home.rotate")]),
+                    .larks("home.rotate")]),
                     // Lawnchair's Home screen, Dock and At a Glance settings.
                     section(
                         "Home screen",
@@ -577,20 +577,20 @@ pub static GROUPS: &[Group] = &[
                             item("homescreen.iconsize", "Icon size", Kind::Slider(0.5))
                                 .from(Source::Range("home.iconSizeFactor", 0.5, 1.5)),
                             item("homescreen.labels", "Show icon labels", Kind::Toggle(true))
-                                .denial("home.showLabels"),
+                                .larks("home.showLabels"),
                             item("homescreen.labelsize", "Label size", Kind::Slider(0.5))
                                 .from(Source::Range("home.labelSizeFactor", 0.5, 1.5))
                                 .only("homescreen.labels", &[1]),
                             item("homescreen.wrap", "Auto-adapt icons", Kind::Toggle(false))
                                 .detail("Put icons without an Android shape on a white circle")
-                                .denial("home.wrapIcons"),
+                                .larks("home.wrapIcons"),
                         ],
                     ),
                     section(
                         "Dock",
                         &[
                             item("homescreen.dock", "Show dock", Kind::Toggle(true))
-                                .denial("home.showDock"),
+                                .larks("home.showDock"),
                             item(
                                 "homescreen.dockicons",
                                 "Number of icons",
@@ -604,7 +604,7 @@ pub static GROUPS: &[Group] = &[
                         "At a Glance",
                         &[
                             item("homescreen.glancetime", "Show the time", Kind::Toggle(true))
-                                .denial("home.glanceShowsTime"),
+                                .larks("home.glanceShowsTime"),
                         ],
                     ),
                 ]),
@@ -634,7 +634,7 @@ pub static GROUPS: &[Group] = &[
                                 Kind::Toggle(false),
                             )
                             .detail("Unlock automatically if you input a correct PIN. This is slightly less secure than tapping Enter to confirm.")
-                            .denial("lockScreen.autoPinConfirm")
+                            .larks("lockScreen.autoPinConfirm")
                             .only("security.lock", &[0]),
                             item(
                                 "security.pin.privacy",
@@ -642,7 +642,7 @@ pub static GROUPS: &[Group] = &[
                                 Kind::Toggle(false),
                             )
                             .detail("Disable animations while entering PIN")
-                            .denial("lockScreen.enhancedPinPrivacy")
+                            .larks("lockScreen.enhancedPinPrivacy")
                             .only("security.lock", &[0]),
                             item(
                                 "security.pin.scramble",
@@ -650,7 +650,7 @@ pub static GROUPS: &[Group] = &[
                                 Kind::Toggle(false),
                             )
                             .detail("Randomize keypad numbers each time")
-                            .denial("lockScreen.scramblePinLayout")
+                            .larks("lockScreen.scramblePinLayout")
                             .only("security.lock", &[0]),
                             item("security.fingerprint", "Fingerprint", Kind::Opens)
                                 .icon(Icon::Fingerprint)
@@ -775,16 +775,16 @@ pub static GROUPS: &[Group] = &[
                     &[
                         item("lockscreen.aod", "Always-on display", Kind::Toggle(false))
                             .detail("Show the clock and info while the screen is off")
-                            .denial("lockScreen.alwaysOnDisplay"),
+                            .larks("lockScreen.alwaysOnDisplay"),
                         item("lockscreen.ambientwallpaper", "Ambient wallpaper", Kind::Toggle(false))
                             .detail("Show the lock screen wallpaper on ambient display")
-                            .denial("lockScreen.ambientWallpaper"),
+                            .larks("lockScreen.ambientWallpaper"),
                         item("lockscreen.depth", "Depth wallpaper", Kind::Toggle(false))
                             .detail("Draw the wallpaper subject in front of the lock screen clock")
-                            .denial("lockScreen.depthWallpaper"),
+                            .larks("lockScreen.depthWallpaper"),
                         item("lockscreen.chargingstats", "Charging stats", Kind::Toggle(true))
                             .detail("Display current, voltage, wattage, and temperature while charging")
-                            .denial("lockScreen.chargingStats"),
+                            .larks("lockScreen.chargingStats"),
                     ],
                 ),
                 section(
@@ -846,20 +846,20 @@ pub static GROUPS: &[Group] = &[
                     &[
                         item("lockscreen.ripple", "Ripple animation", Kind::Toggle(true))
                             .detail("Show ripple animation when unlocked with fingerprint")
-                            .denial("lockScreen.fingerprintRipple"),
+                            .larks("lockScreen.fingerprintRipple"),
                         item("lockscreen.fpsuccess", "Authentication success vibration", Kind::Toggle(true))
                             .detail("Vibrate when fingerprint authentication is successful")
-                            .denial("lockScreen.fingerprintSuccessVibrate"),
+                            .larks("lockScreen.fingerprintSuccessVibrate"),
                         item("lockscreen.fperror", "Authentication error vibration", Kind::Toggle(true))
                             .detail("Vibrate when fingerprint authentication fails")
-                            .denial("lockScreen.fingerprintErrorVibrate"),
+                            .larks("lockScreen.fingerprintErrorVibrate"),
                     ],
                 ),
                 section(
                     "Power menu",
                     &[item("lockscreen.powermenu", "Show on secure lock screen", Kind::Toggle(true))
                         .detail("Show the power menu while the device is locked")
-                        .denial("lockScreen.powerMenuOnLockScreen")],
+                        .larks("lockScreen.powerMenuOnLockScreen")],
                 ),
             ]),
         },
@@ -874,17 +874,17 @@ pub static GROUPS: &[Group] = &[
                     &[
                         item("statusbar.sleep", "Tap to sleep", Kind::Toggle(true))
                             .detail("Double-tap on the status bar or lockscreen to turn off the display")
-                            .denial("statusBar.tapToSleep"),
+                            .larks("statusBar.tapToSleep"),
                         item("statusbar.brightness", "Brightness control", Kind::Toggle(false))
                             .detail("Adjust brightness by sliding across the status bar")
-                            .denial("statusBar.brightnessControl"),
+                            .larks("statusBar.brightnessControl"),
                         item(
                             "statusbar.brightnesslock",
                             "Brightness control on lockscreen",
                             Kind::Toggle(false),
                         )
                         .detail("Allow brightness control on the lock screen status bar")
-                        .denial("statusBar.brightnessControlLockscreen")
+                        .larks("statusBar.brightnessControlLockscreen")
                         .only("statusbar.brightness", &[1]),
                         item(
                             "statusbar.pulldown",
@@ -907,7 +907,7 @@ pub static GROUPS: &[Group] = &[
                     &[
                         item("statusbar.lyrics", "Status bar lyrics", Kind::Toggle(false))
                             .detail("Show lyrics in status bar")
-                            .denial("statusBar.lyrics"),
+                            .larks("statusBar.lyrics"),
                         item("statusbar.dynamicbar", "Dynamic Bar", Kind::Opens)
                             .detail("Show a dynamic chip in the status bar for live events"),
                         item("statusbar.cutout", "Cutout progress ring", Kind::Opens)
@@ -974,13 +974,13 @@ pub static GROUPS: &[Group] = &[
                         .only("statusbar.clockchip", &[13]),
                         item("statusbar.btbattery", "Bluetooth battery status", Kind::Toggle(true))
                             .detail("Display battery status for the connected Bluetooth device, if available")
-                            .denial("statusBar.bluetoothBattery"),
+                            .larks("statusBar.bluetoothBattery"),
                         item("statusbar.colored", "Colored icons", Kind::Toggle(false))
                             .detail("Use launcher icons for app notifications")
-                            .denial("statusBar.coloredIcons"),
+                            .larks("statusBar.coloredIcons"),
                         item("statusbar.notifcount", "Notification count", Kind::Toggle(false))
                             .detail("Display the number of pending notifications on each app icon")
-                            .denial("statusBar.notificationCount"),
+                            .larks("statusBar.notificationCount"),
                     ],
                 ),
                 section(
@@ -988,16 +988,16 @@ pub static GROUPS: &[Group] = &[
                     &[
                         item("statusbar.autohide", "Auto-hide", Kind::Toggle(false))
                             .detail("Hide the clock when the launcher is visible")
-                            .denial("statusBar.clockAutoHide"),
+                            .larks("statusBar.clockAutoHide"),
                         item("statusbar.seconds", "Clock seconds", Kind::Toggle(false))
                             .detail("Display seconds next to the clock in the status bar")
-                            .denial("statusBar.clockSeconds"),
+                            .larks("statusBar.clockSeconds"),
                         item("statusbar.period", "Period separator", Kind::Toggle(false))
                             .detail("Show the time with a period instead of a colon (10.45 instead of 10:45)")
-                            .denial("statusBar.clockPeriodSeparator"),
+                            .larks("statusBar.clockPeriodSeparator"),
                         item("statusbar.bold", "Bold clock", Kind::Toggle(false))
                             .detail("Show the status bar clock in bold text")
-                            .denial("statusBar.clockBold"),
+                            .larks("statusBar.clockBold"),
                         item(
                             "statusbar.ampm",
                             "AM/PM style",
@@ -1078,7 +1078,7 @@ pub static GROUPS: &[Group] = &[
                     &[
                         item("statusbar.logo", "Logo", Kind::Toggle(false))
                             .detail("Display a custom logo on the status bar")
-                            .denial("statusBar.logo"),
+                            .larks("statusBar.logo"),
                         item(
                             "statusbar.logo.position",
                             "Logo position",
@@ -1150,13 +1150,13 @@ pub static GROUPS: &[Group] = &[
                         .from(Source::Numbers("quickSettings.headerClockStyle", &[0, 1, 2, 3, 4])),
                         item("quicksettings.waveform", "Waveform seekbar", Kind::Toggle(true))
                             .detail("Show an animated waveform effect for media playback progress")
-                            .denial("quickSettings.mediaWaveform"),
+                            .larks("quickSettings.mediaWaveform"),
                         item("quicksettings.squiggle", "Squiggle animation", Kind::Toggle(true))
                             .detail("Show seekbar squiggle animation in the media panel during playback")
-                            .denial("quickSettings.mediaSquiggle"),
+                            .larks("quickSettings.mediaSquiggle"),
                         item("quicksettings.compactmedia", "Compact media player", Kind::Toggle(false))
                             .detail("Use compact mode for the quick settings media player")
-                            .denial("quickSettings.compactMedia"),
+                            .larks("quickSettings.compactMedia"),
                     ],
                 ),
                 section(
@@ -1192,13 +1192,13 @@ pub static GROUPS: &[Group] = &[
                             .from(Source::Numbers("quickSettings.sliderPosition", &[0, 1])),
                         item("quicksettings.sliderhaptic", "Haptic feedback", Kind::Toggle(true))
                             .detail("Vibrate when adjusting brightness with the slider")
-                            .denial("quickSettings.brightnessSliderHaptic"),
+                            .larks("quickSettings.brightnessSliderHaptic"),
                         item("quicksettings.autobrightness", "Auto-brightness icon", Kind::Toggle(true))
                             .detail("Show adaptive brightness toggle next to the slider")
-                            .denial("quickSettings.autoBrightnessButton"),
+                            .larks("quickSettings.autoBrightnessButton"),
                         item("quicksettings.ringer", "Ringer mode", Kind::Toggle(true))
                             .detail("Show ringer mode icon with the volume slider")
-                            .denial("quickSettings.showRingerMode"),
+                            .larks("quickSettings.showRingerMode"),
                     ],
                 ),
                 section(
@@ -1223,7 +1223,7 @@ pub static GROUPS: &[Group] = &[
                         .from(Source::Numbers("quickSettings.tileIconShape", &[0, 1, 2, 3, 4])),
                         item("quicksettings.hidelabel", "Hide label", Kind::Toggle(false))
                             .detail("Show icon only in tile")
-                            .denial("quickSettings.hideLabel"),
+                            .larks("quickSettings.hideLabel"),
                         item(
                             "quicksettings.tileanimation",
                             "Tile animation",
@@ -1240,7 +1240,7 @@ pub static GROUPS: &[Group] = &[
                             .detail("Customize QS columns and rows"),
                         item("quicksettings.tilehaptic", "Haptic feedback", Kind::Toggle(true))
                             .detail("Vibrate when tapping QS tiles")
-                            .denial("quickSettings.tileHaptic"),
+                            .larks("quickSettings.tileHaptic"),
                     ],
                 ),
                 section(
@@ -1248,7 +1248,7 @@ pub static GROUPS: &[Group] = &[
                     &[
                         item("quicksettings.datausage", "Data usage", Kind::Toggle(false))
                             .detail("Display data usage in the quick settings footer")
-                            .denial("quickSettings.dataUsage"),
+                            .larks("quickSettings.dataUsage"),
                         item(
                             "quicksettings.datausagewindow",
                             "Data usage period",
@@ -1257,11 +1257,11 @@ pub static GROUPS: &[Group] = &[
                         .from(Source::Numbers("quickSettings.dataUsageWindow", &[0, 1]))
                         .only("quicksettings.datausage", &[1]),
                         item("quicksettings.edit", "Edit tiles icon", Kind::Toggle(true))
-                            .denial("quickSettings.showEdit"),
+                            .larks("quickSettings.showEdit"),
                         item("quicksettings.power", "Power menu shortcut", Kind::Toggle(true))
-                            .denial("quickSettings.showPowerMenu"),
+                            .larks("quickSettings.showPowerMenu"),
                         item("quicksettings.settings", "Settings shortcut", Kind::Toggle(true))
-                            .denial("quickSettings.showSettings"),
+                            .larks("quickSettings.showSettings"),
                     ],
                 ),
                 section(
@@ -1269,10 +1269,10 @@ pub static GROUPS: &[Group] = &[
                     &[
                         item("quicksettings.lockpull", "QS pull on secure lock screen", Kind::Toggle(true))
                             .detail("Allow swiping down on the lock screen to open quick settings")
-                            .denial("quickSettings.lockPull"),
+                            .larks("quickSettings.lockPull"),
                         item("quicksettings.securetiles", "Secure tiles require unlock", Kind::Toggle(true))
                             .detail("Require unlocking before interacting with secure tiles")
-                            .denial("quickSettings.secureTilesRequireUnlock"),
+                            .larks("quickSettings.secureTilesRequireUnlock"),
                     ],
                 ),
             ]),
@@ -1288,10 +1288,10 @@ pub static GROUPS: &[Group] = &[
                     &[
                         item("powermenu.advanced", "Advanced restart", Kind::Toggle(true))
                             .detail("Include options to restart into Android, recovery, bootloader or shell in the power menu")
-                            .denial("power.advancedRestart"),
+                            .larks("power.advancedRestart"),
                         item("powermenu.advancedsecured", "Show on secure lock screen", Kind::Toggle(true))
                             .detail("Display advanced restart options on the secure lock screen")
-                            .denial("power.advancedRestartSecured")
+                            .larks("power.advancedRestartSecured")
                             .only("powermenu.advanced", &[1]),
                     ],
                 ),
@@ -1308,10 +1308,10 @@ pub static GROUPS: &[Group] = &[
                     &[
                         item("gestures.navbarhint", "Navigation bar hint", Kind::Toggle(true))
                             .detail("Show the gesture navigation pill at the bottom of the screen")
-                            .denial("gestures.navigationBarHint"),
+                            .larks("gestures.navigationBarHint"),
                         item("gestures.predictiveback", "Predictive back animations", Kind::Toggle(true))
                             .detail("Preview the home screen behind the app while swiping back")
-                            .denial("gestures.predictiveBack"),
+                            .larks("gestures.predictiveBack"),
                     ],
                 ),
                 section(
@@ -1319,10 +1319,10 @@ pub static GROUPS: &[Group] = &[
                     &[
                         item("gestures.backarrow", "Show back arrow", Kind::Toggle(true))
                             .detail("Show an animated arrow when swiping from the screen edge")
-                            .denial("gestures.backGestureArrow"),
+                            .larks("gestures.backGestureArrow"),
                         item("gestures.backhaptic", "Haptic feedback", Kind::Toggle(true))
                             .detail("Vibrate when the back gesture activates")
-                            .denial("gestures.backGestureHaptic"),
+                            .larks("gestures.backGestureHaptic"),
                         item(
                             "gestures.backheight",
                             "Back gesture height",
@@ -1352,7 +1352,7 @@ pub static GROUPS: &[Group] = &[
                         Kind::Toggle(true),
                     )
                     .detail("Briefly flash the screen when a screenshot is taken")
-                    .denial("gestures.screenshotFlash")],
+                    .larks("gestures.screenshotFlash")],
                 ),
             ]),
         }],
@@ -1379,15 +1379,15 @@ pub static GROUPS: &[Group] = &[
             },
             Page {
                 id: "android",
-                title: "Android (Droidloom)",
+                title: "Android (LarksDroid)",
                 icon: Icon::Android,
-                summary: "Android apps, through Droidloom",
+                summary: "Android apps, through LarksDroid",
                 content: Content::Android(&[lead(&[item(
                     "android.run",
                     "Run Android apps",
                     Kind::Toggle(true),
                 )
-                .detail("In their own windows, through Droidloom")
+                .detail("In their own windows, through LarksDroid")
                 .icon(Icon::Android)
                 .from(Source::Own)])]),
             },
@@ -1412,10 +1412,10 @@ pub static GROUPS: &[Group] = &[
                                 .icon(Icon::Language),
                             item("language.pckeys", "PC keys row", Kind::Toggle(false))
                                 .detail("Esc, Tab, Ctrl, Alt, Home, End, arrows")
-                                .denial("osk.pcKeys"),
+                                .larks("osk.pcKeys"),
                             item("language.correct", "Autocorrect", Kind::Toggle(true))
                                 .detail("Fix misspelt words as you type")
-                                .denial("osk.autocorrect"),
+                                .larks("osk.autocorrect"),
                             item(
                                 "language.popup",
                                 "Show the key you press",
@@ -1452,7 +1452,7 @@ pub static GROUPS: &[Group] = &[
                                 .from(Source::Own),
                             item("time.24", "24-hour clock", Kind::Toggle(true))
                                 .detail("17:45 rather than 5:45 PM")
-                                .denial("localization.twentyFourHourClock"),
+                                .larks("localization.twentyFourHourClock"),
                         ],
                     ),
                 ]),
@@ -1493,10 +1493,10 @@ pub static GROUPS: &[Group] = &[
                 id: "updates",
                 title: "Updates",
                 icon: Icon::Update,
-                summary: "Denial 0.9 · up to date",
+                summary: "Larks 0.9 · up to date",
                 content: Content::Hidden(&[
                     lead(&[
-                        item("updates.state", "Up to date", Kind::Info("Denial 0.9"))
+                        item("updates.state", "Up to date", Kind::Info("Larks 0.9"))
                             .detail("Checked today at 09:12")
                             .icon(Icon::Update),
                     ]),
@@ -1594,7 +1594,7 @@ pub fn parent(id: &str) -> Option<&'static Page> {
 }
 
 const fn tuner(key: &'static str, title: &'static str, on: bool, path: &'static str) -> Item {
-    item(key, title, Kind::Toggle(on)).denial(path)
+    item(key, title, Kind::Toggle(on)).larks(path)
 }
 
 /// Pages not listed on their own, each opened by the row in its parent
@@ -1796,10 +1796,10 @@ static SUB_PAGES: &[(&str, Page)] = &[
                 lead(&[
                     item("dynamicbar.on", "Dynamic Bar", Kind::Toggle(false))
                         .detail("Smart status bar chip for active events like recording, media, timers, and more")
-                        .denial("statusBar.dynamicBar"),
+                        .larks("statusBar.dynamicBar"),
                     item("dynamicbar.keyguard", "Dynamic Bar on lock screen", Kind::Toggle(true))
                         .detail("Replace the keyguard indication with a Dynamic Bar chip on the lock screen")
-                        .denial("statusBar.dynamicBarKeyguard")
+                        .larks("statusBar.dynamicBarKeyguard")
                         .only("dynamicbar.on", &[1]),
                     item(
                         "dynamicbar.keyguardbattery",
@@ -1814,19 +1814,19 @@ static SUB_PAGES: &[(&str, Page)] = &[
                     &[
                 item("dynamicbar.event.audiorecording", "Audio recording", Kind::Toggle(true))
                     .detail("Voice recorder and audio capture")
-                    .denial("statusBar.dynamicBarEventAudiorecording")
+                    .larks("statusBar.dynamicBarEventAudiorecording")
                     .only("dynamicbar.on", &[1]),
                 item("dynamicbar.event.media", "Media playback", Kind::Toggle(true))
                     .detail("Now playing music and audio controls")
-                    .denial("statusBar.dynamicBarEventMedia")
+                    .larks("statusBar.dynamicBarEventMedia")
                     .only("dynamicbar.on", &[1]),
                 item("dynamicbar.event.call", "Ongoing call", Kind::Toggle(true))
                     .detail("Incoming and active calls")
-                    .denial("statusBar.dynamicBarEventCall")
+                    .larks("statusBar.dynamicBarEventCall")
                     .only("dynamicbar.on", &[1]),
                 item("dynamicbar.event.notification", "Notifications", Kind::Toggle(true))
                     .detail("Incoming notification alerts")
-                    .denial("statusBar.dynamicBarEventNotification")
+                    .larks("statusBar.dynamicBarEventNotification")
                     .only("dynamicbar.on", &[1]),
                 item(
                     "dynamicbar.compact",
@@ -1834,63 +1834,63 @@ static SUB_PAGES: &[(&str, Page)] = &[
                     Kind::Toggle(true),
                 )
                 .detail("Show notifications as a small chip first; tap to expand")
-                .denial("statusBar.dynamicBarCompactNotifications")
+                .larks("statusBar.dynamicBarCompactNotifications")
                 .only("dynamicbar.event.notification", &[1]),
                 item("dynamicbar.event.timer", "Timer", Kind::Toggle(true))
                     .detail("Countdown timer from the Clock app")
-                    .denial("statusBar.dynamicBarEventTimer")
+                    .larks("statusBar.dynamicBarEventTimer")
                     .only("dynamicbar.on", &[1]),
                 item("dynamicbar.event.stopwatch", "Stopwatch", Kind::Toggle(true))
                     .detail("Running stopwatch from the Clock app")
-                    .denial("statusBar.dynamicBarEventStopwatch")
+                    .larks("statusBar.dynamicBarEventStopwatch")
                     .only("dynamicbar.on", &[1]),
                 item("dynamicbar.event.alarm", "Alarm", Kind::Toggle(true))
                     .detail("Ringing and upcoming alarms")
-                    .denial("statusBar.dynamicBarEventAlarm")
+                    .larks("statusBar.dynamicBarEventAlarm")
                     .only("dynamicbar.on", &[1]),
                 item("dynamicbar.event.charging", "Charging started", Kind::Toggle(true))
                     .detail("Battery level when plugged in")
-                    .denial("statusBar.dynamicBarEventCharging")
+                    .larks("statusBar.dynamicBarEventCharging")
                     .only("dynamicbar.on", &[1]),
                 item("dynamicbar.event.bluetooth", "Bluetooth", Kind::Toggle(true))
                     .detail("Device connection status")
-                    .denial("statusBar.dynamicBarEventBluetooth")
+                    .larks("statusBar.dynamicBarEventBluetooth")
                     .only("dynamicbar.on", &[1]),
                 item("dynamicbar.event.hotspot", "Hotspot", Kind::Toggle(true))
                     .detail("Mobile hotspot active indicator")
-                    .denial("statusBar.dynamicBarEventHotspot")
+                    .larks("statusBar.dynamicBarEventHotspot")
                     .only("dynamicbar.on", &[1]),
                 item("dynamicbar.event.ringer", "Ringer mode", Kind::Toggle(true))
                     .detail("Silent, vibrate, and ring mode changes")
-                    .denial("statusBar.dynamicBarEventRinger")
+                    .larks("statusBar.dynamicBarEventRinger")
                     .only("dynamicbar.on", &[1]),
                 item("dynamicbar.event.vpn", "VPN", Kind::Toggle(true))
                     .detail("Active VPN connection indicator")
-                    .denial("statusBar.dynamicBarEventVpn")
+                    .larks("statusBar.dynamicBarEventVpn")
                     .only("dynamicbar.on", &[1]),
                 item("dynamicbar.event.clipboard", "Clipboard", Kind::Toggle(true))
                     .detail("Copied text and image preview")
-                    .denial("statusBar.dynamicBarEventClipboard")
+                    .larks("statusBar.dynamicBarEventClipboard")
                     .only("dynamicbar.on", &[1]),
                 item("dynamicbar.event.torch", "Flashlight", Kind::Toggle(true))
                     .detail("Flashlight toggle and brightness")
-                    .denial("statusBar.dynamicBarEventTorch")
+                    .larks("statusBar.dynamicBarEventTorch")
                     .only("dynamicbar.on", &[1]),
                 item("dynamicbar.event.promoted", "Ongoing activities", Kind::Toggle(true))
                     .detail("Navigation, deliveries, and other live activities")
-                    .denial("statusBar.dynamicBarEventPromoted")
+                    .larks("statusBar.dynamicBarEventPromoted")
                     .only("dynamicbar.on", &[1]),
                 item("dynamicbar.event.sports", "Sports", Kind::Toggle(true))
                     .detail("Live scores and game updates")
-                    .denial("statusBar.dynamicBarEventSports")
+                    .larks("statusBar.dynamicBarEventSports")
                     .only("dynamicbar.on", &[1]),
                 item("dynamicbar.event.appswitch", "Recent app switch", Kind::Toggle(true))
                     .detail("Show chip when switching between recent apps")
-                    .denial("statusBar.dynamicBarEventAppswitch")
+                    .larks("statusBar.dynamicBarEventAppswitch")
                     .only("dynamicbar.on", &[1]),
                 item("dynamicbar.event.biometric", "Biometric unlock", Kind::Toggle(true))
                     .detail("Show chip on fingerprint or face unlock")
-                    .denial("statusBar.dynamicBarEventBiometric")
+                    .larks("statusBar.dynamicBarEventBiometric")
                     .only("dynamicbar.on", &[1]),
                     ],
                 ),
@@ -1917,7 +1917,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                     Kind::Toggle(false),
                 )
                 .detail("Display and customize current network traffic levels")
-                .denial("statusBar.networkTraffic"),
+                .larks("statusBar.networkTraffic"),
                 item(
                     "statusbar.traffic.mode",
                     "Display mode",
@@ -1931,7 +1931,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                     Kind::Toggle(true),
                 )
                 .detail("Hide the traffic monitor when inactive")
-                .denial("statusBar.networkTrafficAutoHide")
+                .larks("statusBar.networkTrafficAutoHide")
                 .only("statusbar.traffic.on", &[1]),
                 item(
                     "statusbar.traffic.threshold",
@@ -1965,7 +1965,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                     Kind::Toggle(false),
                 )
                 .detail("Hide the network traffic indicator arrows")
-                .denial("statusBar.networkTrafficHideArrows")
+                .larks("statusBar.networkTrafficHideArrows")
                 .only("statusbar.traffic.on", &[1]),
             ])]),
         },
@@ -1986,7 +1986,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                         Kind::Toggle(false),
                     )
                     .detail("Show a progress ring around the camera cutout")
-                    .denial("statusBar.cutoutProgress"),
+                    .larks("statusBar.cutoutProgress"),
                     item(
                         "statusbar.cutout.colormode",
                         "Ring color mode",
@@ -2025,7 +2025,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                             Kind::Toggle(true),
                         )
                         .detail("Show battery level as a ring while charging")
-                        .denial("statusBar.cutoutChargingRing")
+                        .larks("statusBar.cutoutChargingRing")
                         .only("statusbar.cutout.on", &[1]),
                         item(
                             "statusbar.cutout.battery",
@@ -2033,7 +2033,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                             Kind::Toggle(false),
                         )
                         .detail("Always show battery level as a ring")
-                        .denial("statusBar.cutoutBatteryRing")
+                        .larks("statusBar.cutoutBatteryRing")
                         .only("statusbar.cutout.on", &[1]),
                         item(
                             "statusbar.cutout.music",
@@ -2041,7 +2041,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                             Kind::Toggle(false),
                         )
                         .detail("Track media playback progress around the cutout")
-                        .denial("statusBar.cutoutMusicRing")
+                        .larks("statusBar.cutoutMusicRing")
                         .only("statusbar.cutout.on", &[1]),
                     ],
                 ),
@@ -2054,7 +2054,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                             Kind::Toggle(true),
                         )
                         .detail("Fill the ring clockwise; disable for counter-clockwise")
-                        .denial("statusBar.cutoutClockwise")
+                        .larks("statusBar.cutoutClockwise")
                         .only("statusbar.cutout.on", &[1]),
                         item(
                             "statusbar.cutout.bgring",
@@ -2062,7 +2062,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                             Kind::Toggle(true),
                         )
                         .detail("Draw a faint full ring behind the progress arc")
-                        .denial("statusBar.cutoutBgRing")
+                        .larks("statusBar.cutoutBgRing")
                         .only("statusbar.cutout.on", &[1]),
                         item(
                             "statusbar.cutout.glow",
@@ -2070,7 +2070,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                             Kind::Toggle(false),
                         )
                         .detail("Add a halo around the progress ring")
-                        .denial("statusBar.cutoutGlow")
+                        .larks("statusBar.cutoutGlow")
                         .only("statusbar.cutout.on", &[1]),
                         item(
                             "statusbar.cutout.percent",
@@ -2078,7 +2078,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                             Kind::Toggle(false),
                         )
                         .detail("Display progress percentage inside the ring")
-                        .denial("statusBar.cutoutShowPercent")
+                        .larks("statusBar.cutoutShowPercent")
                         .only("statusbar.cutout.on", &[1]),
                     ],
                 ),
@@ -2133,7 +2133,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                     Kind::Toggle(false),
                 )
                 .detail("Display and customize a battery bar above the status bar")
-                .denial("statusBar.batteryBar"),
+                .larks("statusBar.batteryBar"),
                 item(
                     "statusbar.batterybar.thickness",
                     "Thickness",
@@ -2154,7 +2154,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                     Kind::Toggle(true),
                 )
                 .detail("Blend colors based on battery percentage")
-                .denial("statusBar.batteryBarBlend")
+                .larks("statusBar.batteryBarBlend")
                 .only("statusbar.batterybar.on", &[1]),
                 item(
                     "statusbar.batterybar.reverse",
@@ -2162,7 +2162,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                     Kind::Toggle(false),
                 )
                 .detail("Full \u{2192} empty: red \u{2190} green \u{2190} blue \u{2190} red")
-                .denial("statusBar.batteryBarBlendReverse")
+                .larks("statusBar.batteryBarBlendReverse")
                 .only("statusbar.batterybar.blend", &[1]),
                 item(
                     "statusbar.batterybar.color",
@@ -2183,7 +2183,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                     "Charging animation",
                     Kind::Toggle(true),
                 )
-                .denial("statusBar.batteryBarAnimate")
+                .larks("statusBar.batteryBarAnimate")
                 .only("statusbar.batterybar.on", &[1]),
                 item(
                     "statusbar.batterybar.animatecolor",
@@ -2197,7 +2197,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                     "Custom charging color",
                     Kind::Toggle(true),
                 )
-                .denial("statusBar.batteryBarUseChargingColor")
+                .larks("statusBar.batteryBarUseChargingColor")
                 .only("statusbar.batterybar.on", &[1]),
                 item(
                     "statusbar.batterybar.chargingcolor",
@@ -2212,7 +2212,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                     Kind::Toggle(false),
                 )
                 .detail("Use a gradient scaled to battery level")
-                .denial("statusBar.batteryBarGradient")
+                .larks("statusBar.batteryBarGradient")
                 .only("statusbar.batterybar.on", &[1]),
                 item(
                     "statusbar.batterybar.gradientlow",
@@ -2241,7 +2241,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
             content: Content::Settings(&[lead(&[
                 item("quicksettings.header.on", "Header image", Kind::Toggle(false))
                     .detail("Select a background image for quick settings")
-                    .denial("quickSettings.headerImage"),
+                    .larks("quickSettings.headerImage"),
                 item("quicksettings.header.image", "Select image", Kind::Opens)
                     .detail("Select a custom image from your files")
                     .only("quicksettings.header.on", &[1]),
@@ -2315,10 +2315,10 @@ static SUB_PAGES: &[(&str, Page)] = &[
             content: Content::Settings(&[lead(&[
                 item("lockscreen.nowplaying.on", "Now Playing", Kind::Toggle(true))
                     .detail("Show currently playing music info on the lock screen and AOD")
-                    .denial("lockScreen.nowPlaying"),
+                    .larks("lockScreen.nowPlaying"),
                 item("lockscreen.nowplaying.aod", "Show on AOD", Kind::Toggle(true))
                     .detail("Show currently playing track on always-on display")
-                    .denial("lockScreen.nowPlayingAod")
+                    .larks("lockScreen.nowPlayingAod")
                     .only("lockscreen.nowplaying.on", &[1]),
             ])]),
         },
@@ -2333,10 +2333,10 @@ static SUB_PAGES: &[(&str, Page)] = &[
             content: Content::Settings(&[lead(&[
                 item("lockscreen.mediaart.on", "Media cover art", Kind::Toggle(true))
                     .detail("Display media cover art when available")
-                    .denial("lockScreen.mediaArt"),
+                    .larks("lockScreen.mediaArt"),
                 item("lockscreen.mediaart.aod", "Show on AOD", Kind::Toggle(false))
                     .detail("Display media artwork on always-on display")
-                    .denial("lockScreen.mediaArtAod")
+                    .larks("lockScreen.mediaArtAod")
                     .only("lockscreen.mediaart.on", &[1]),
                 item("lockscreen.mediaart.aoddim", "AOD brightness", Kind::Slider(0.35))
                     .from(Source::Range("lockScreen.mediaArtAodDim", 0.0, 100.0))
@@ -2370,7 +2370,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                 lead(&[
                     item("lockscreen.charging.on", "Charging animation", Kind::Toggle(true))
                         .detail("Show visual effects when charging on the lock screen or AOD")
-                        .denial("lockScreen.chargingAnimation"),
+                        .larks("lockScreen.chargingAnimation"),
                     item(
                         "lockscreen.charging.style",
                         "Effect type",
@@ -2425,7 +2425,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                             Kind::Toggle(true),
                         )
                         .detail("Show animation when the lock screen is visible")
-                        .denial("lockScreen.chargingShowOnLockscreen")
+                        .larks("lockScreen.chargingShowOnLockscreen")
                         .only("lockscreen.charging.on", &[1]),
                         item(
                             "lockscreen.charging.aod",
@@ -2433,7 +2433,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
                             Kind::Toggle(true),
                         )
                         .detail("Show animation in ambient display mode")
-                        .denial("lockScreen.chargingShowOnAod")
+                        .larks("lockScreen.chargingShowOnAod")
                         .only("lockscreen.charging.on", &[1]),
                     ],
                 ),
@@ -2450,7 +2450,7 @@ static SUB_PAGES: &[(&str, Page)] = &[
             content: Content::Settings(&[lead(&[
                 item("lockscreen.edgelight.on", "Edge light", Kind::Toggle(false))
                     .detail("Light up the edges of the screen on notification pulse")
-                    .denial("lockScreen.edgeLight"),
+                    .larks("lockScreen.edgeLight"),
                 item("lockscreen.edgelight.pulses", "Pulse count", Kind::Slider(0.50))
                     .detail("Number of pulses for edge light")
                     .from(Source::Range("lockScreen.edgeLightPulseCount", 1.0, 5.0))

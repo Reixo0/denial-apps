@@ -1,8 +1,8 @@
 # Settings
 
-Settings for Denial phones, written with GPUI. It is drawn to Denial's
-mobile materials, Islands (denial/docs/MOBILE_APP_MATERIALS.md), as Messages
-and Calls are. Denial's desktop settings app is a separate program.
+Settings for Larks phones, written with GPUI. It is drawn to Larks's
+mobile materials, Islands (larks/docs/MOBILE_APP_MATERIALS.md), as Messages
+and Calls are. Larks's desktop settings app is a separate program.
 
 The home screen lists the pages in one island per group (Connections,
 Device, Personal, System), the group's name inside its island; the top group
@@ -17,7 +17,7 @@ search ends, then a page goes back home, and at home the window closes.
 
 Wi-Fi is real (`src/wifi.rs`, `src/settings/networks.rs`). It talks to
 NetworkManager when its name is on the system bus, since NetworkManager may
-drive iwd itself, else to iwd directly, as Denial's shell decides; it
+drive iwd itself, else to iwd directly, as Larks's shell decides; it
 switches when either starts or stops. The manager is read whole after every
 change it signals, and the Wi-Fi screens ask it to scan every 10 s while
 they are shown, since managers keep only what their last scan found. The
@@ -28,11 +28,11 @@ Disconnect, Forget (confirmed), the connection's details, and how it is
 joined: by itself or not, metered, and the hardware address
 (NetworkManager only). Hidden networks are added by name. Enterprise
 (802.1X) networks cannot be joined yet. Changes need polkit's yes, which
-NetworkManager gives the user's seat session: Settings started from Denial
+NetworkManager gives the user's seat session: Settings started from Larks
 has it, one started over SSH does not.
 
 Mobile network is real too (`src/mobile.rs`, `src/settings/cellular.rs`):
-it reads dmail, Phonewave's modem service (`org.dmail` on the system bus),
+it reads dmail, LarksPhone's modem service (`org.dmail` on the system bus),
 and follows its property changes. The page shows the network the phone is
 on (operator, type, signal, roaming, VoLTE working, starting or off) or why there is none (SIM locked or
 blocked, no SIM, searching, the modem stopped), the Mobile data switch, which
@@ -59,19 +59,19 @@ address. Settings serves its own pairing agent on the connection it pairs
 from, not as the default agent, so BlueZ asks it only about pairings started
 here: comparing a code, typing a PIN or passkey, or showing one to type on
 the other device. Pairings another device starts go to the default agent,
-Denial's shell.
+Larks's shell.
 
 Display is real (`src/display.rs`, `src/settings/panel.rs`), through
-Denial's control socket (`$DENIAL_SOCKET`, else
-`$XDG_RUNTIME_DIR/denial/control.sock`; Denial's
+Larks's control socket (`$LARKS_SOCKET`, else
+`$XDG_RUNTIME_DIR/larks/control.sock`; Larks's
 docs/protocol/control-v1.md). The page has the panel's brightness, the dark
 or light appearance, when the idle screen turns off (from 30 seconds, or
-never), and the refresh rate. Appearance and timeout live in Denial's
+never), and the refresh rate. Appearance and timeout live in Larks's
 settings document: Settings changes them with `settings.document.apply` and
 follows them with `settings.document.subscribe`. Brightness and the refresh
 rate are read again every second while the page shows, since the shade
-changes them too. A new refresh rate is applied with Denial's confirmation
-timeout: a dialog asks to keep it, and Denial goes back by itself after 15 s
+changes them too. A new refresh rate is applied with Larks's confirmation
+timeout: a dialog asks to keep it, and Larks goes back by itself after 15 s
 if nobody answers, so a rate the panel cannot show does not leave the
 screen dark.
 
@@ -83,12 +83,12 @@ and what the battery is doing (charging and until when, or the time left),
 then its health, charge cycles, temperature and power.
 
 About phone is real (`src/about.rs`, `src/settings/phone.rs`): the model
-and Denial's version (deniald's `denial.version`) at the top, then the
+and Larks's version (larksd's `larks.version`) at the top, then the
 phone's name, its number (dmail's `Modem1.Number`, as the SIM holds it), its
 Wi-Fi and Bluetooth addresses, storage used, the processor, memory and
 panel, and the system, kernel and up time, read from the kernel's files
 each time the page opens. The name is systemd's pretty hostname
-(`src/name.rs`, `org.freedesktop.hostname1`), which Droidloom also gives
+(`src/name.rs`, `org.freedesktop.hostname1`), which LarksDroid also gives
 Android as its device name. A rename, here or on the Bluetooth page, sets it
 and the Bluetooth adapter's name together.
 
@@ -96,63 +96,63 @@ Date and time is real (`src/clock.rs`, `src/settings/system.rs`), through
 systemd's timedated (`org.freedesktop.timedate1`): setting the time from the
 network (NTP), and while that is off the date and the time, typed in a
 dialog; the time zone, picked by a city on a screen of their own; and the
-24-hour clock, Denial's `localization.twentyFourHourClock`, which the shell's
+24-hour clock, Larks's `localization.twentyFourHourClock`, which the shell's
 clocks follow. The page reads timedated again every second while it shows.
 
 Language is real (`src/language.rs`): English or Simplified Chinese. A pick
-sets Denial's `localization.locale`, which the shell and the native apps
-follow at once; `LANG` in Denial's application environment, for the apps
-Denial starts next; and the system's language, through systemd's localed.
-The apps translate through `denial_look::words`, each with its own table of
+sets Larks's `localization.locale`, which the shell and the native apps
+follow at once; `LANG` in Larks's application environment, for the apps
+Larks starts next; and the system's language, through systemd's localed.
+The apps translate through `larks_look::words`, each with its own table of
 words (`src/words.rs` here). The keyboard settings are not on the phone yet.
 
 timedated, localed and hostnamed change things only with polkit's yes: on the Ace 3
-Phonewave's `48-phone-settings.rules` gives it to the phone's owner at the
-phone; elsewhere Denial's polkit agent asks for the password.
+LarksPhone's `48-phone-settings.rules` gives it to the phone's owner at the
+phone; elsewhere Larks's polkit agent asks for the password.
 
 Storage is real: the space used and free on the root filesystem, then what
 uses it, the home folder (counted file by file, on its own filesystem only)
 and the rest as System.
 
-Apps lists every application entry in the XDG data directories that Denial
+Apps lists every application entry in the XDG data directories that Larks
 would show (`src/apps.rs`), with its icon and name; default apps are not on
 the phone yet.
 
-Android is real (`src/droidloom.rs`, `src/settings/android.rs`). Without
-Droidloom's user unit in /usr/lib, the page and the home screen say
-Droidloom is not installed, and the page holds nothing else. Its switch
+Android is real (`src/larksdroid.rs`, `src/settings/android.rs`). Without
+LarksDroid's user unit in /usr/lib, the page and the home screen say
+LarksDroid is not installed, and the page holds nothing else. Its switch
 starts Android now and with each session: the user's
-`graphical-session.target.wants` link to Droidloom's user unit. Restart
-restarts that unit. How Android runs comes from droidloomd's control socket
-(`/run/droidloom/control.sock`, one JSON request and one JSON answer), read
+`graphical-session.target.wants` link to LarksDroid's user unit. Restart
+restarts that unit. How Android runs comes from larksdroidd's control socket
+(`/run/larksdroid/control.sock`, one JSON request and one JSON answer), read
 every two seconds while an Android screen or the home screen shows: ready or
 starting, time running, how long it took to start, memory without the file
 cache and swapped out, the share of the processor since the last reading,
 processes, app processes and threads, Android's version, the model and name
-Android gives apps, and Droidloom's release. Droidloom's unit is read with it
+Android gives apps, and LarksDroid's release. LarksDroid's unit is read with it
 over the session bus. When the unit failed, the page and the home screen say
 so, and the page shows the unit's last journal line from that run
-(`_SYSTEMD_INVOCATION_ID`); when the cell stopped on its own, droidloomd's
+(`_SYSTEMD_INVOCATION_ID`); when the cell stopped on its own, larksdroidd's
 reason. Display size draws Android apps at 85, 100, 115 or 130 percent of
-the size of Denial's own: 160 dpi times the scale Denial gives the Settings
-window, set through droidloomd's `set_dpi`, and the same size per unit of
-scale for every screen in Droidloom's `$XDG_CONFIG_HOME/droidloom/density-v1.json`
-(`dpiPerScale`), which Droidloom watches. The apps are the
-launcher entries Droidloom exports (`X-Droidloom-Package`). An app's screen
+the size of Larks's own: 160 dpi times the scale Larks gives the Settings
+window, set through larksdroidd's `set_dpi`, and the same size per unit of
+scale for every screen in LarksDroid's `$XDG_CONFIG_HOME/larksdroid/density-v1.json`
+(`dpiPerScale`), which LarksDroid watches. The apps are the
+launcher entries LarksDroid exports (`X-LarksDroid-Package`). An app's screen
 opens and stops it, shows its version, dates and storage, clears its cache or
 its storage, opens Android's App info for permissions and notifications, and
 uninstalls it unless it is part of Android.
 
-Monitor is listed only while deniald shows an enabled screen that is not
+Monitor is listed only while larksd shows an enabled screen that is not
 built in (`DSI-`, `eDP-`, `LVDS-`), asked every two seconds; it leaves the
 page when the monitor goes. Scale and Refresh rate set that screen's scale
 and rate through `outputs.apply` and ask to keep them, as the panel's refresh
 rate does; rates of its current resolution that round to the same hertz show
 once. Android apps
-sets the monitor's own size in Droidloom's density file (`outputs`, by
+sets the monitor's own size in LarksDroid's density file (`outputs`, by
 connector); until a size is set for every screen, the page works it out from
 Android's density and the panel's scale. Windows, Roundness and Wallpaper
-are Denial's `layout.windowLayout` and `appearance.monitorCornerRadiusScale`
+are Larks's `layout.windowLayout` and `appearance.monitorCornerRadiusScale`
 and the monitor's entries in the shell's wallpaper file (`outputs`,
 `outputAlignments`, `outputZooms`).
 
@@ -164,7 +164,7 @@ nothing.
 The other pages are tables in `src/catalog.rs`; each setting there says
 where its value lives (`src/settings/bound.rs`):
 
-- In Denial's settings document, changed with `settings.document.apply`
+- In Larks's settings document, changed with `settings.document.apply`
   and followed like the display's: Do not disturb, notifications on the
   lock screen (all or none), waking the screen for one, keyboard vibration,
   fingerprint unlock, the lock's delay once the screen goes off
@@ -173,34 +173,34 @@ where its value lives (`src/settings/bound.rs`):
   the accent, the material and what it takes (glass opacities and frost,
   or blur quality and panel and card opacity), roundness and the lock
   screen's clock and wallpaper.
-- The media volume, through Denial's `audio.get` and `audio.set`, read again
+- The media volume, through Larks's `audio.get` and `audio.set`, read again
   every second while the Sound page shows. Ring and Alarms show the same
   level, faint: the phone has one volume for now.
-- The screen lock: PIN or password, through `deniald --lock-pin` (the
+- The screen lock: PIN or password, through `larksd --lock-pin` (the
   compositor that started Settings names itself in
-  `DENIAL_COMPOSITOR_BINARY`). A new PIN has 6 digits, typed twice. The
+  `LARKS_COMPOSITOR_BINARY`). A new PIN has 6 digits, typed twice. The
   first PIN, or one forgotten, takes the account password; Change PIN takes
   the PIN set now; going back to the password takes the password. A PIN set
   before with 4 to 12 digits still works until it is changed.
 - The fingers (`src/fingerprint.rs`), on a screen of their own behind the
   PIN: the Fingerprint row asks for it, or sets one first when there is
-  none, since Denial's lock screen leaves the reader off without a PIN. The
-  PIN opens Denial's fingerprint session, `sudo -n deniald
+  none, since Larks's lock screen leaves the reader off without a PIN. The
+  PIN opens Larks's fingerprint session, `sudo -n larksd
   --fingerprint-settings`, which adds and removes fingers; a PIN just set
   opens it at once. The device's sudo rule lets the session's user start
   that one command without a password. The session ends after five
   minutes or when the screen closes; the next change asks for the PIN
   again. The count on the Security page is fprintd's list. While the phone
-  is locked Denial holds the reader.
-- The wallpaper (`src/wallpaper.rs`): Denial's own and the pictures in the
-  wallpaper folder (`$DENIAL_WALLPAPER_DIR`, else `~/Pictures/Wallpapers`, as
+  is locked Larks holds the reader.
+- The wallpaper (`src/wallpaper.rs`): Larks's own and the pictures in the
+  wallpaper folder (`$LARKS_WALLPAPER_DIR`, else `~/Pictures/Wallpapers`, as
   the shell has it), three to a row on a screen of their own, from
-  thumbnails kept in `$XDG_CACHE_HOME/denial/settings/wallpapers`. Under
+  thumbnails kept in `$XDG_CACHE_HOME/larks/settings/wallpapers`. Under
   them, Wallhaven's (`src/wallhaven.rs`), asked as the shell's picker asks:
   safe for work, the month's toplist when the field is empty, else the best
   matches, at least the screen's size, the screen's shape first, with
   `WALLHAVEN_API_KEY` when set. More reads the next page; Wallhaven's small
-  pictures are kept in `$XDG_CACHE_HOME/denial/settings/wallhaven`. A tap
+  pictures are kept in `$XDG_CACHE_HOME/larks/settings/wallhaven`. A tap
   downloads the picture into the wallpaper folder as `wallhaven-<id>`, the
   shell's name for it, showing the share received, then sets it. Above them
   all, the shown wallpaper's placement: a small screen with the picture
@@ -211,36 +211,36 @@ where its value lives (`src/settings/bound.rs`):
   `alignmentY` when the finger lets go; the built-in panel's own placement
   goes, and each monitor keeps its own. A
   new wallpaper starts centred at 100 percent. A tap
-  rewrites the shell's `$XDG_STATE_HOME/denial/wallpaper`, which the shell
+  rewrites the shell's `$XDG_STATE_HOME/larks/wallpaper`, which the shell
   follows, and when `wallpaper-depth` is installed starts the lock screen's
   depth mask of the new picture, as the shell's picker does.
 - In Settings' own code (`src/settings/system.rs`): date and time, the
   language, Android starting.
 - The privacy switches (`src/settings/privacy.rs`): the camera, the
   microphone and location, for every app and then for each app that has
-  used it, kept in `~/.config/denial/privacy.json` for the phone's privacy
+  used it, kept in `~/.config/larks/privacy.json` for the phone's privacy
   service (nx809j-privacy), which hands them to PipeWire, the camera
   service and geoclue. The apps come from the service's
-  `$XDG_STATE_HOME/denial/privacy-seen.json`, what uses each now from
-  `$XDG_RUNTIME_DIR/denial/privacy-usage.json`. Without the service the
+  `$XDG_STATE_HOME/larks/privacy-seen.json`, what uses each now from
+  `$XDG_RUNTIME_DIR/larks/privacy-usage.json`. Without the service the
   switches show faint.
 - Not on the phone yet: the keyboard, default apps, the ringtone, vibrating for calls, touch sounds,
   always showing the clock and showing letters as you type. They show faint, on
   their values, and cannot be changed. "Recently sent" says it is not
   available yet.
 - Made up: the rest. Changing one reaches nothing on the phone; the values
-  are kept in `$XDG_STATE_HOME/denial/settings/values.json`
+  are kept in `$XDG_STATE_HOME/larks/settings/values.json`
   (`src/values.rs`), so they stay across restarts.
 
 `settings <page>` opens on a page by its id (`wifi`, `display`, ...). One
-Settings runs at a time: it owns `org.denialwm.Settings` on the session bus,
+Settings runs at a time: it owns `org.larks.Settings` on the session bus,
 and a second `settings <page>` hands the page and its activation token to it
 through `Open` and exits.
 
 ## Dependencies
 
-- `libraries/denial-look` and `libraries/denial-look-gpui`, as in Messages.
-- The local gpui-touch checkout, as in Messages (see its README).
+- `libraries/larks-look` and `libraries/larks-look-gpui`, as in Messages.
+- The local larks-gpui checkout, as in Messages (see its README).
 
 ## Build
 
@@ -251,13 +251,13 @@ cargo run --release
 ```
 
 For the Ace 3, cross-built against its sysroot in
-`/mnt/development/denial-os/cross/sysroot`:
+`/mnt/development/larks-os/cross/sysroot`:
 
 ```sh
 ./build-aston.sh
 ```
 
-Both write to `target/` at the denial-apps root.
+Both write to `target/` at the larks-apps root.
 
 ## Testing on a phone
 
@@ -273,12 +273,12 @@ root:
 - `reads_upower` prints the battery as UPower reports it.
 - `reads_facts` prints what About reads from the kernel; it runs on any
   machine.
-- `reads_denial` prints the panel, its brightness, the display settings and
+- `reads_larks` prints the panel, its brightness, the display settings and
   the volume; run it as the session's user, with `XDG_RUNTIME_DIR` set.
 - `reads_the_lock` prints the lock PIN's length and the enrolled fingers,
   as the session's user.
-- `writes_denial` writes the brightness, appearance and timeout back as they
-  are, through deniald.
+- `writes_larks` writes the brightness, appearance and timeout back as they
+  are, through larksd.
 - `changes_a_saved_network_and_back`, with `WIFI_TEST_NETWORK=<name>`,
   changes how that saved network is joined and puts it back.
 - `leaves_and_rejoins` disconnects from the current network and joins it
@@ -286,7 +286,7 @@ root:
 
 ## Renderer diagnostics
 
-Set `DENIAL_SETTINGS_LOG` to a writable file to keep Settings' and the
+Set `LARKS_SETTINGS_LOG` to a writable file to keep Settings' and the
 renderer's information messages, and every warning and error, when a
 launcher discards stderr. A new log file has mode 0600; an existing one is
 appended to. Without the variable Settings logs nothing.

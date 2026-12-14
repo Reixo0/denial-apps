@@ -1,5 +1,5 @@
 [package]
-name = "denial-look"
+name = "larks-contacts"
 version = "0.1.0"
 edition = "2024"
 license-file.workspace = true
@@ -7,5 +7,6 @@ publish.workspace = true
 
 [dependencies]
 async-io = "2.6"
+base64 = "0.22"
+futures-lite = "2.6"
 libc = "0.2"
-serde_json = "1"

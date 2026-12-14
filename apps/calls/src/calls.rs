@@ -1,8 +1,8 @@
 //! The Calls window: its state, what each action does, and how its screens
 //! are stacked and animated. The modem's calls come from dmail (`dmail`); the
 //! one on screen is `Live`, moved on by what dmail reports. The screens are drawn in the
-//! modules below, all to Denial's mobile materials (Islands,
-//! denial/docs/MOBILE_APP_MATERIALS.md), as Messages draws its own.
+//! modules below, all to Larks's mobile materials (Islands,
+//! larks/docs/MOBILE_APP_MATERIALS.md), as Messages draws its own.
 
 mod call;
 mod contacts;
@@ -10,20 +10,20 @@ mod keypad;
 mod parts;
 mod recents;
 
-use denial_look::words::tr;
+use larks_look::words::tr;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use denial_contacts::{Contacts, Watch, dialable, same_number};
+use larks_contacts::{Contacts, Watch, dialable, same_number};
 use futures_lite::StreamExt;
-use denial_look::mobile::{
+use larks_look::mobile::{
     GESTURE_INSET, GROUP_HEIGHT, KEYBOARD_GAP, ScrollAway, TAB_BAR, content_bottom, dp as dp_lp,
 };
-use denial_look::{
+use larks_look::{
     INSET, Look, SettingsWatch, Tween, decelerate, ease_in_cubic, ease_out_cubic, motion, stagger,
 };
-use denial_look_gpui::input::TextInput;
-use denial_look_gpui::{backing, dp, solid};
+use larks_look_gpui::input::TextInput;
+use larks_look_gpui::{backing, dp, solid};
 use gpui::{
     AnyElement, App, AsyncApp, AsyncWindowContext, ClipboardItem, Context, Div, Entity,
     FocusHandle, Focusable, Font, FontFallbacks, KeyDownEvent, KeyboardInset, ListAlignment,
@@ -294,7 +294,7 @@ struct Keyboard {
 impl Keyboard {
     /// The height now, decelerating like the shell's keyboard.
     fn height(&self, now: Instant) -> f32 {
-        denial_look::lerp(
+        larks_look::lerp(
             self.from,
             self.to,
             ease_out_cubic(self.motion.progress(now)),
@@ -463,7 +463,7 @@ impl Calls {
             this.found.reset(0);
             cx.notify()
         })];
-        // Denial stops lifting the window for the keyboard and reports it
+        // Larks stops lifting the window for the keyboard and reports it
         // instead; elsewhere the window stays as it is.
         if window.handle_keyboard_inset() {
             subscriptions.push(cx.observe_keyboard_inset(window, |this, window, cx| {
@@ -573,15 +573,15 @@ impl Calls {
         }
     }
 
-    /// Takes Denial's look afresh whenever its settings change.
+    /// Takes Larks's look afresh whenever its settings change.
     async fn follow_settings(this: WeakEntity<Self>, cx: &mut AsyncApp) {
         let mut watch = match SettingsWatch::new() {
             Ok(watch) => watch,
-            Err(error) => return eprintln!("calls: following Denial's settings: {error}"),
+            Err(error) => return eprintln!("calls: following Larks's settings: {error}"),
         };
         loop {
             if let Err(error) = watch.changed().await {
-                return eprintln!("calls: following Denial's settings: {error}");
+                return eprintln!("calls: following Larks's settings: {error}");
             }
             let look = cx.background_spawn(async { Look::load() }).await;
             let taken = this.update(cx, |view, cx| {
@@ -1195,7 +1195,7 @@ impl Calls {
         cx.notify();
     }
 
-    /// Denial's Back gesture, Escape and the top group's back button: undoes
+    /// Larks's Back gesture, Escape and the top group's back button: undoes
     /// the innermost state. An overlay closes; then the search bar clears and
     /// lets go; then the screen pops; on a tab, the window closes. A call
     /// goes on behind the screens it goes back to.
@@ -1329,7 +1329,7 @@ impl Calls {
         let dim = if lifted || !layer.live() {
             1.0
         } else {
-            denial_look::lerp(1.0, motion::DIM_ALPHA, self.dim(now))
+            larks_look::lerp(1.0, motion::DIM_ALPHA, self.dim(now))
         };
         Motion {
             opacity: motion.opacity * dim,
@@ -1422,7 +1422,7 @@ impl Calls {
             .left(px(self.arrival.shift(layer, width, now)))
             .w_full()
             // Above the top group the gutter stays on the backing, which
-            // Denial paints the status strip with.
+            // Larks paints the status strip with.
             .child(
                 div()
                     .absolute()
@@ -1477,7 +1477,7 @@ impl Calls {
                     .flex()
                     .justify_center()
                     .opacity(fade.progress(now))
-                    .child(denial_look_gpui::chip(&self.look).child(note.clone()))
+                    .child(larks_look_gpui::chip(&self.look).child(note.clone()))
             });
         div()
             .absolute()
@@ -1654,7 +1654,7 @@ impl Calls {
                 [(_, Layer::Shown)] => shown_in,
                 _ => out,
             };
-            let mut group = denial_look_gpui::glass_group(&self.look)
+            let mut group = larks_look_gpui::glass_group(&self.look)
                 .size_full()
                 .relative()
                 .opacity(opacity);

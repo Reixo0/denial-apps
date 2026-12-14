@@ -1,5 +1,5 @@
 //! The Slider page: what the game mode slider does, slid on and back. The
-//! choice is kept in `~/.config/denial/slider.json` for nx809j-slider, which
+//! choice is kept in `~/.config/larks/slider.json` for nx809j-slider, which
 //! acts on the slider: the flashlight, the camera, or an app picked from the
 //! ones installed.
 
@@ -9,8 +9,8 @@ use std::path::PathBuf;
 use std::rc::Rc;
 use std::time::Instant;
 
-use denial_look::{Tween, decelerate, motion};
-use denial_look_gpui::{dp, island, solid};
+use larks_look::{Tween, decelerate, motion};
+use larks_look_gpui::{dp, island, solid};
 use gpui::{Context, Div, Transformation, div, prelude::*, px, radians};
 use serde_json::{Value, json};
 
@@ -50,7 +50,7 @@ fn file() -> PathBuf {
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))
         .unwrap_or_else(|| PathBuf::from("/nonexistent"));
-    config.join("denial").join("slider.json")
+    config.join("larks").join("slider.json")
 }
 
 impl State {

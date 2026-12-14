@@ -1,5 +1,5 @@
 //! The photos in ~/Pictures/Camera, newest first, and their images for the
-//! gallery: square thumbnails, cached in ~/.cache/denial-camera/thumbnails,
+//! gallery: square thumbnails, cached in ~/.cache/larks-camera/thumbnails,
 //! screen-sized photos, and the whole photo while it is zoomed, decoded on a
 //! thread of their own so the window never waits for a JPEG.
 
@@ -65,7 +65,7 @@ fn thumbnail_path(photo: &Path) -> Option<PathBuf> {
     let cache = std::env::var_os("XDG_CACHE_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".cache")))?;
-    Some(cache.join("denial-camera/thumbnails").join(photo.file_name()?))
+    Some(cache.join("larks-camera/thumbnails").join(photo.file_name()?))
 }
 
 /// Serves `requests` until the window goes away: the zoomed photo first,

@@ -1,8 +1,8 @@
 [Desktop Entry]
 Type=Application
 Name=Messages
-Comment=SMS for Denial phones
+Comment=SMS for Larks phones
 Exec=/home/logix/.local/bin/messages
-Icon=org.denialwm.Messages
+Icon=org.larks.Messages
 Terminal=false
 Categories=Network;

@@ -1,6 +1,6 @@
 //! Settings' words in Simplified Chinese, by their English
-//! (`denial_look::words`). Names of things stay as they are: Wi-Fi,
-//! Bluetooth, Denial, Droidloom, NetworkManager.
+//! (`larks_look::words`). Names of things stay as they are: Wi-Fi,
+//! Bluetooth, Larks, LarksDroid, NetworkManager.
 
 pub static CHINESE: &[(&str, &str)] = &[
     // Pages and their groups.
@@ -43,8 +43,8 @@ pub static CHINESE: &[(&str, &str)] = &[
     ("Installed apps, defaults", "已安装的应用、默认应用"),
     ("Android", "安卓"),
     (
-        "Android apps, through Droidloom",
-        "通过 Droidloom 运行的安卓应用",
+        "Android apps, through LarksDroid",
+        "通过 LarksDroid 运行的安卓应用",
     ),
     ("Language and keyboard", "语言和键盘"),
     ("Language, keyboard", "语言、键盘"),
@@ -62,7 +62,7 @@ pub static CHINESE: &[(&str, &str)] = &[
     ("Alarms", "闹钟"),
     ("Calls", "通话"),
     ("Ringtone", "铃声"),
-    ("Denial", "Denial"),
+    ("Larks", "Larks"),
     ("Glass", "玻璃"),
     ("Pulse", "脉冲"),
     ("Morning", "清晨"),
@@ -271,8 +271,8 @@ pub static CHINESE: &[(&str, &str)] = &[
     ("Android apps", "安卓应用"),
     ("Run Android apps", "运行安卓应用"),
     (
-        "In their own windows, through Droidloom",
-        "通过 Droidloom 在独立窗口中运行",
+        "In their own windows, through LarksDroid",
+        "通过 LarksDroid 在独立窗口中运行",
     ),
     // Android.
     ("Restart", "重启"),
@@ -281,7 +281,7 @@ pub static CHINESE: &[(&str, &str)] = &[
     ("Ready", "已就绪"),
     ("Stopped", "已停止"),
     ("Android {version}", "安卓 {version}"),
-    ("Android (Droidloom)", "安卓（Droidloom）"),
+    ("Android (LarksDroid)", "安卓（LarksDroid）"),
     ("On – failed", "开启 – 出错"),
     ("Failed", "出错"),
     ("Running for", "已运行"),
@@ -311,7 +311,7 @@ pub static CHINESE: &[(&str, &str)] = &[
     ("Default", "默认"),
     ("Large", "大"),
     ("Larger", "更大"),
-    ("Droidloom", "Droidloom"),
+    ("LarksDroid", "LarksDroid"),
     ("Now", "当前"),
     ("This app is no longer installed", "此应用已不再安装"),
     ("Version {version}", "版本 {version}"),
@@ -354,10 +354,10 @@ pub static CHINESE: &[(&str, &str)] = &[
     ("Could not restart Android: {why}", "无法重启安卓：{why}"),
     ("Android said: {why}", "安卓回复：{why}"),
     ("Installed apps", "已安装的应用"),
-    ("Droidloom is not installed", "未安装 Droidloom"),
+    ("LarksDroid is not installed", "未安装 LarksDroid"),
     (
-        "Android apps run through Droidloom; install it to run them",
-        "安卓应用通过 Droidloom 运行；安装后即可使用",
+        "Android apps run through LarksDroid; install it to run them",
+        "安卓应用通过 LarksDroid 运行；安装后即可使用",
     ),
     (
         "Could not change Android apps: {why}",
@@ -491,8 +491,8 @@ pub static CHINESE: &[(&str, &str)] = &[
     // Display.
     ("Display settings are not available", "显示设置不可用"),
     (
-        "Denial, which runs the screen, does not answer",
-        "负责屏幕的 Denial 没有响应",
+        "Larks, which runs the screen, does not answer",
+        "负责屏幕的 Larks 没有响应",
     ),
     ("Brightness", "亮度"),
     ("Appearance", "外观"),
@@ -520,7 +520,7 @@ pub static CHINESE: &[(&str, &str)] = &[
     ("Monitor wallpaper", "显示器壁纸"),
     ("Could not change the scale: {why}", "无法更改缩放：{why}"),
     ("Could not change the size: {why}", "无法更改大小：{why}"),
-    ("Could not answer Denial: {why}", "无法回应 Denial：{why}"),
+    ("Could not answer Larks: {why}", "无法回应 Larks：{why}"),
     ("{count} minutes", "{count} 分钟"),
     ("{count} seconds", "{count} 秒"),
     ("Keep {rate}?", "保留 {rate}？"),
@@ -529,12 +529,12 @@ pub static CHINESE: &[(&str, &str)] = &[
         "{count} 秒后恢复为 {rate}",
     ),
     ("Keep", "保留"),
-    ("Denial does not answer", "Denial 没有响应"),
+    ("Larks does not answer", "Larks 没有响应"),
     ("Could not change {what}: {why}", "无法更改{what}：{why}"),
-    ("Denial did not say its version", "Denial 没有提供版本号"),
-    ("Denial has no volume", "Denial 没有音量"),
-    ("Denial kept no way back", "Denial 无法恢复原设置"),
-    ("deniald closed the connection", "deniald 关闭了连接"),
+    ("Larks did not say its version", "Larks 没有提供版本号"),
+    ("Larks has no volume", "Larks 没有音量"),
+    ("Larks kept no way back", "Larks 无法恢复原设置"),
+    ("larksd closed the connection", "larksd 关闭了连接"),
     // Dialogs.
     ("Cancel", "取消"),
     ("Hide", "隐藏"),
@@ -833,7 +833,7 @@ mod tests {
     #[test]
     fn table_is_sound() {
         assert_eq!(
-            denial_look::words::faults(super::CHINESE),
+            larks_look::words::faults(super::CHINESE),
             Vec::<String>::new()
         );
     }

@@ -1,12 +1,12 @@
 //! A conversation: its bubbles, anchored to the bottom like a chat, the
 //! actions of a held message, the composer and the chips over it.
 
-use denial_look::words::tr;
+use larks_look::words::tr;
 use std::time::Instant;
 
-use denial_look::mobile::{AVATAR_SMALL, COMPOSER_HEIGHT, TOUCH, content_top, dp as dp_lp};
-use denial_look::{INSET, MIN_RADIUS, ease_out_cubic, motion};
-use denial_look_gpui::{Icon, chip, dp, glass_island, icon, island_run, lifted, solid};
+use larks_look::mobile::{AVATAR_SMALL, COMPOSER_HEIGHT, TOUCH, content_top, dp as dp_lp};
+use larks_look::{INSET, MIN_RADIUS, ease_out_cubic, motion};
+use larks_look_gpui::{Icon, chip, dp, glass_island, icon, island_run, lifted, solid};
 use gpui::{
     AnyElement, ClickEvent, Context, Div, Focusable, FontWeight, HighlightStyle, MouseButton,
     StyledText, UnderlineStyle, div, list, prelude::*, px, relative,
@@ -16,7 +16,7 @@ use super::parts::{Face, Fill, ICON, place};
 use super::{Confirm, Held, Layer, Link, Messages, Motion, Overlay};
 use crate::data::{self, Message};
 use crate::segments;
-use denial_look_gpui::input;
+use larks_look_gpui::input;
 
 /// Space beside the bubbles.
 const SIDE: f32 = 16.0;

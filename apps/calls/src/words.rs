@@ -1,5 +1,5 @@
 //! Phone's words in Simplified Chinese, by their English
-//! (`denial_look::words`).
+//! (`larks_look::words`).
 
 pub static CHINESE: &[(&str, &str)] = &[
     // Tabs and screens.
@@ -126,7 +126,7 @@ mod tests {
     #[test]
     fn table_is_sound() {
         assert_eq!(
-            denial_look::words::faults(super::CHINESE),
+            larks_look::words::faults(super::CHINESE),
             Vec::<String>::new()
         );
     }

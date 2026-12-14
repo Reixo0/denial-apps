@@ -1,4 +1,4 @@
-//! The camera thread. braun (Phonewave's camera service) finds the cameras,
+//! The camera thread. braun (LarksPhone's camera service) finds the cameras,
 //! streams them and develops the photos; this thread opens the camera the
 //! window picks, passes on what the window asks, turns braun's previews into
 //! images and names the photos. The window talks to it through `Command`s

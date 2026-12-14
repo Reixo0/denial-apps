@@ -1,5 +1,5 @@
 //! dmail's `org.dmail.Messages1`, the phone's SMS store and sending, and the
-//! modem state from `org.dmail.Modem1`. See Phonewave's
+//! modem state from `org.dmail.Modem1`. See LarksPhone's
 //! services/modem/dmail/DESIGN.md.
 
 use zbus::proxy;

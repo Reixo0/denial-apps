@@ -74,7 +74,7 @@ impl Settings {
         let path = text_path(item);
         self.change(
             item.title,
-            move |document| crate::denial::put(document, path, json!(text)),
+            move |document| crate::larks::put(document, path, json!(text)),
             cx,
         );
     }
@@ -136,7 +136,7 @@ impl Settings {
     }
 }
 
-/// Where `item`'s text is kept in Denial's document.
+/// Where `item`'s text is kept in Larks's document.
 fn text_path(item: &Item) -> &'static str {
     if item.key == "statusbar.customcarrier" {
         "statusBar.customCarrierLabel"

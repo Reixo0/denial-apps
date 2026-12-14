@@ -1,11 +1,11 @@
-//! Denial's application look for native Rust clients.
+//! Larks's application look for native Rust clients.
 //!
-//! Tokens follow Denial's docs/APPLICATION_MATERIALS.md and, on phones,
+//! Tokens follow Larks's docs/APPLICATION_MATERIALS.md and, on phones,
 //! docs/MOBILE_APP_MATERIALS.md: neutral glass for floating groups and chips,
 //! warm opaque surfaces for content. The user's appearance, accent, opacity,
-//! roundness and motion come from ~/.config/denial/settings.json, the
-//! accent taken from the wallpaper from Denial's
-//! ~/.local/state/denial/accent-color-v1, and `SettingsWatch` follows both.
+//! roundness and motion come from ~/.config/larks/settings.json, the
+//! accent taken from the wallpaper from Larks's
+//! ~/.local/state/larks/accent-color-v1, and `SettingsWatch` follows both.
 //! The language the apps' words are in comes from there too (`words`).
 
 mod watch;
@@ -132,7 +132,7 @@ pub mod floating {
     pub const BACKDROP_BLUR: f32 = 40.0;
 }
 
-/// Durations in milliseconds, on Denial's duration scale through
+/// Durations in milliseconds, on Larks's duration scale through
 /// `Look::tween`, and the distances that go with them. MOBILE_APP_MATERIALS.md
 /// has the table they come from.
 pub mod motion {
@@ -184,11 +184,11 @@ pub mod motion {
 /// Layout of a phone screen, in logical pixels (lp) unless marked dp.
 /// Handhelds run at scale 2 for 225 ppi.
 pub mod mobile {
-    /// Logical pixels in an Android dp: Denial lays handheld panels out at
-    /// 225 logical pixels per inch (deniald's HANDHELD_LOGICAL_PPI) and a dp
-    /// is 1/160 inch, so one dp is the same on every Denial phone.
+    /// Logical pixels in an Android dp: Larks lays handheld panels out at
+    /// 225 logical pixels per inch (larksd's HANDHELD_LOGICAL_PPI) and a dp
+    /// is 1/160 inch, so one dp is the same on every Larks phone.
     pub const DP: f32 = 225.0 / 160.0;
-    /// Denial's status strip, above the window: the app is configured below
+    /// Larks's status strip, above the window: the app is configured below
     /// it, and the strip is painted with the window's pixel at (5, 5).
     pub const STATUS_STRIP: f32 = 48.0;
     /// The shell's gesture zone at the bottom of the window: its pill and
@@ -321,26 +321,26 @@ pub struct Look {
     /// The accent for text on opaque surfaces: readable against canvas.
     pub accent_text: u32,
     /// Alpha of the glass tint behind the whole window. At 1.0 the window is
-    /// opaque canvas; below it Denial frosts the desktop behind the window.
+    /// opaque canvas; below it Larks frosts the desktop behind the window.
     pub window_alpha: f32,
     /// The user's app-panel opacity, before the group and chip floors.
     pub panel_alpha: f32,
     pub window_radius: f32,
-    /// Denial's animation duration scale; zero means reduced motion.
+    /// Larks's animation duration scale; zero means reduced motion.
     pub duration_scale: f32,
     /// The user's font family, if they chose one.
     pub font: Option<String>,
 }
 
-/// `$XDG_CONFIG_HOME/denial/settings.json`, else `~/.config/denial/settings.json`.
+/// `$XDG_CONFIG_HOME/larks/settings.json`, else `~/.config/larks/settings.json`.
 fn settings_path() -> Option<PathBuf> {
     std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))
-        .map(|dir| dir.join("denial/settings.json"))
+        .map(|dir| dir.join("larks/settings.json"))
 }
 
-/// Denial's settings document; Null when there is none to read.
+/// Larks's settings document; Null when there is none to read.
 fn settings() -> Value {
     settings_path()
         .and_then(|path| std::fs::read(path).ok())
@@ -348,16 +348,16 @@ fn settings() -> Value {
         .unwrap_or(Value::Null)
 }
 
-/// Where Denial keeps the accent it took from the wallpaper:
-/// `$XDG_STATE_HOME/denial/accent-color-v1`, else under `~/.local/state`.
+/// Where Larks keeps the accent it took from the wallpaper:
+/// `$XDG_STATE_HOME/larks/accent-color-v1`, else under `~/.local/state`.
 fn wallpaper_accent_path() -> Option<PathBuf> {
     std::env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/state")))
-        .map(|dir| dir.join("denial/accent-color-v1"))
+        .map(|dir| dir.join("larks/accent-color-v1"))
 }
 
-/// The wallpaper's accent as Denial keeps it: the magic `DENACNT\0`, the
+/// The wallpaper's accent as Larks keeps it: the magic `DENACNT\0`, the
 /// format 1, then red, green and blue.
 fn wallpaper_accent(bytes: &[u8]) -> Option<u32> {
     match bytes {
@@ -382,7 +382,7 @@ impl Look {
         Self::from_settings_and_wallpaper(settings, None)
     }
 
-    /// The look `settings` give, with the accent Denial took from the
+    /// The look `settings` give, with the accent Larks took from the
     /// wallpaper when they ask for that one.
     pub fn from_settings_and_wallpaper(settings: &Value, wallpaper: Option<u32>) -> Self {
         let appearance = &settings["appearance"];
@@ -393,7 +393,7 @@ impl Look {
                 .filter(|n| n.is_finite())
                 .unwrap_or(default)
         };
-        // noPreference keeps Denial's dark fallback, as the shell does.
+        // noPreference keeps Larks's dark fallback, as the shell does.
         let (scheme, palette) = match appearance["colorSchemePreference"].as_str() {
             Some("preferLight") => (Appearance::Light, palette::LIGHT),
             _ => (Appearance::Dark, palette::DARK),
@@ -518,7 +518,7 @@ const FALLBACK_FONTS: [&str; 5] = [
     "DejaVu Sans",
 ];
 
-/// A one-shot animation on Denial's duration scale. With reduced motion it
+/// A one-shot animation on Larks's duration scale. With reduced motion it
 /// is finished on creation, delay included.
 #[derive(Clone, Copy)]
 pub struct Tween {

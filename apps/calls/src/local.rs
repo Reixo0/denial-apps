@@ -1,5 +1,5 @@
 //! What Calls keeps on the phone across restarts, in
-//! `$XDG_STATE_HOME/denial/calls/`: the favourite contacts in `favourites`,
+//! `$XDG_STATE_HOME/larks/calls/`: the favourite contacts in `favourites`,
 //! by `People::key`, as strings each ended by a NUL, and the calls in
 //! `log`, each as number, direction, time and seconds talked.
 
@@ -13,7 +13,7 @@ fn path(name: &str) -> Option<PathBuf> {
     std::env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".local/state")))
-        .map(|dir| dir.join("denial/calls").join(name))
+        .map(|dir| dir.join("larks/calls").join(name))
 }
 
 /// Saves `fields` at `path`, each ended by a NUL.

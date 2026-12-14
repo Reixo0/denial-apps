@@ -5,12 +5,12 @@
 //! dmail through `mobile::Link`; what changes comes back as a fresh
 //! `mobile::State`.
 
-use denial_look::words::{fill, tr};
-use denial_look_gpui::say;
+use larks_look::words::{fill, tr};
+use larks_look_gpui::say;
 use std::rc::Rc;
 use std::time::Duration;
 
-use denial_look_gpui::{Icon, dp, island};
+use larks_look_gpui::{Icon, dp, island};
 use gpui::{Context, Div, SharedString, Window, prelude::*};
 
 use super::parts::{Fill, ROW_GAP, ROW_PAD, TILE};

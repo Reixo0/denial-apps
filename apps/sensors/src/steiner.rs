@@ -1,5 +1,5 @@
-//! The sensors through steinerd, Phonewave's sensor service (`org.steinerd`
-//! on the system bus, phonewave/services/sensors/steinerd). Its properties
+//! The sensors through steinerd, LarksPhone's sensor service (`org.steinerd`
+//! on the system bus, larks-phone/services/sensors/steinerd). Its properties
 //! are read whole when it appears and follow its change signals after. A
 //! sensor gives readings only while someone claims it, so Sensors claims
 //! them all while its window shows and releases them while it is hidden;

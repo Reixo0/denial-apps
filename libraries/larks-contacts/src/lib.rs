@@ -102,7 +102,7 @@ impl Contacts {
                                 .is_none_or(|uid| uids.insert(uid.clone()))
                         }),
                 ),
-                Err(error) => eprintln!("denial-contacts: {}: {error}", path.display()),
+                Err(error) => eprintln!("larks-contacts: {}: {error}", path.display()),
             }
         }
         Self::new(list)
@@ -286,7 +286,7 @@ mod tests {
     #[test]
     fn reads_collections_one_level_down_once_per_uid() {
         let folder =
-            std::env::temp_dir().join(format!("denial-contacts-load-{}", std::process::id()));
+            std::env::temp_dir().join(format!("larks-contacts-load-{}", std::process::id()));
         let card = |uid: &str, name: &str| {
             format!("BEGIN:VCARD\nVERSION:3.0\nUID:{uid}\nFN:{name}\nEND:VCARD\n")
         };

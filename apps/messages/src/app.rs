@@ -1,16 +1,16 @@
-//! Messages' own name on the session bus, `org.denialwm.Messages`. The
+//! Messages' own name on the session bus, `org.larks.Messages`. The
 //! running Messages owns it; a second `messages <peer>`, or the notifier,
 //! asks it to open the conversation instead of opening another window.
 
 use zbus::proxy;
 
-pub const NAME: &str = "org.denialwm.Messages";
-pub const PATH: &str = "/org/denialwm/Messages";
+pub const NAME: &str = "org.larks.Messages";
+pub const PATH: &str = "/org/larks/Messages";
 
 #[proxy(
-    interface = "org.denialwm.Messages1",
-    default_service = "org.denialwm.Messages",
-    default_path = "/org/denialwm/Messages"
+    interface = "org.larks.Messages1",
+    default_service = "org.larks.Messages",
+    default_path = "/org/larks/Messages"
 )]
 pub trait App {
     /// Shows the conversation with `peer`, or the window as it is when `peer`

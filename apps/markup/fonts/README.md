@@ -1,7 +1,7 @@
 # Markup's fonts
 
 The six fonts of Android's Markup text tool, unchanged, embedded in
-`denial-markup`:
+`larks-markup`:
 
 | Markup  | Font                       | Licence                 |
 |---------|----------------------------|-------------------------|

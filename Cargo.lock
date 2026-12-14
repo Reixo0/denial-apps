@@ -694,9 +694,9 @@ name = "calls"
 version = "0.1.0"
 dependencies = [
  "async-channel",
- "denial-contacts",
- "denial-look",
- "denial-look-gpui",
+ "larks-contacts",
+ "larks-look",
+ "larks-look-gpui",
  "futures-lite",
  "gpui",
  "gpui_platform",
@@ -712,8 +712,8 @@ version = "0.1.0"
 dependencies = [
  "async-channel",
  "braun",
- "denial-look",
- "denial-look-gpui",
+ "larks-look",
+ "larks-look-gpui",
  "gpui",
  "gpui_platform",
  "image",
@@ -1034,7 +1034,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "be1e0bca6c3637f992fc1cc7cbc52a78c1ef6db076dbf1059c4323d6a2048376"
 
 [[package]]
-name = "denial-contacts"
+name = "larks-contacts"
 version = "0.1.0"
 dependencies = [
  "async-io",
@@ -1044,7 +1044,7 @@ dependencies = [
 ]
 
 [[package]]
-name = "denial-look"
+name = "larks-look"
 version = "0.1.0"
 dependencies = [
  "async-io",
@@ -1053,16 +1053,16 @@ dependencies = [
 ]
 
 [[package]]
-name = "denial-look-gpui"
+name = "larks-look-gpui"
 version = "0.1.0"
 dependencies = [
- "denial-look",
+ "larks-look",
  "gpui",
  "unicode-segmentation",
 ]
 
 [[package]]
-name = "denial-text-prediction"
+name = "larks-text-prediction"
 version = "0.0.0"
 dependencies = [
  "flate2",
@@ -2897,8 +2897,8 @@ checksum = "fc04a4c58212d57930a24bf47d3fa87485264a3a054e9c10e042eb373573ad3c"
 name = "markup"
 version = "0.1.0"
 dependencies = [
- "denial-look",
- "denial-look-gpui",
+ "larks-look",
+ "larks-look-gpui",
  "gpui",
  "gpui_platform",
  "image",
@@ -2955,9 +2955,9 @@ name = "messages"
 version = "0.1.0"
 dependencies = [
  "async-channel",
- "denial-contacts",
- "denial-look",
- "denial-look-gpui",
+ "larks-contacts",
+ "larks-look",
+ "larks-look-gpui",
  "futures-lite",
  "gpui",
  "gpui_platform",
@@ -4483,8 +4483,8 @@ version = "0.1.0"
 dependencies = [
  "async-channel",
  "async-io",
- "denial-look",
- "denial-look-gpui",
+ "larks-look",
+ "larks-look-gpui",
  "futures-lite",
  "gpui",
  "gpui_platform",
@@ -4605,9 +4605,9 @@ dependencies = [
  "async-channel",
  "async-io",
  "braun",
- "denial-look",
- "denial-look-gpui",
- "denial-text-prediction",
+ "larks-look",
+ "larks-look-gpui",
+ "larks-text-prediction",
  "futures-lite",
  "gpui",
  "gpui_platform",

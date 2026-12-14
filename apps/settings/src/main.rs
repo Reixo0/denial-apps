@@ -4,9 +4,9 @@ mod battery;
 mod bluetooth;
 mod catalog;
 mod clock;
-mod denial;
+mod larks;
 mod diagnostics;
-mod droidloom;
+mod larksdroid;
 mod fingerprint;
 mod instance;
 mod keyboard;
@@ -38,7 +38,7 @@ use crate::settings::{Back, Settings};
 fn main() {
     diagnostics::init();
     log::info!("starting Settings");
-    denial_look::words::register_chinese(words::CHINESE);
+    larks_look::words::register_chinese(words::CHINESE);
     // `settings <page>` opens on that page.
     let page = std::env::args().nth(1);
     let (opener, opens) = async_channel::unbounded();
@@ -54,8 +54,8 @@ fn main() {
     application()
         .with_assets(logos::Assets)
         .run(move |cx: &mut App| {
-            denial_look_gpui::input::bind_keys(cx);
-            // Denial's Back gesture arrives as KEY_BACK, which GPUI names `back`.
+            larks_look_gpui::input::bind_keys(cx);
+            // Larks's Back gesture arrives as KEY_BACK, which GPUI names `back`.
             cx.bind_keys([
                 KeyBinding::new("back", Back, None),
                 KeyBinding::new("escape", Back, None),
@@ -91,7 +91,7 @@ fn main() {
                     window
                         .update(cx, |view, window, cx| {
                             // Default text and rem spacing follow the dp layout too.
-                            window.set_rem_size(denial_look_gpui::dp(16.));
+                            window.set_rem_size(larks_look_gpui::dp(16.));
                             window.focus(&view.focus_handle(cx), cx);
                         })
                         .unwrap();

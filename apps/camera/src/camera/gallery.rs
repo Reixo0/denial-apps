@@ -7,13 +7,13 @@
 //! photo claims the touch as a free drag (GPUI's touch drag, which still
 //! reports taps), so it pans on both axes and keeps going after a fling.
 
-use denial_look::words::{fill, tr};
+use larks_look::words::{fill, tr};
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
-use denial_look::mobile::{GESTURE_INSET, GROUP_HEIGHT};
-use denial_look::{INSET, MIN_RADIUS, Look, Tween, decelerate, floating, lerp, motion, on, palette};
-use denial_look_gpui::{Icon, color, dp, icon, island, shadow, solid};
+use larks_look::mobile::{GESTURE_INSET, GROUP_HEIGHT};
+use larks_look::{INSET, MIN_RADIUS, Look, Tween, decelerate, floating, lerp, motion, on, palette};
+use larks_look_gpui::{Icon, color, dp, icon, island, shadow, solid};
 use gpui::{
     ClickEvent, Context, DispatchPhase, Div, FontWeight, HitboxBehavior, IntoElement, ObjectFit, Pixels, Point,
     ScrollWheelEvent, Stateful, Task, TouchDragEvent, TouchPhase, Window, canvas, div, img, prelude::*, px,

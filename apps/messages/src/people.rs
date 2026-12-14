@@ -2,7 +2,7 @@
 
 use std::sync::Arc;
 
-use denial_contacts::{Contact, Contacts};
+use larks_contacts::{Contact, Contacts};
 use gpui::{Image, ImageFormat, ImageSource};
 
 #[derive(Default)]

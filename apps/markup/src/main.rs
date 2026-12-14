@@ -2,8 +2,8 @@
 //! opens (Google Markup, EvolutionX's config_screenshotEditor), so it is a
 //! window of its own: in Recents, left with Home, back from Recents.
 //!
-//! `denial-markup [--colors role=rrggbb,...] [--from x,y,w,h] SCREENSHOT.png`:
-//! Denial's shell passes the Monet roles of its phone theme, so the editor
+//! `larks-markup [--colors role=rrggbb,...] [--from x,y,w,h] SCREENSHOT.png`:
+//! Larks's shell passes the Monet roles of its phone theme, so the editor
 //! wears the same colours as the rest of the phone, and where the preview's
 //! picture is, so the editor grows out of it.
 
@@ -22,7 +22,7 @@ use gpui_platform::application;
 
 use crate::markup::{Back, Colors, Markup};
 
-const APP_ID: &str = "org.denialwm.Markup";
+const APP_ID: &str = "org.larks.Markup";
 
 fn main() {
     let mut colors = Colors::default();
@@ -36,7 +36,7 @@ fn main() {
             }
         } else if arg == "--from" {
             // The preview's picture on the screen, logical pixels: the
-            // window starts under Denial's status strip.
+            // window starts under Larks's status strip.
             let rect: Vec<f32> = args
                 .next()
                 .unwrap_or_default()
@@ -44,7 +44,7 @@ fn main() {
                 .filter_map(|v| v.parse().ok())
                 .collect();
             if let [x, y, w, h] = rect[..] {
-                from = Some([x, y - denial_look::mobile::STATUS_STRIP, w, h]);
+                from = Some([x, y - larks_look::mobile::STATUS_STRIP, w, h]);
             }
         } else {
             path = Some(PathBuf::from(arg));
@@ -52,14 +52,14 @@ fn main() {
     }
     let Some(path) = path else {
         eprintln!(
-            "usage: denial-markup [--colors role=rrggbb,...] [--from x,y,w,h] SCREENSHOT.png"
+            "usage: larks-markup [--colors role=rrggbb,...] [--from x,y,w,h] SCREENSHOT.png"
         );
         std::process::exit(2);
     };
     let picture = match tiny_skia::Pixmap::load_png(&path) {
         Ok(picture) => picture,
         Err(error) => {
-            eprintln!("denial-markup: cannot read {}: {error}", path.display());
+            eprintln!("larks-markup: cannot read {}: {error}", path.display());
             std::process::exit(1);
         }
     };
@@ -67,8 +67,8 @@ fn main() {
         .with_assets(icons::Assets)
         .run(move |cx: &mut App| {
             text::register(cx);
-            denial_look_gpui::input::bind_keys(cx);
-            // Denial's Back gesture arrives as KEY_BACK, which GPUI names `back`.
+            larks_look_gpui::input::bind_keys(cx);
+            // Larks's Back gesture arrives as KEY_BACK, which GPUI names `back`.
             cx.bind_keys([
                 KeyBinding::new("back", Back, None),
                 KeyBinding::new("escape", Back, None),
@@ -100,7 +100,7 @@ fn main() {
                 cx.update(|cx| {
                     window
                         .update(cx, |view, window, cx| {
-                            window.set_rem_size(denial_look_gpui::dp(16.));
+                            window.set_rem_size(larks_look_gpui::dp(16.));
                             window.focus(&view.focus_handle(cx), cx);
                         })
                         .unwrap();

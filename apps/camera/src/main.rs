@@ -11,10 +11,10 @@ use gpui_platform::application;
 
 use crate::camera::{Back, Camera};
 
-const APP_ID: &str = "org.denialwm.Camera";
+const APP_ID: &str = "org.larks.Camera";
 
 fn main() {
-    denial_look::words::register_chinese(words::CHINESE);
+    larks_look::words::register_chinese(words::CHINESE);
     let (commands, inbox) = engine::commands();
     // One preview frame waits at most; the camera drops frames the window
     // has no time for.
@@ -30,9 +30,9 @@ fn main() {
         .spawn(move || library::run(library_requests, library_loaded))
         .expect("library thread");
     application()
-        .with_assets(denial_look_gpui::Assets)
+        .with_assets(larks_look_gpui::Assets)
         .run(move |cx: &mut App| {
-            // Denial's Back gesture arrives as KEY_BACK, which GPUI names `back`.
+            // Larks's Back gesture arrives as KEY_BACK, which GPUI names `back`.
             cx.bind_keys([
                 KeyBinding::new("back", Back, None),
                 KeyBinding::new("escape", Back, None),
@@ -66,7 +66,7 @@ fn main() {
                     window
                         .update(cx, |view, window, cx| {
                             // Default text and rem spacing follow the dp layout too.
-                            window.set_rem_size(denial_look_gpui::dp(16.));
+                            window.set_rem_size(larks_look_gpui::dp(16.));
                             window.focus(&view.focus_handle(cx), cx);
                         })
                         .unwrap();

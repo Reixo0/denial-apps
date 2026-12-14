@@ -1,4 +1,4 @@
-//! Wallpapers from Wallhaven (wallhaven.cc), found as Denial's shell finds
+//! Wallpapers from Wallhaven (wallhaven.cc), found as Larks's shell finds
 //! them: safe for work, the month's toplist when nothing is asked, else the
 //! best matches, at least the screen's size, the screen's shape first. A
 //! picked one is downloaded into the wallpaper folder under the name the
@@ -13,11 +13,11 @@ use std::path::{Path, PathBuf};
 use std::sync::LazyLock;
 use std::time::Duration;
 
-use denial_look::words::fill;
+use larks_look::words::fill;
 use serde_json::Value;
 
 const SEARCH: &str = "https://wallhaven.cc/api/v1/search";
-const USER_AGENT: &str = "denial-settings/1.0";
+const USER_AGENT: &str = "larks-settings/1.0";
 /// Words left out of every search, as the shell leaves them out.
 const LEFT_OUT: [&str; 3] = ["cosplay", "cosplayer", "cosplayers"];
 const MAX_SEARCH: u64 = 2 << 20;
@@ -170,7 +170,7 @@ fn cache() -> Option<PathBuf> {
     std::env::var_os("XDG_CACHE_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".cache")))
-        .map(|dir| dir.join("denial/settings/wallhaven"))
+        .map(|dir| dir.join("larks/settings/wallhaven"))
 }
 
 /// Wallhaven's small picture of `found`, fetched once and kept in the cache.

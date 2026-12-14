@@ -2,12 +2,12 @@
 //! numbers, the sample conversations, and the folder of messages from
 //! blocked senders.
 
-use denial_look::words::tr;
+use larks_look::words::tr;
 use std::time::Instant;
 
-use denial_look::mobile::{AVATAR, content_top};
-use denial_look::{INSET, MIN_RADIUS};
-use denial_look_gpui::{
+use larks_look::mobile::{AVATAR, content_top};
+use larks_look::{INSET, MIN_RADIUS};
+use larks_look_gpui::{
     Icon, chip, color, control_fill, control_radius, dp, icon, island, island_run, lifted, solid,
 };
 use gpui::{AnyElement, Context, Div, FontWeight, SharedString, Stateful, div, prelude::*, px};
@@ -308,7 +308,7 @@ impl Messages {
                 .flex()
                 .items_center()
                 .justify_center()
-                .rounded(px(denial_look::nested_radius(
+                .rounded(px(larks_look::nested_radius(
                     control_radius(&self.look).as_f32(),
                     3.0,
                 )))

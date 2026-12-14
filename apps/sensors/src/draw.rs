@@ -141,7 +141,7 @@ pub fn rings(bounds: Bounds<Pixels>, near: f32, ink: Ink, window: &mut gpui::Win
     circle(
         &mut dot,
         center,
-        radius * denial_look::lerp(0.14, 0.32, near),
+        radius * larks_look::lerp(0.14, 0.32, near),
     );
     if let Ok(path) = dot.build() {
         window.paint_path(path, mix(ink.secondary, ink.accent, near));
@@ -151,10 +151,10 @@ pub fn rings(bounds: Bounds<Pixels>, near: f32, ink: Ink, window: &mut gpui::Win
 fn mix(a: Hsla, b: Hsla, t: f32) -> Hsla {
     let (a, b) = (a.to_rgb(), b.to_rgb());
     gpui::Rgba {
-        r: denial_look::lerp(a.r, b.r, t),
-        g: denial_look::lerp(a.g, b.g, t),
-        b: denial_look::lerp(a.b, b.b, t),
-        a: denial_look::lerp(a.a, b.a, t),
+        r: larks_look::lerp(a.r, b.r, t),
+        g: larks_look::lerp(a.g, b.g, t),
+        b: larks_look::lerp(a.b, b.b, t),
+        a: larks_look::lerp(a.a, b.a, t),
     }
     .into()
 }

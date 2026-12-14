@@ -1,9 +1,9 @@
 //! The home screen: the pages in one island per group, each group's name
 //! inside its island, and search over the pages and the settings on them.
 
-use denial_look::words::fill;
-use denial_look_gpui::say;
-use denial_look_gpui::{Icon, dp, icon, solid};
+use larks_look::words::fill;
+use larks_look_gpui::say;
+use larks_look_gpui::{Icon, dp, icon, solid};
 use gpui::{Context, Div, SharedString, prelude::*};
 
 use super::parts::{ICON, ROW_GAP, ROW_PAD};
@@ -98,7 +98,7 @@ impl Settings {
         // In English, and in the language shown.
         let has = |text: &str| {
             text.to_lowercase().contains(query)
-                || denial_look::words::translate(text).is_some_and(|shown| shown.contains(query))
+                || larks_look::words::translate(text).is_some_and(|shown| shown.contains(query))
         };
         let pages: Vec<&'static Page> = catalog::listed()
             .filter(|page| has(page.title) || has(page.summary))

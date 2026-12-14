@@ -22,10 +22,10 @@ use crate::messages::{Back, Messages};
 /// window as it is, with the activation token to raise the window with.
 type Open = (String, String);
 
-/// `org.denialwm.Messages1` on Messages' bus name.
+/// `org.larks.Messages1` on Messages' bus name.
 struct Opener(Sender<Open>);
 
-#[zbus::interface(name = "org.denialwm.Messages1")]
+#[zbus::interface(name = "org.larks.Messages1")]
 impl Opener {
     async fn open(&self, peer: String, activation_token: String) {
         // Closed only once the app is quitting.
@@ -34,7 +34,7 @@ impl Opener {
 }
 
 fn main() {
-    denial_look::words::register_chinese(::messages::words::CHINESE);
+    larks_look::words::register_chinese(::messages::words::CHINESE);
     // A notification starts Messages with its conversation's peer.
     let peer = std::env::args().nth(1);
     let (opener, opens) = async_channel::unbounded();
@@ -48,10 +48,10 @@ fn main() {
         }
     };
     application()
-        .with_assets(denial_look_gpui::Assets)
+        .with_assets(larks_look_gpui::Assets)
         .run(move |cx: &mut App| {
-            denial_look_gpui::input::bind_keys(cx);
-            // Denial's Back gesture arrives as KEY_BACK, which GPUI names `back`.
+            larks_look_gpui::input::bind_keys(cx);
+            // Larks's Back gesture arrives as KEY_BACK, which GPUI names `back`.
             cx.bind_keys([
                 KeyBinding::new("back", Back, None),
                 KeyBinding::new("escape", Back, None),
@@ -86,7 +86,7 @@ fn main() {
                     window
                         .update(cx, |view, window, cx| {
                             // Default text and rem spacing follow the dp layout too.
-                            window.set_rem_size(denial_look_gpui::dp(16.));
+                            window.set_rem_size(larks_look_gpui::dp(16.));
                             window.focus(&view.focus_handle(cx), cx);
                         })
                         .unwrap();

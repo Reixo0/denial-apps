@@ -3,6 +3,6 @@ Type=Application
 Name=Camera
 Comment=Photos from the phone's cameras
 Exec=/home/logix/.local/bin/camera
-Icon=org.denialwm.Camera
+Icon=org.larks.Camera
 Terminal=false
 Categories=Graphics;Photography;

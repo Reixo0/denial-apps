@@ -362,7 +362,7 @@ mod tests {
         assert_eq!(cards[1].photo.as_deref(), Some(&b"PNG!"[..]));
         assert_eq!(cards[2].photo, None);
 
-        let dir = std::env::temp_dir().join(format!("denial-contacts-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("larks-contacts-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let file = dir.join("a photo.jpg");
         std::fs::write(&file, b"JPEG").unwrap();

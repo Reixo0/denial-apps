@@ -1,23 +1,23 @@
 //! The Monitor page: a monitor plugged in beside the phone shows a desktop,
-//! set apart from the phone here. Its scale and refresh rate go to deniald
+//! set apart from the phone here. Its scale and refresh rate go to larksd
 //! as the panel's rate does, kept only once the user says so; its windows, roundness and
-//! wallpaper are Denial's settings and the shell's wallpaper file. The page
+//! wallpaper are Larks's settings and the shell's wallpaper file. The page
 //! is listed only while a monitor is plugged in, which Settings asks
-//! deniald every few seconds.
+//! larksd every few seconds.
 
 use std::rc::Rc;
 use std::time::Duration;
 
-use denial_look::words::{fill, tr};
-use denial_look_gpui::{Icon, island, solid};
+use larks_look::words::{fill, tr};
+use larks_look_gpui::{Icon, island, solid};
 use gpui::{AsyncWindowContext, Context, Div, SharedString, WeakEntity, div, prelude::*};
 
 use super::android::{DEFAULT_DPI, SIZE_SCALES, SIZES};
 use super::panel::hertz;
 use super::{Dialog, Layer, Screen, Settings};
 use crate::catalog::{self, Section};
-use crate::denial;
-use crate::droidloom;
+use crate::larks;
+use crate::larksdroid;
 use crate::wallpaper;
 
 /// How often Settings looks for a monitor.
@@ -31,7 +31,7 @@ impl Settings {
     /// lives. When it goes, its screens close.
     pub(super) async fn follow_monitor(this: WeakEntity<Self>, cx: &mut AsyncWindowContext) {
         loop {
-            let Ok(link) = this.update(cx, |view, _| view.denial.link.clone()) else {
+            let Ok(link) = this.update(cx, |view, _| view.larks.link.clone()) else {
                 return;
             };
             let monitor = link.monitor().await.ok().flatten();
@@ -57,7 +57,7 @@ impl Settings {
     }
 
     pub(super) fn reread_monitor(&mut self, cx: &mut Context<Self>) {
-        let link = self.denial.link.clone();
+        let link = self.larks.link.clone();
         cx.spawn(async move |this, cx| {
             let monitor = link.monitor().await.ok().flatten();
             let _ = this.update(cx, |view, cx| {
@@ -127,7 +127,7 @@ impl Settings {
             ));
         }
         let mut parts = vec![screen];
-        if droidloom::installed() {
+        if larksdroid::installed() {
             parts.push(self.android_size_island(monitor, layer, cx));
         }
         parts.extend(self.page(sections, layer, cx));
@@ -137,7 +137,7 @@ impl Settings {
     /// How large Android apps are on the monitor, apart from the phone.
     fn android_size_island(
         &self,
-        monitor: &denial::Monitor,
+        monitor: &larks::Monitor,
         layer: Layer,
         cx: &mut Context<Self>,
     ) -> Div {
@@ -188,12 +188,12 @@ impl Settings {
         cx.spawn(async move |this, cx| {
             let set = cx
                 .background_spawn(async move {
-                    droidloom::set_densities(Some(&monitor.name), Some(per_scale))
+                    larksdroid::set_densities(Some(&monitor.name), Some(per_scale))
                 })
                 .await;
             let _ = this.update(cx, |view, cx| {
                 if let Err(error) = set {
-                    view.densities = droidloom::densities();
+                    view.densities = larksdroid::densities();
                     view.note(
                         fill(
                             "Could not change the size: {why}",
@@ -212,20 +212,20 @@ impl Settings {
     /// it is worked out from Android's density on the phone, so the
     /// monitor starts with apps the size they are there.
     pub(super) fn read_densities(&mut self, cx: &mut Context<Self>) {
-        self.densities = droidloom::densities();
+        self.densities = larksdroid::densities();
         let Some(panel_scale) = self.monitor.as_ref().map(|monitor| monitor.panel_scale) else {
             return;
         };
-        if self.densities.every.is_some() || !droidloom::installed() {
+        if self.densities.every.is_some() || !larksdroid::installed() {
             return;
         }
         cx.spawn(async move |this, cx| {
             let seeded = cx
                 .background_spawn(async move {
-                    let density = droidloom::density().ok()?;
+                    let density = larksdroid::density().ok()?;
                     let per_scale = (f64::from(density.dpi) / panel_scale) as f32;
-                    droidloom::set_densities(None, Some(per_scale)).ok()?;
-                    Some(droidloom::densities())
+                    larksdroid::set_densities(None, Some(per_scale)).ok()?;
+                    Some(larksdroid::densities())
                 })
                 .await;
             if let Some(densities) = seeded {
@@ -264,14 +264,14 @@ impl Settings {
         );
     }
 
-    /// Scales the monitor to `scale` and asks whether to keep it; Denial
+    /// Scales the monitor to `scale` and asks whether to keep it; Larks
     /// goes back by itself if nobody answers.
-    fn try_scale(&mut self, monitor: &denial::Monitor, scale: f64, cx: &mut Context<Self>) {
+    fn try_scale(&mut self, monitor: &larks::Monitor, scale: f64, cx: &mut Context<Self>) {
         if same(scale, monitor.scale) {
             return;
         }
         let (link, name, back) = (
-            self.denial.link.clone(),
+            self.larks.link.clone(),
             monitor.name.clone(),
             monitor.scale,
         );
@@ -282,7 +282,7 @@ impl Settings {
                     view.reread_monitor(cx);
                     view.ask_keep(token, percent(scale), percent(back), cx)
                 }
-                Err(denial::Refusal(said)) => view.note(
+                Err(larks::Refusal(said)) => view.note(
                     fill("Could not change the scale: {why}", &[("why", &said)]),
                     cx,
                 ),
@@ -318,11 +318,11 @@ impl Settings {
 
     /// Moves the monitor to `rate` and asks whether to keep it, as the
     /// panel's rate does.
-    fn try_monitor_rate(&mut self, monitor: &denial::Monitor, rate: u32, cx: &mut Context<Self>) {
+    fn try_monitor_rate(&mut self, monitor: &larks::Monitor, rate: u32, cx: &mut Context<Self>) {
         if rate == monitor.rate {
             return;
         }
-        let (link, name, back) = (self.denial.link.clone(), monitor.name.clone(), monitor.rate);
+        let (link, name, back) = (self.larks.link.clone(), monitor.name.clone(), monitor.rate);
         cx.spawn(async move |this, cx| {
             let tried = link.try_rate(&name, rate).await;
             let _ = this.update(cx, |view, cx| match tried {
@@ -330,7 +330,7 @@ impl Settings {
                     view.reread_monitor(cx);
                     view.ask_keep(token, hertz(rate), hertz(back), cx)
                 }
-                Err(denial::Refusal(said)) => view.note(
+                Err(larks::Refusal(said)) => view.note(
                     fill(
                         "Could not change the refresh rate: {why}",
                         &[("why", &said)],

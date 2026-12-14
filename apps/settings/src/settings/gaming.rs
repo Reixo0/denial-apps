@@ -1,7 +1,7 @@
 //! The Game Mode page, Virtual DualSense sub-screen, and per-controller Button
 //! Remapper sub-screen.
 //!
-//! Kept in `~/.config/denial/gaming.json` so both the controller emulator daemon
+//! Kept in `~/.config/larks/gaming.json` so both the controller emulator daemon
 //! and the future Gaming Menu overlay read the same settings.
 
 use std::collections::BTreeSet;
@@ -15,8 +15,8 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::{Duration, Instant};
 
-use denial_look::{Tween, decelerate, motion};
-use denial_look_gpui::{Icon, dp, icon, island, say, solid};
+use larks_look::{Tween, decelerate, motion};
+use larks_look_gpui::{Icon, dp, icon, island, say, solid};
 use gpui::{Context, Div, SharedString, Transformation, div, prelude::*, px, radians};
 use serde_json::{Value, json};
 
@@ -164,7 +164,7 @@ fn file() -> PathBuf {
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|home| PathBuf::from(home).join(".config")))
         .unwrap_or_else(|| PathBuf::from("/nonexistent"));
-    config.join("denial").join("gaming.json")
+    config.join("larks").join("gaming.json")
 }
 
 /// Scans `/sys/class/hidraw/*` for currently connected physical controllers,
@@ -1507,7 +1507,7 @@ impl Settings {
             .child(self.options_row(
                 "gaming.remap.act3",
                 "Menus",
-                Some("Steam Quick Menu (Home+A) or Denial Game Mode (Home+B)".into()),
+                Some("Steam Quick Menu (Home+A) or Larks Game Mode (Home+B)".into()),
                 REMAP_ACTIONS_3,
                 row3_picked,
                 live && !recording,

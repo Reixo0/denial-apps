@@ -1,7 +1,7 @@
 //! The Settings window: its state, what each action does, and how its
 //! screens are stacked and animated. The screens are drawn in the modules
-//! below, all to Denial's mobile materials (Islands,
-//! denial/docs/MOBILE_APP_MATERIALS.md): the home screen lists the pages in
+//! below, all to Larks's mobile materials (Islands,
+//! larks/docs/MOBILE_APP_MATERIALS.md): the home screen lists the pages in
 //! group islands; a page holds its settings in section islands; Wi-Fi has
 //! its own screens, in `networks`.
 
@@ -39,10 +39,10 @@ use std::time::{Duration, Instant};
 
 use futures_lite::FutureExt;
 
-use denial_look::mobile::{GROUP_HEIGHT, ScrollAway, bottom_inset, content_bottom, dp as dp_lp};
-use denial_look::{INSET, Look, SettingsWatch, Tween, decelerate, ease_out_cubic, motion, stagger};
-use denial_look_gpui::input::{Submitted, TextInput};
-use denial_look_gpui::{backing, chip, dp, glass_group, say, solid};
+use larks_look::mobile::{GROUP_HEIGHT, ScrollAway, bottom_inset, content_bottom, dp as dp_lp};
+use larks_look::{INSET, Look, SettingsWatch, Tween, decelerate, ease_out_cubic, motion, stagger};
+use larks_look_gpui::input::{Submitted, TextInput};
+use larks_look_gpui::{backing, chip, dp, glass_group, say, solid};
 use gpui::{
     AnyElement, App, AsyncApp, Context, Div, Entity, FocusHandle, Focusable, Font, KeyboardInset,
     ScrollHandle, SharedString, Subscription, Task, WeakEntity, Window, actions, div, prelude::*,
@@ -55,7 +55,7 @@ use crate::battery;
 use crate::bluetooth;
 use crate::catalog::{self, Content, Item, Page};
 use crate::clock;
-use crate::denial;
+use crate::larks;
 use crate::fingerprint;
 use crate::mobile;
 use crate::values::Values;
@@ -321,7 +321,7 @@ struct Keyboard {
 impl Keyboard {
     /// The height now, decelerating like the shell's keyboard.
     fn height(&self, now: Instant) -> f32 {
-        denial_look::lerp(
+        larks_look::lerp(
             self.from,
             self.to,
             ease_out_cubic(self.motion.progress(now)),
@@ -392,7 +392,7 @@ enum Dialog {
     /// A text setting (EvolutionX's text input dialog).
     Text { item: &'static Item },
     /// Whether to keep a screen's new refresh rate or scale, `value`, or go
-    /// back to `back`; Denial keeps the change under `token`.
+    /// back to `back`; Larks keeps the change under `token`.
     Keep {
         token: u64,
         value: SharedString,
@@ -447,16 +447,16 @@ struct Wifi {
     failed: HashMap<Vec<u8>, &'static str>,
 }
 
-/// Denial as Settings knows it: its settings document, the panel and the
+/// Larks as Settings knows it: its settings document, the panel and the
 /// volume.
-struct Denial {
-    link: denial::Link,
-    /// None while deniald does not answer.
+struct Larks {
+    link: larks::Link,
+    /// None while larksd does not answer.
     document: Option<serde_json::Value>,
-    /// Whether Denial's settings have been read, or found missing, once.
+    /// Whether Larks's settings have been read, or found missing, once.
     read: bool,
     /// The panel and its brightness, read while the Display page shows.
-    output: Option<denial::Output>,
+    output: Option<larks::Output>,
     brightness: Option<f32>,
     /// The brightness the slider last asked for, and whether a request for
     /// it is on its way.
@@ -471,9 +471,9 @@ struct Denial {
     volume_serial: u32,
 }
 
-impl Denial {
-    fn prefs(&self) -> Option<denial::Prefs> {
-        self.document.as_ref().map(denial::Prefs::of)
+impl Larks {
+    fn prefs(&self) -> Option<larks::Prefs> {
+        self.document.as_ref().map(larks::Prefs::of)
     }
 }
 
@@ -481,7 +481,7 @@ impl Denial {
 #[derive(Default)]
 struct Lock {
     /// The lock PIN's length, 0 for the password; None until read, or when
-    /// Denial's helper does not answer.
+    /// Larks's helper does not answer.
     pin_length: Option<u32>,
     /// A change is on its way to the helper.
     busy: bool,
@@ -500,7 +500,7 @@ struct Fingers {
     adding: Option<Adding>,
     /// A finger being removed.
     removing: Option<String>,
-    /// Denial's fingerprint session, which adds and removes them, and the
+    /// Larks's fingerprint session, which adds and removes them, and the
     /// task following what it says; open after the PIN, while the
     /// fingerprints show.
     session: Option<(fingerprint::Session, Task<()>)>,
@@ -550,8 +550,8 @@ struct Wallpapers {
 #[derive(Default)]
 struct About {
     facts: Option<about::Facts>,
-    /// Denial's version, once deniald has said it.
-    denial: Option<String>,
+    /// Larks's version, once larksd has said it.
+    larks: Option<String>,
 }
 
 /// The storage, read when its page opens.
@@ -569,8 +569,8 @@ struct Storage {
 #[derive(Default)]
 struct Installed {
     apps: Vec<apps::App>,
-    /// Droidloom starts with the session.
-    droidloom: bool,
+    /// LarksDroid starts with the session.
+    larksdroid: bool,
 }
 
 /// The battery as Settings knows it.
@@ -673,7 +673,7 @@ pub struct Settings {
     languages: languages::Languages,
     gaming: gaming::State,
     privacy: privacy::State,
-    denial: Denial,
+    larks: Larks,
     lock: Lock,
     fingers: Fingers,
     about: About,
@@ -689,11 +689,11 @@ pub struct Settings {
     android: android::Android,
     /// The monitor beside the phone, read every few seconds; None without
     /// one.
-    monitor: Option<denial::Monitor>,
+    monitor: Option<larks::Monitor>,
     _monitor: Task<()>,
-    /// The densities Droidloom gives Android apps by screen, read when the
+    /// The densities LarksDroid gives Android apps by screen, read when the
     /// Monitor page opens.
-    densities: crate::droidloom::Densities,
+    densities: crate::larksdroid::Densities,
     /// Device pixels per pixel of the window, as the compositor scales it.
     scale: f32,
     /// The window in device pixels, wide by high: the phone's screen.
@@ -829,7 +829,7 @@ impl Settings {
                 |this, _, _: &Submitted, window, cx| this.submit_dialog(window, cx),
             ),
         ];
-        // Denial stops lifting the window for the keyboard and reports it
+        // Larks stops lifting the window for the keyboard and reports it
         // instead; elsewhere the window stays as it is.
         if window.handle_keyboard_inset() {
             subscriptions.push(cx.observe_keyboard_inset(window, |this, window, cx| {
@@ -892,8 +892,8 @@ impl Settings {
             gaming: gaming::State::load(),
             privacy: privacy::State::load(),
             _power: cx.spawn(async move |this, cx| Self::follow_power(this, cx).await),
-            denial: Denial {
-                link: denial::Link::new(),
+            larks: Larks {
+                link: larks::Link::new(),
                 document: None,
                 read: false,
                 output: None,
@@ -910,7 +910,7 @@ impl Settings {
             // The home screen names the model under About.
             about: About {
                 facts: Some(about::read()),
-                denial: None,
+                larks: None,
             },
             clock: None,
             storage: Storage::default(),
@@ -950,15 +950,15 @@ impl Settings {
         settings
     }
 
-    /// Takes Denial's look afresh whenever its settings change.
+    /// Takes Larks's look afresh whenever its settings change.
     async fn follow_settings(this: WeakEntity<Self>, cx: &mut AsyncApp) {
         let mut watch = match SettingsWatch::new() {
             Ok(watch) => watch,
-            Err(error) => return eprintln!("settings: following Denial's settings: {error}"),
+            Err(error) => return eprintln!("settings: following Larks's settings: {error}"),
         };
         loop {
             if let Err(error) = watch.changed().await {
-                return eprintln!("settings: following Denial's settings: {error}");
+                return eprintln!("settings: following Larks's settings: {error}");
             }
             let look = cx.background_spawn(async { Look::load() }).await;
             let taken = this.update(cx, |view, cx| view.take_look(look, cx));
@@ -1032,15 +1032,15 @@ impl Settings {
     }
 
     async fn follow_display(this: WeakEntity<Self>, cx: &mut AsyncApp) {
-        let Ok(link) = this.update(cx, |view, _| view.denial.link.clone()) else {
+        let Ok(link) = this.update(cx, |view, _| view.larks.link.clone()) else {
             return;
         };
         let (updates, received) = async_channel::unbounded();
-        let _follow = cx.background_spawn(denial::follow(link, updates));
+        let _follow = cx.background_spawn(larks::follow(link, updates));
         while let Ok(document) = received.recv().await {
             let taken = this.update(cx, |view, cx| {
-                view.denial.document = document;
-                view.denial.read = true;
+                view.larks.document = document;
+                view.larks.read = true;
                 cx.notify();
             });
             if taken.is_err() {
@@ -1227,7 +1227,7 @@ impl Settings {
         }
         self.reading_panel = Some(cx.spawn(async move |this, cx| {
             loop {
-                let Ok(link) = this.update(cx, |view, _| view.denial.link.clone()) else {
+                let Ok(link) = this.update(cx, |view, _| view.larks.link.clone()) else {
                     return;
                 };
                 let panel = Self::read_panel(link).await;
@@ -1347,7 +1347,7 @@ impl Settings {
         }
     }
 
-    /// Denial's Back gesture, Escape and the top group's back button: undoes
+    /// Larks's Back gesture, Escape and the top group's back button: undoes
     /// the innermost state. A dialog closes; then search ends and its field
     /// clears; then a screen goes back to the one it came from; at home, the
     /// window closes.
@@ -1487,7 +1487,7 @@ impl Settings {
     fn item_motion(&self, layer: Layer, index: usize, now: Instant) -> Motion {
         let motion = self.arrival.item(index, now);
         let dim = if layer.live() {
-            denial_look::lerp(1.0, motion::DIM_ALPHA, self.dim(now))
+            larks_look::lerp(1.0, motion::DIM_ALPHA, self.dim(now))
         } else {
             1.0
         };
@@ -1565,7 +1565,7 @@ impl Settings {
             .overflow_y_scroll()
             .track_scroll(&scroll)
             .px(px(INSET))
-            .pt(px(denial_look::mobile::content_top()))
+            .pt(px(larks_look::mobile::content_top()))
             .pb(px(self.list_bottom(now)))
             .flex()
             .flex_col()
@@ -1589,7 +1589,7 @@ impl Settings {
             .w(px(width))
             .opacity(opacity)
             // Above the top group the gutter stays on the backing, which
-            // Denial paints the status strip with.
+            // Larks paints the status strip with.
             .child(
                 div()
                     .absolute()

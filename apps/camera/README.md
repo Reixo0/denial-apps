@@ -1,14 +1,14 @@
 # Camera
 
-Camera app for Denial phones, written with GPUI. The cameras are braun's,
-Phonewave's camera service (phonewave/services/camera/braun): it finds
+Camera app for Larks phones, written with GPUI. The cameras are braun's,
+LarksPhone's camera service (larks-phone/services/camera/braun): it finds
 them, streams them, runs exposure, white balance and focus, renders the
 preview and develops the photos. The app opens the camera picked (the
 main back camera first), shows braun's previews, and names and keeps the
 photos.
 
-It keeps to Denial's mobile materials
-(denial/docs/MOBILE_APP_MATERIALS.md) as an opaque window: a camera is judged
+It keeps to Larks's mobile materials
+(larks/docs/MOBILE_APP_MATERIALS.md) as an opaque window: a camera is judged
 on its picture, so it is always dark, on black, whatever the appearance, with
 raised islands for its controls and glass only over its own picture. The
 preview is centred in the camera's upright aspect. Above it, a pill holds the
@@ -30,11 +30,11 @@ panels are smoke over the backdrop blur. The top bar has the day,
 time and place, the bottom bar All photos, Info (date, size, file, and the
 exposure when the raw notes are kept) and Delete, with a confirmation. The
 JPEG and its thumbnail go; a kept raw stays. All photos is a grid by day.
-Thumbnails are cached in `~/.cache/denial-camera/thumbnails`; photos are
+Thumbnails are cached in `~/.cache/larks-camera/thumbnails`; photos are
 decoded screen-sized on a thread of their own, the shown one and its
 neighbours only. The camera is closed while the gallery is open.
 
-While Denial suspends the window (minimized, or not in front), the camera is
+While Larks suspends the window (minimized, or not in front), the camera is
 closed, and it opens again when the window is shown.
 
 ## Photos
@@ -57,13 +57,13 @@ folder to stop.
 
 On the host, `cargo run --release` builds it; it opens a camera where braun
 runs. For the Ace 3, cross-built against its sysroot in
-`/mnt/development/denial-os/cross/sysroot`:
+`/mnt/development/larks-os/cross/sysroot`:
 
 ```sh
 ./build-aston.sh
 ```
 
-Both write to `target/` at the denial-apps root. On the phone it runs as
-`~/.local/bin/camera`, with `org.denialwm.Camera.desktop` in
+Both write to `target/` at the larks-apps root. On the phone it runs as
+`~/.local/bin/camera`, with `org.larks.Camera.desktop` in
 `~/.local/share/applications` and its icon as the root README says, next
 to braun.

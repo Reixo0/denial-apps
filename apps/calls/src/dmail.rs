@@ -1,4 +1,4 @@
-//! The phone's calls: dmail's `org.dmail.Voice1` (Phonewave's
+//! The phone's calls: dmail's `org.dmail.Voice1` (LarksPhone's
 //! services/modem/dmail/DESIGN.md) and callaudio's microphone mute.
 
 use zbus::proxy;

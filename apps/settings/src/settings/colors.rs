@@ -6,8 +6,8 @@
 
 use std::rc::Rc;
 
-use denial_look::mobile::TOUCH;
-use denial_look_gpui::{Icon, control_radius, dp, icon, say, solid};
+use larks_look::mobile::TOUCH;
+use larks_look_gpui::{Icon, control_radius, dp, icon, say, solid};
 use gpui::{
     Context, Div, FontWeight, Stateful, Window, div, linear_color_stop, linear_gradient,
     prelude::*, px, relative,
@@ -18,7 +18,7 @@ use super::lights::{BAR, KNOB, SQUARE, clear, to_hsv, to_rgb};
 use super::parts::ROW_GAP;
 use super::{Dialog, Settings};
 use crate::catalog::{Item, Kind, Source};
-use crate::denial;
+use crate::larks;
 
 /// ColorPickerDialog's preset panels: white, black, cyan, red, green and
 /// yellow (android.graphics.Color's).
@@ -167,9 +167,9 @@ impl Settings {
             self.change(
                 item.title,
                 move |document| {
-                    denial::put(document, path, json!(argb as i64));
+                    larks::put(document, path, json!(argb as i64));
                     if path == "appearance.customAccentColor" {
-                        denial::put(document, "appearance.accentSource", json!("custom"));
+                        larks::put(document, "appearance.accentSource", json!("custom"));
                     }
                 },
                 cx,
@@ -282,7 +282,7 @@ impl Settings {
             .flex()
             .items_center()
             .rounded(control_radius(&self.look))
-            .bg(denial_look_gpui::control_fill(&self.look))
+            .bg(larks_look_gpui::control_fill(&self.look))
             .child(self.hex_field.clone())
     }
 

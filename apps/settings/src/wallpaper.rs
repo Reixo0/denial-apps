@@ -1,6 +1,6 @@
-//! The wallpaper, as Denial's shell keeps it: `$XDG_STATE_HOME/denial/wallpaper`,
+//! The wallpaper, as Larks's shell keeps it: `$XDG_STATE_HOME/larks/wallpaper`,
 //! JSON naming the picture for every screen, which the shell watches and
-//! shows as soon as it changes. The pictures offered are Denial's own and
+//! shows as soon as it changes. The pictures offered are Larks's own and
 //! the ones in the wallpaper folder, as the shell's picker offers them.
 //!
 //! The lock screen sets its clock behind what stands in front, from a depth
@@ -14,9 +14,9 @@ use std::process::{Command, Stdio};
 use image::imageops::FilterType;
 use serde_json::{Value, json};
 
-/// Denial's own wallpaper, as the shell names it.
-pub const DENIAL: &str =
-    "asset:packages/denial_flutter_sdk/assets/wallpapers/trails-h-accent-9-dark.png";
+/// Larks's own wallpaper, as the shell names it.
+pub const LARKS: &str =
+    "asset:packages/larks_flutter_sdk/assets/wallpapers/trails-h-accent-9-dark.png";
 
 /// Thumbnails, in pixels: a phone screen's shape.
 const THUMB_WIDTH: u32 = 270;
@@ -80,7 +80,7 @@ pub enum Target {
 pub struct Choice {
     pub resource: String,
     pub name: String,
-    /// The picture itself, or None for Denial's own when its file is not
+    /// The picture itself, or None for Larks's own when its file is not
     /// found.
     pub file: Option<PathBuf>,
 }
@@ -93,14 +93,14 @@ fn state_file() -> Option<PathBuf> {
     std::env::var_os("XDG_STATE_HOME")
         .map(PathBuf::from)
         .or_else(|| home().map(|home| home.join(".local/state")))
-        .map(|dir| dir.join("denial/wallpaper"))
+        .map(|dir| dir.join("larks/wallpaper"))
 }
 
 fn cache() -> Option<PathBuf> {
     std::env::var_os("XDG_CACHE_HOME")
         .map(PathBuf::from)
         .or_else(|| home().map(|home| home.join(".cache")))
-        .map(|dir| dir.join("denial/settings/wallpapers"))
+        .map(|dir| dir.join("larks/settings/wallpapers"))
 }
 
 fn read_state() -> Option<Value> {
@@ -160,21 +160,21 @@ fn placement_in(state: &Value, target: &Target) -> Placement {
     }
 }
 
-/// What a resource is called in a row: its file's name, or Denial.
+/// What a resource is called in a row: its file's name, or Larks.
 pub fn name(resource: &str) -> String {
     match resource.strip_prefix("file:") {
         Some(path) => Path::new(path).file_stem().map_or_else(
             || path.to_owned(),
             |stem| stem.to_string_lossy().into_owned(),
         ),
-        None => "Denial".to_owned(),
+        None => "Larks".to_owned(),
     }
 }
 
-/// The wallpaper folder, as the shell finds it: `$DENIAL_WALLPAPER_DIR`,
+/// The wallpaper folder, as the shell finds it: `$LARKS_WALLPAPER_DIR`,
 /// else `~/Pictures/Wallpapers`. Downloaded wallpapers go there too.
 pub fn folder() -> Option<PathBuf> {
-    std::env::var_os("DENIAL_WALLPAPER_DIR")
+    std::env::var_os("LARKS_WALLPAPER_DIR")
         .filter(|folder| !folder.is_empty())
         .map(PathBuf::from)
         .or_else(|| home().map(|home| home.join("Pictures/Wallpapers")))
@@ -295,7 +295,7 @@ pub fn import(file: &Path) -> Result<PathBuf, String> {
     Ok(to)
 }
 
-/// Denial's own wallpaper and the pictures in the wallpaper folder.
+/// Larks's own wallpaper and the pictures in the wallpaper folder.
 pub fn choices() -> Vec<Choice> {
     let mut files: Vec<PathBuf> = folder()
         .and_then(|folder| std::fs::read_dir(folder).ok())
@@ -306,12 +306,12 @@ pub fn choices() -> Vec<Choice> {
         .filter(|path| is_picture(path))
         .collect();
     files.sort();
-    let denial = Choice {
-        resource: DENIAL.to_owned(),
-        name: "Denial".to_owned(),
-        file: denial_file(),
+    let larks = Choice {
+        resource: LARKS.to_owned(),
+        name: "Larks".to_owned(),
+        file: larks_file(),
     };
-    std::iter::once(denial)
+    std::iter::once(larks)
         .chain(files.into_iter().map(|file| {
             let resource = format!("file:{}", file.display());
             Choice {
@@ -323,18 +323,18 @@ pub fn choices() -> Vec<Choice> {
         .collect()
 }
 
-/// Denial's own wallpaper in the shell's bundle, beside the compositor that
+/// Larks's own wallpaper in the shell's bundle, beside the compositor that
 /// started Settings, or where packages put it.
-fn denial_file() -> Option<PathBuf> {
-    let asset = DENIAL.strip_prefix("asset:")?;
-    let beside = std::env::var_os("DENIAL_COMPOSITOR_BINARY")
+fn larks_file() -> Option<PathBuf> {
+    let asset = LARKS.strip_prefix("asset:")?;
+    let beside = std::env::var_os("LARKS_COMPOSITOR_BINARY")
         .map(PathBuf::from)
         .and_then(|binary| Some(binary.parent()?.parent()?.join("shell")));
     beside
         .into_iter()
         .chain([
-            PathBuf::from("/usr/lib/denial/shell"),
-            PathBuf::from("/usr/share/denial/shell"),
+            PathBuf::from("/usr/lib/larks/shell"),
+            PathBuf::from("/usr/share/larks/shell"),
         ])
         .map(|bundle| bundle.join("data/flutter_assets").join(asset))
         .find(|file| file.is_file())
@@ -346,7 +346,7 @@ fn denial_file() -> Option<PathBuf> {
 /// its own; monitors keep theirs, and so does a lock screen with its own.
 pub fn set(choice: &Choice, target: &Target) -> std::io::Result<()> {
     let path = state_file().ok_or(std::io::ErrorKind::NotFound)?;
-    let mut state = read_file(&path).unwrap_or_else(|| json!({"version": 5, "all": DENIAL}));
+    let mut state = read_file(&path).unwrap_or_else(|| json!({"version": 5, "all": LARKS}));
     match target {
         Target::Output(name) => {
             entry(&mut state, "outputs", name, json!(choice.resource));
@@ -366,14 +366,14 @@ pub fn set(choice: &Choice, target: &Target) -> std::io::Result<()> {
 /// sits, or makes it follow the home screen again.
 pub fn set_separate(separate: bool) -> std::io::Result<()> {
     let path = state_file().ok_or(std::io::ErrorKind::NotFound)?;
-    let mut state = read_file(&path).unwrap_or_else(|| json!({"version": 5, "all": DENIAL}));
+    let mut state = read_file(&path).unwrap_or_else(|| json!({"version": 5, "all": LARKS}));
     separate_in(&mut state, separate);
     write_state(&path, &state)
 }
 
 fn separate_in(state: &mut Value, separate: bool) {
     if separate {
-        let resource = state["all"].as_str().unwrap_or(DENIAL).to_owned();
+        let resource = state["all"].as_str().unwrap_or(LARKS).to_owned();
         let placement = placement_in(state, &Target::Home);
         write_lock(state, &resource, placement);
     } else if let Some(map) = state.as_object_mut() {
@@ -393,14 +393,14 @@ fn write_lock(state: &mut Value, resource: &str, placement: Placement) {
 /// Places the wallpaper on `target`.
 pub fn place(placement: Placement, target: &Target) -> std::io::Result<()> {
     let path = state_file().ok_or(std::io::ErrorKind::NotFound)?;
-    let mut state = read_file(&path).unwrap_or_else(|| json!({"version": 5, "all": DENIAL}));
+    let mut state = read_file(&path).unwrap_or_else(|| json!({"version": 5, "all": LARKS}));
     match target {
         Target::Output(name) => write_own_placement(&mut state, name, placement),
         Target::Lock => {
             let resource = state["lock"]["resource"]
                 .as_str()
                 .or_else(|| state["all"].as_str())
-                .unwrap_or(DENIAL)
+                .unwrap_or(LARKS)
                 .to_owned();
             write_lock(&mut state, &resource, placement);
         }
@@ -428,7 +428,7 @@ fn entry(state: &mut Value, key: &str, name: &str, value: Value) {
 /// own picture and placement follow the phone's settings.
 fn forget_built_in(state: &mut Value, key: &str) {
     if let Some(map) = state[key].as_object_mut() {
-        map.retain(|name, _| !crate::denial::internal(name));
+        map.retain(|name, _| !crate::larks::internal(name));
     }
 }
 
@@ -652,6 +652,6 @@ mod tests {
     #[test]
     fn names_come_from_files() {
         assert_eq!(name("file:/home/a/Pictures/Wallpapers/dunes.jpg"), "dunes");
-        assert_eq!(name(DENIAL), "Denial");
+        assert_eq!(name(LARKS), "Larks");
     }
 }

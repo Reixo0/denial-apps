@@ -2,14 +2,14 @@
 //! Conversations sit as rows in section islands: Pinned, Unread, then the
 //! rest, each with its label inside.
 
-use denial_look::words::{fill, tr};
+use larks_look::words::{fill, tr};
 use std::ops::Range;
 use std::time::Instant;
 
-use denial_contacts::dialable;
-use denial_look::mobile::{AVATAR, GROUP_HEIGHT, TOUCH, content_top};
-use denial_look::{CONTROL_FILL, INSET, MIN_RADIUS, floating};
-use denial_look_gpui::{
+use larks_contacts::dialable;
+use larks_look::mobile::{AVATAR, GROUP_HEIGHT, TOUCH, content_top};
+use larks_look::{CONTROL_FILL, INSET, MIN_RADIUS, floating};
+use larks_look_gpui::{
     Icon, chip, color, control_radius, dp, glass_group, icon, island_edge, island_fill, island_run,
     lifted, solid,
 };
@@ -21,7 +21,7 @@ use gpui::{
 use super::parts::{CHIP_ICON, Face, Fill, ICON, place};
 use super::{Back, Candidate, Found, Held, Layer, Link, Messages, Overlay, Screen};
 use crate::data;
-use denial_look_gpui::input::TextInput;
+use larks_look_gpui::input::TextInput;
 
 /// A row's padding from its island's edge, in dp.
 const ROW_PAD: f32 = 16.0;

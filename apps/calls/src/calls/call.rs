@@ -4,13 +4,13 @@
 //! neutral tint: a call never takes the caller's colour. Elsewhere a call
 //! going on shows as a bar on the gesture zone, over the tab bar on the tabs.
 
-use denial_look::words::{fill, tr};
+use larks_look::words::{fill, tr};
 use std::time::Instant;
 
-use denial_look::INSET;
-use denial_look::mobile::{GROUP_HEIGHT, TOUCH, content_top};
-use denial_look::palette;
-use denial_look_gpui::{Icon, control_fill, control_radius, dp, glass_group, icon, solid};
+use larks_look::INSET;
+use larks_look::mobile::{GROUP_HEIGHT, TOUCH, content_top};
+use larks_look::palette;
+use larks_look_gpui::{Icon, control_fill, control_radius, dp, glass_group, icon, solid};
 use gpui::{AnyElement, Context, Div, FontWeight, Stateful, Window, div, prelude::*, px};
 
 use super::keypad::CALL;
